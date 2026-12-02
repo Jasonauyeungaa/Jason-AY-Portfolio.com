@@ -230,6 +230,12 @@ body[data-page="home"] .hero-cta-actions .cta-primary {
 
 body[data-page="home"] .hero-cta-actions .cta-primary:is(:hover, :focus-visible) { background: #24485f; }
 
+body[data-page="home"] .site-header-links a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 36px;
+}
+
 body[data-page="home"] .hero-cta-actions .cta-primary::before,
 body[data-page="home"] .hero-cta-actions .cta-primary::after {
   content: none;
@@ -565,10 +571,6 @@ body[data-page="home"] .chat-nudge {
 }
 
 @media (max-width: 768px) {
-  html:has(body[data-page="home"].has-m3-nav) {
-    scroll-padding-block-end: calc(96px + env(safe-area-inset-bottom));
-  }
-
   body[data-page="home"] .glass-nav {
     background: var(--surface-bg);
     border-color: var(--border);

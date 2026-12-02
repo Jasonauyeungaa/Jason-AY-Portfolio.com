@@ -150,6 +150,10 @@
     padding-bottom: calc(96px + env(safe-area-inset-bottom));
   }
 
+  html:has(body.has-m3-nav) {
+    scroll-padding-block-end: calc(96px + env(safe-area-inset-bottom));
+  }
+
   .m3-bottom-nav {
     --m3-lens-x: 8px;
     --m3-lens-width: 60px;

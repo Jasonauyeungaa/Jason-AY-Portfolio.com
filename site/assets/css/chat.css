@@ -1,7 +1,10 @@
 /* Portfolio pages use a direct-entry composer above the mobile dock. */
 body.has-chat-composer {
   padding-bottom: calc(76px + env(safe-area-inset-bottom));
-  scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom));
+}
+
+html:has(body.has-chat-composer) {
+  scroll-padding-block-end: calc(76px + env(safe-area-inset-bottom));
 }
 
 .chat-quickbar {
@@ -95,7 +98,10 @@ body:has(.resume-modal.is-open, .lightbox.active) .chat-quickbar {
 @media (max-width: 768px) {
   body.has-chat-composer.has-m3-nav {
     padding-bottom: calc(153px + env(safe-area-inset-bottom));
-    scroll-padding-bottom: calc(153px + env(safe-area-inset-bottom));
+  }
+
+  html:has(body.has-chat-composer.has-m3-nav) {
+    scroll-padding-block-end: calc(153px + env(safe-area-inset-bottom));
   }
 
   body.has-m3-nav .chat-quickbar {

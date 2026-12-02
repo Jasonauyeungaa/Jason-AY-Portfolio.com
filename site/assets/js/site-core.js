@@ -533,21 +533,29 @@
   }
 
   async function submitContact(form) {
-    const challenge = await prepareContactChallenge(form);
-    const responseToken = challenge?.service.getResponse(challenge.widget);
-    if (challenge && !responseToken) throw contactError('CHALLENGE_REQUIRED');
+    // Capture the exact fields reviewed when Send was pressed, before awaiting remote checks.
+    const payload = new URLSearchParams(new FormData(form));
+    payload.delete('user_agent');
+    payload.delete('cf-turnstile-response');
+    const editable = [...form.elements].filter(field =>
+      !field.disabled && field.matches('input:not([type="hidden"]), select, textarea') && field.name);
+    editable.forEach(field => { field.disabled = true; });
+    let challenge;
+    let responseToken;
     try {
+      challenge = await prepareContactChallenge(form);
+      responseToken = challenge?.service.getResponse(challenge.widget);
+      if (challenge && !responseToken) throw contactError('CHALLENGE_REQUIRED');
       const csrf = await contactJson(GAS_URL + '?action=csrf', { cache: 'no-store' }, 'CONTACT_UNAVAILABLE');
       if (!csrf?.ok || !csrf.token) throw contactError('CONTACT_UNAVAILABLE');
-      const payload = new URLSearchParams(new FormData(form));
       payload.set('csrf_token', csrf.token);
-      payload.delete('user_agent');
       if (responseToken) payload.set('cf-turnstile-response', responseToken);
       const result = await contactJson(GAS_URL, { method: 'POST', body: payload }, 'DELIVERY_UNCONFIRMED');
       if (!result?.ok) throw contactError(result?.error || 'REQUEST_FAILED');
       return result;
     } finally {
-      if (challenge) {
+      editable.forEach(field => { field.disabled = false; });
+      if (challenge && responseToken) {
         try { challenge.service.reset(challenge.widget); }
         catch (_) { contactChallenges.delete(form); }
       }
@@ -641,7 +649,7 @@
 
     // GET + no-cors is intentional: writes do not need a readable response and
     // therefore do not depend on cross-origin response headers.
-    const sendPageView = (geoData, duration, action = 'start') => {
+    const sendPageView = (geoData, duration, action = 'start', closing = false) => {
       const params = new URLSearchParams();
       params.set('endpoint', 'analytics');
       params.set('action', action);
@@ -653,12 +661,18 @@
       if (geoData) {
         params.set('country', geoData.country || '');
         params.set('city', geoData.city || '');
-        params.set('lat', String(geoData.lat || ''));
-        params.set('lng', String(geoData.lng || ''));
+        params.set('lat', String(geoData.lat ?? ''));
+        params.set('lng', String(geoData.lng ?? ''));
+      }
+      const url = GAS_URL + '?' + params.toString();
+      if (closing) {
+        try {
+          if (navigator.sendBeacon?.(url, '')) return;
+        } catch (_) { /* Try a keepalive request if the browser cannot queue the beacon. */ }
       }
       try {
-        void fetch(GAS_URL + '?' + params.toString(), {
-          method: 'GET',
+        void fetch(url, {
+          method: closing ? 'POST' : 'GET',
           keepalive: true,
           mode: 'no-cors',
           credentials: 'omit'
@@ -686,8 +700,8 @@
         sendInitialView({
           country: data.country || '',
           city: data.city || '',
-          lat: data.latitude || '',
-          lng: data.longitude || ''
+          lat: data.latitude ?? '',
+          lng: data.longitude ?? ''
         }, 0);
       } else {
         sendInitialView(null);
@@ -703,15 +717,12 @@
     // existing POST analytics route and does not require CORS response access.
     window.addEventListener('pagehide', () => {
       const duration = Math.round((Date.now() - sessionStart) / 1000);
-      const params = new URLSearchParams();
-      params.set('endpoint', 'analytics');
-      params.set('action', 'end');
-      params.set('visit_id', visitId);
-      params.set('page', page);
-      params.set('duration', String(duration));
-      try {
-        navigator.sendBeacon(GAS_URL + '?' + params.toString(), '');
-      } catch (_) { /* silence */ }
+      const action = initialViewSent ? 'end' : 'start';
+      initialViewSent = true;
+      clearTimeout(timeout);
+      if (geoTimeout) clearTimeout(geoTimeout);
+      geoController?.abort();
+      sendPageView(null, duration, action, true);
     });
   })();
 
