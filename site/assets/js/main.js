@@ -1299,10 +1299,21 @@
   window.addEventListener('resize', syncResponsiveHeaderLabels, { passive: true });
 
   // Images and translated copy can shift the target after the initial hash scroll.
+  const initialHash = window.location.hash;
+  const navigationType = performance.getEntriesByType('navigation')[0]?.type || 'navigate';
+  const reloadScroll = navigationType === 'reload' ? window.history.state?.portfolioScrollY : null;
+  // Keep the position on this history entry. A fresh visit gets a new entry.
+  window.addEventListener('pagehide', () => {
+    try {
+      window.history.replaceState({ ...window.history.state, portfolioScrollY: window.scrollY }, '');
+    } catch (_) { /* Leave restoration to the browser when history is unavailable. */ }
+  });
   const realignHashTarget = () => {
-    const hash = window.location.hash;
-    if (!hash || hash.length < 2) return;
-    const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+    if (initialHash.length < 2 || window.location.hash !== initialHash) return;
+    let targetId;
+    try { targetId = decodeURIComponent(initialHash.slice(1)); }
+    catch (_) { return; }
+    const target = document.getElementById(targetId);
     if (!target) return;
     target.scrollIntoView({ behavior: 'instant', block: 'start' });
   };
@@ -1336,9 +1347,14 @@
     });
   }
 
-  window.addEventListener('load', () => {
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(realignHashTarget);
-    });
-  });
+  if (Number.isFinite(reloadScroll) || (navigationType === 'navigate' && initialHash)) {
+    window.addEventListener('load', () => {
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          if (Number.isFinite(reloadScroll)) window.scrollTo({ top: reloadScroll, behavior: 'instant' });
+          else realignHashTarget();
+        });
+      });
+    }, { once: true });
+  }
 })();

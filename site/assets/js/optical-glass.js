@@ -15,10 +15,12 @@
     home: ['home', 'awards', 'experience', 'projects', 'education', 'skills', 'contact'],
     sf: ['overview', 'workstreams', 'context', 'training', 'agents', 'cohort', 'gallery', 'skills'],
     coop: ['overview', 'highlights', 'timeline', 'gallery', 'learnings', 'links'],
-    hackathon: ['award', 'challenge', 'solution', 'gallery', 'features', 'tech', 'development', 'team', 'details', 'media', 'reflection', 'links'],
+    hackathon: ['award', 'challenge', 'solution', 'demo', 'gallery', 'features', 'tech', 'development', 'team', 'details', 'media', 'reflection', 'links'],
     policy: ['policy-overview', 'policy-details']
   }[page] || [];
   const pageSources = [...document.querySelectorAll('main > section')].filter(section => publicSections.includes(section.id));
+  const chromeBackdrop = document.querySelector('[data-glass-backdrop][data-glass-chrome-backdrop]');
+  if (chromeBackdrop) pageSources.push(chromeBackdrop);
   const footer = publicSections.length ? document.querySelector('body > footer.site-footer') : null;
   if (footer) pageSources.push(footer);
   pageSources.forEach(source => source.classList.add('glass-dock-source'));
@@ -85,12 +87,25 @@
     copy.classList.add('glass-dock-copy');
     copy.inert = true;
     if (kind === 'footer') {
-      const artwork = '.brand-footer-mark, .brand-footer-route, .sf-footer-logo, .sf-footer-route';
+      const artwork = '.brand-footer-mark, .brand-footer-route, .sf-footer-logo, .sf-footer-route, .policy-footer-trace';
       [...copy.children].filter(child => !child.matches(artwork)).forEach(child => child.remove());
     }
     const formClone = copy.querySelector('form.contact-form-shell');
     const updateForm = formClone ? formGeometry(formClone) : null;
     copy.querySelectorAll('form, input, textarea, select, iframe, object, embed, script, video, audio, canvas, .glass-optical-layer, [contenteditable], [data-glass-exclude]').forEach(element => element.remove());
+    if (source.id === 'demo') {
+      const player = copy.querySelector('.video-container[data-demo-poster]');
+      if (player) {
+        const poster = document.createElement('img');
+        poster.className = 'glass-demo-poster';
+        poster.src = player.dataset.demoPoster;
+        poster.alt = '';
+        poster.decoding = 'async';
+        poster.width = 768;
+        poster.height = 432;
+        player.replaceChildren(poster);
+      }
+    }
     [copy, ...copy.querySelectorAll('*')].forEach(element => {
       if (element.id) {
         element.setAttribute('data-optical-source-id', element.id);
@@ -152,6 +167,12 @@
       if (spareScenes.size > 2) spareScenes.delete(spareScenes.keys().next().value);
     }
 
+    function refreshScene(source) {
+      if (scenes.has(source)) removeScene(source);
+      spareScenes.delete(source);
+      schedule();
+    }
+
     function measure(boundsOf, readFormHeight) {
       const menuOpen = document.body.classList.contains('side-menu-open');
       if (!visible || menuOpen !== (kind === 'menu') || solid.matches) {
@@ -208,7 +229,7 @@
       if (matches.length) {
         const sourceIds = matches.map(({ source }) => source.id || 'footer').join(' ');
         if (surface.dataset.refractionSource !== sourceIds) surface.dataset.refractionSource = sourceIds;
-        if (kind === 'dock') surface.classList.toggle('is-refracting-hero', matches.some(({ source }) => source === sources[0] && page !== 'policy'));
+        if (kind === 'dock') surface.classList.toggle('is-refracting-hero', matches.some(({ source }) => source === sources[0] && publicSections.length && page !== 'policy'));
       } else if (surface.hasAttribute('data-refraction-source')) {
         delete surface.dataset.refractionSource;
         surface.classList.remove('is-refracting-hero');
@@ -253,11 +274,13 @@
     document.addEventListener('toggle', event => {
       if (event.target.tagName !== 'DETAILS') return;
       const source = sources.find(section => section.contains(event.target));
-      if (!source) return;
-      if (scenes.has(source)) removeScene(source);
-      spareScenes.delete(source);
-      schedule();
+      if (source) refreshScene(source);
     }, true);
+    const gallerySection = sources.find(source => source.id === 'gallery');
+    const galleryGrid = gallerySection?.querySelector('.media-gallery');
+    if (galleryGrid) {
+      new MutationObserver(() => refreshScene(gallerySection)).observe(galleryGrid, { childList: true });
+    }
     schedule();
   }
 

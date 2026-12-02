@@ -12,9 +12,9 @@
     <link rel="apple-touch-icon" sizes="180x180" href="assets/images/logos/web-logo/apple-touch-icon.png">
     <script src="assets/js/runtime-prefs.js?v=20261202conversation"></script>
     <title>JASE Lab | Jason Au-Yeung</title>
-    <link rel="stylesheet" href="assets/css/jarvis-lab.css?v=20261202conversation">
+    <link rel="stylesheet" href="assets/css/jarvis-lab.css?v=20261202coverage">
     <link rel="stylesheet" href="assets/css/spectral.css?v=20261201navfix">
-    <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261202startup">
+    <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261202coverage">
     <script src="assets/vendor/gsap-3.15.0.min.js" defer></script>
     <script src="assets/js/site-core.js?v=20261202conversation" defer></script>
     <script defer src="assets/js/ai-fallback.js?v=20261202fallback"></script>
@@ -22,7 +22,7 @@
     <script src="assets/js/assistant-engine.js?v=20261202conversation" defer></script>
     <script src="assets/js/jarvis-story-data.js?v=20261202conversation" defer></script>
     <script src="assets/js/jarvis-i18n.js?v=20261202conversation" defer></script>
-    <script defer src="assets/js/optical-glass.js?v=20261202startup"></script>
+    <script defer src="assets/js/optical-glass.js?v=20261202coverage"></script>
     <script type="module" src="assets/js/jarvis-lab.js?v=20261202conversation"></script>
 </head>
 <body data-page="jarvis-lab">
@@ -295,43 +295,46 @@
 
     <section class="contact-panel" id="contactPanel" role="dialog" aria-modal="true" aria-labelledby="contactTitle" hidden>
         <div class="contact-panel__backdrop" data-close-contact></div>
-        <div class="contact-panel__sheet">
-            <button class="panel-close contact-panel__close" type="button" data-close-contact aria-label="Close contact form">&#215;</button>
-            <span class="panel-kicker" data-ui="directLine">DIRECT LINE TO JASON</span>
-            <h2 id="contactTitle">Continue the conversation.</h2>
-            <p id="contactIntro">Your message is sent here without taking you away from JASE.</p>
-            <form class="jarvis-contact" id="jarvisContactForm" method="post" novalidate>
-                <div class="form-row">
-                    <label><span data-ui="name">Name</span><input type="text" name="name" autocomplete="name" maxlength="100" required></label>
-                    <label><span data-ui="email">Email</span><input type="email" name="email" autocomplete="email" maxlength="200" required></label>
-                </div>
-                <div class="form-row">
-                    <label><span data-ui="visitor">You are</span>
-                        <select name="visitor_type">
-                            <option value="">Prefer not to say</option>
-                            <option value="recruiter">Recruiter / hiring team</option>
-                            <option value="industry">Industry professional</option>
-                            <option value="collaborator">Potential collaborator</option>
-                            <option value="student">Student</option>
-                            <option value="other">Other</option>
-                        </select>
-                    </label>
-                    <label><span data-ui="organisation">Organisation</span><input type="text" name="organisation" autocomplete="organization" maxlength="160"></label>
-                </div>
-                <label><span data-ui="message">Message</span><textarea name="message" rows="4" maxlength="3000" required></textarea></label>
-                <input type="hidden" name="purpose" id="contactPurpose" value="discussion">
-                <input type="hidden" name="purpose_other" value="">
-                <input type="hidden" name="page" value="jase.html">
-                <input type="hidden" name="language" id="contactLanguage" value="en">
-                <input type="hidden" name="return_url" id="contactReturnUrl" value="">
-                <input type="hidden" name="via" value="chat">
-                <input type="text" name="website" class="form-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
-                <div id="jarvisTurnstile" class="contact-turnstile" data-sitekey="" aria-live="polite"></div>
-                <div class="contact-submit-row">
-                    <p class="form-status" id="contactStatus" role="status" aria-live="polite"></p>
-                    <button class="primary-action" type="submit" disabled><span data-ui="send">Send to Jason</span><span aria-hidden="true">&#8594;</span></button>
-                </div>
-            </form>
+        <div class="contact-panel__sheet" data-optical-glass="control" data-glass-source="#jaseContactGlassBackdrop">
+            <span class="glass-public-backdrop" id="jaseContactGlassBackdrop" data-glass-backdrop aria-hidden="true"></span>
+            <div class="glass-contact-content">
+                <button class="panel-close contact-panel__close" type="button" data-close-contact aria-label="Close contact form">&#215;</button>
+                <span class="panel-kicker" data-ui="directLine">DIRECT LINE TO JASON</span>
+                <h2 id="contactTitle">Continue the conversation.</h2>
+                <p id="contactIntro">Your message is sent here without taking you away from JASE.</p>
+                <form class="jarvis-contact" id="jarvisContactForm" method="post" novalidate>
+                    <div class="form-row">
+                        <label><span data-ui="name">Name</span><input type="text" name="name" autocomplete="name" maxlength="100" required></label>
+                        <label><span data-ui="email">Email</span><input type="email" name="email" autocomplete="email" maxlength="200" required></label>
+                    </div>
+                    <div class="form-row">
+                        <label><span data-ui="visitor">You are</span>
+                            <select name="visitor_type">
+                                <option value="">Prefer not to say</option>
+                                <option value="recruiter">Recruiter / hiring team</option>
+                                <option value="industry">Industry professional</option>
+                                <option value="collaborator">Potential collaborator</option>
+                                <option value="student">Student</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </label>
+                        <label><span data-ui="organisation">Organisation</span><input type="text" name="organisation" autocomplete="organization" maxlength="160"></label>
+                    </div>
+                    <label><span data-ui="message">Message</span><textarea name="message" rows="4" maxlength="3000" required></textarea></label>
+                    <input type="hidden" name="purpose" id="contactPurpose" value="discussion">
+                    <input type="hidden" name="purpose_other" value="">
+                    <input type="hidden" name="page" value="jase.html">
+                    <input type="hidden" name="language" id="contactLanguage" value="en">
+                    <input type="hidden" name="return_url" id="contactReturnUrl" value="">
+                    <input type="hidden" name="via" value="chat">
+                    <input type="text" name="website" class="form-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+                    <div id="jarvisTurnstile" class="contact-turnstile" data-sitekey="" aria-live="polite"></div>
+                    <div class="contact-submit-row">
+                        <p class="form-status" id="contactStatus" role="status" aria-live="polite"></p>
+                        <button class="primary-action" type="submit" disabled><span data-ui="send">Send to Jason</span><span aria-hidden="true">&#8594;</span></button>
+                    </div>
+                </form>
+            </div>
         </div>
     </section>
 

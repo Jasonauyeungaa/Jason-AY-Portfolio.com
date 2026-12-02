@@ -32,10 +32,11 @@
     <link rel="stylesheet" href="assets/css/m3-nav.css?v=20261202check">
     <link rel="stylesheet" href="assets/css/chat.css?v=20261202check">
     <link rel="stylesheet" href="assets/css/spectral.css?v=20261201navfix">
-    <link rel="stylesheet" href="assets/css/jasonbot.css?v=20261201contact">
-    <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261202startup">
+    <link rel="stylesheet" href="assets/css/jasonbot.css?v=20261202coverage">
+    <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261202coverage">
 </head>
 <body data-page="jasonbot">
+    <span class="glass-public-backdrop" id="jbChromeGlassBackdrop" data-glass-backdrop data-glass-chrome-backdrop aria-hidden="true"></span>
     <a class="skip-link" href="#jbMain" data-i18n="a11y.skipLink">Skip to main content</a>
     <header class="site-header">
     <nav class="glass-nav site-header-nav">
@@ -163,76 +164,79 @@
 
     <section class="jb-contact-sheet" id="jbContactSheet" hidden>
         <button class="jb-contact-backdrop" type="button" data-jb-contact-close aria-label="Close contact form"></button>
-        <div class="jb-contact-panel" role="dialog" aria-modal="true" aria-labelledby="jbContactTitle">
-            <button class="jb-contact-close" type="button" data-jb-contact-close aria-label="Close">×</button>
-            <p class="jb-contact-kicker" data-i18n="jb.contact.kicker">CONTACT CO-PILOT</p>
-            <h2 id="jbContactTitle" data-i18n="jb.contact.title">Send Jason a message</h2>
-            <p class="jb-contact-intro" data-i18n="jb.contact.intro">Jason Bot can help prepare it. You review every detail before anything is sent.</p>
-            <form id="jbContactForm" method="post">
-                <div class="jb-contact-grid">
-                    <label>
-                        <span data-i18n="contact.form.name">Name</span>
-                        <input name="name" type="text" autocomplete="name" maxlength="100" required data-i18n="contact.form.name.placeholder" placeholder="Your name">
-                    </label>
-                    <label>
-                        <span data-i18n="contact.form.email">Email</span>
-                        <input name="email" type="email" autocomplete="email" maxlength="254" required data-i18n="contact.form.email.placeholder" placeholder="you@example.com">
-                    </label>
-                </div>
-                <div class="jb-contact-grid">
-                    <label>
-                        <span data-i18n="contact.form.purpose">I’m contacting Jason about</span>
-                        <select name="purpose" required>
-                            <option value="" data-i18n="contact.form.purpose.placeholder">Choose a purpose</option>
-                            <option value="job" data-i18n="contact.form.purpose.job">Job / Internship Opportunity</option>
-                            <option value="collaboration" data-i18n="contact.form.purpose.collaboration">Project Collaboration</option>
-                            <option value="projects" data-i18n="contact.form.purpose.projects">Jason’s Projects or Hackathons</option>
-                            <option value="discussion" data-i18n="contact.form.purpose.discussion">AI / Data / Supply Chain Discussion</option>
-                            <option value="event" data-i18n="contact.form.purpose.event">Speaking / Event Invitation</option>
-                            <option value="networking" data-i18n="contact.form.purpose.networking">Networking</option>
-                            <option value="other" data-i18n="contact.form.option.other">Other</option>
-                        </select>
-                    </label>
-                    <label>
-                        <span data-i18n-html="contact.form.organisation">Company / University / Organisation <small>Optional</small></span>
-                        <input name="organisation" type="text" autocomplete="organization" maxlength="160" data-i18n="contact.form.organisation.placeholder" placeholder="Where are you contacting from?">
-                    </label>
-                </div>
-                <label id="jbContactPurposeOther" hidden>
-                    <span data-i18n="contact.form.purposeOther">Please tell Jason a little more</span>
-                    <input name="purpose_other" type="text" maxlength="240" data-i18n="contact.form.purposeOther.placeholder" placeholder="A short description is enough">
-                </label>
-                <label>
-                    <span data-i18n="contact.form.message">Message</span>
-                    <textarea name="message" rows="6" maxlength="5000" required data-i18n="contact.form.message.placeholder" placeholder="Write your message here"></textarea>
-                </label>
-                <input name="page" type="hidden" value="jasonbot.html">
-                <input name="language" type="hidden" value="en">
-                <input name="return_url" type="hidden" value="">
-                <input name="via" type="hidden" value="chat">
-                <input name="website" type="text" tabindex="-1" autocomplete="off" class="contact-honeypot" aria-hidden="true">
-                <div class="jb-contact-actions">
-                    <button class="jb-contact-review" type="button" id="jbContactReview" data-i18n="jb.contact.review">Review message</button>
-                    <p class="jb-contact-status" id="jbContactStatus" role="status" aria-live="polite" data-i18n="jb.contact.safe">Nothing is sent until you confirm.</p>
-                </div>
-                <div class="jb-contact-preview" id="jbContactPreview" hidden>
-                    <p class="jb-contact-preview-label">READY FOR YOUR CONFIRMATION</p>
-                    <div id="jbContactPreviewBody"></div>
-                    <div class="contact-turnstile" aria-live="polite"></div>
-                    <div class="jb-contact-preview-actions">
-                        <button type="button" id="jbContactEdit" data-i18n="jb.contact.edit">Edit</button>
-                        <button type="submit" id="jbContactSend" data-i18n="jb.contact.send" disabled>Confirm &amp; send</button>
+        <div class="jb-contact-panel" role="dialog" aria-modal="true" aria-labelledby="jbContactTitle" data-optical-glass="control" data-glass-source="#jbContactGlassBackdrop">
+            <span class="glass-public-backdrop" id="jbContactGlassBackdrop" data-glass-backdrop aria-hidden="true"></span>
+            <div class="glass-contact-content">
+                <button class="jb-contact-close" type="button" data-jb-contact-close aria-label="Close">×</button>
+                <p class="jb-contact-kicker" data-i18n="jb.contact.kicker">CONTACT CO-PILOT</p>
+                <h2 id="jbContactTitle" data-i18n="jb.contact.title">Send Jason a message</h2>
+                <p class="jb-contact-intro" data-i18n="jb.contact.intro">Jason Bot can help prepare it. You review every detail before anything is sent.</p>
+                <form id="jbContactForm" method="post">
+                    <div class="jb-contact-grid">
+                        <label>
+                            <span data-i18n="contact.form.name">Name</span>
+                            <input name="name" type="text" autocomplete="name" maxlength="100" required data-i18n="contact.form.name.placeholder" placeholder="Your name">
+                        </label>
+                        <label>
+                            <span data-i18n="contact.form.email">Email</span>
+                            <input name="email" type="email" autocomplete="email" maxlength="254" required data-i18n="contact.form.email.placeholder" placeholder="you@example.com">
+                        </label>
                     </div>
-                </div>
-            </form>
+                    <div class="jb-contact-grid">
+                        <label>
+                            <span data-i18n="contact.form.purpose">I’m contacting Jason about</span>
+                            <select name="purpose" required>
+                                <option value="" data-i18n="contact.form.purpose.placeholder">Choose a purpose</option>
+                                <option value="job" data-i18n="contact.form.purpose.job">Job / Internship Opportunity</option>
+                                <option value="collaboration" data-i18n="contact.form.purpose.collaboration">Project Collaboration</option>
+                                <option value="projects" data-i18n="contact.form.purpose.projects">Jason’s Projects or Hackathons</option>
+                                <option value="discussion" data-i18n="contact.form.purpose.discussion">AI / Data / Supply Chain Discussion</option>
+                                <option value="event" data-i18n="contact.form.purpose.event">Speaking / Event Invitation</option>
+                                <option value="networking" data-i18n="contact.form.purpose.networking">Networking</option>
+                                <option value="other" data-i18n="contact.form.option.other">Other</option>
+                            </select>
+                        </label>
+                        <label>
+                            <span data-i18n-html="contact.form.organisation">Company / University / Organisation <small>Optional</small></span>
+                            <input name="organisation" type="text" autocomplete="organization" maxlength="160" data-i18n="contact.form.organisation.placeholder" placeholder="Where are you contacting from?">
+                        </label>
+                    </div>
+                    <label id="jbContactPurposeOther" hidden>
+                        <span data-i18n="contact.form.purposeOther">Please tell Jason a little more</span>
+                        <input name="purpose_other" type="text" maxlength="240" data-i18n="contact.form.purposeOther.placeholder" placeholder="A short description is enough">
+                    </label>
+                    <label>
+                        <span data-i18n="contact.form.message">Message</span>
+                        <textarea name="message" rows="6" maxlength="5000" required data-i18n="contact.form.message.placeholder" placeholder="Write your message here"></textarea>
+                    </label>
+                    <input name="page" type="hidden" value="jasonbot.html">
+                    <input name="language" type="hidden" value="en">
+                    <input name="return_url" type="hidden" value="">
+                    <input name="via" type="hidden" value="chat">
+                    <input name="website" type="text" tabindex="-1" autocomplete="off" class="contact-honeypot" aria-hidden="true">
+                    <div class="jb-contact-actions">
+                        <button class="jb-contact-review" type="button" id="jbContactReview" data-i18n="jb.contact.review">Review message</button>
+                        <p class="jb-contact-status" id="jbContactStatus" role="status" aria-live="polite" data-i18n="jb.contact.safe">Nothing is sent until you confirm.</p>
+                    </div>
+                    <div class="jb-contact-preview" id="jbContactPreview" hidden>
+                        <p class="jb-contact-preview-label">READY FOR YOUR CONFIRMATION</p>
+                        <div id="jbContactPreviewBody"></div>
+                        <div class="contact-turnstile" aria-live="polite"></div>
+                        <div class="jb-contact-preview-actions">
+                            <button type="button" id="jbContactEdit" data-i18n="jb.contact.edit">Edit</button>
+                            <button type="submit" id="jbContactSend" data-i18n="jb.contact.send" disabled>Confirm &amp; send</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
         </div>
     </section>
 
-    <script src="assets/js/translations.js?v=20261202conversation"></script>
+    <script src="assets/js/translations.js?v=20261202coverage"></script>
     <script defer src="assets/js/icons.js?v=20261202conversation"></script>
     <script defer src="assets/js/site-core.js?v=20261202conversation"></script>
     <script defer src="assets/js/search.js?v=20261130phase1"></script>
-    <script defer src="assets/js/main.js?v=20261202startup"></script>
+    <script defer src="assets/js/main.js?v=20261202coverage"></script>
     <script defer src="assets/js/ai-fallback.js?v=20261202fallback"></script>
     <script defer src="assets/js/assistant-knowledge.js?v=20261202conversation"></script>
     <script defer src="assets/js/assistant-engine.js?v=20261202conversation"></script>
@@ -240,7 +244,7 @@
     <script defer src="assets/js/jasonbot-page.js?v=20261202conversation"></script>
     <script defer src="assets/js/highlight-ask.js"></script>
     <script defer src="assets/js/context-menu.js?v=20261130phase1"></script>
-    <script defer src="assets/js/optical-glass.js?v=20261202startup"></script>
+    <script defer src="assets/js/optical-glass.js?v=20261202coverage"></script>
     <script defer src="assets/js/m3-nav.js?v=20261201glasschrome"></script>
 </body>
 </html>

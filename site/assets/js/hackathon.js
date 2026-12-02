@@ -15,6 +15,7 @@
 
     const video = document.createElement('video');
     video.src = videoPath;
+    video.poster = videoContainer.dataset.demoPoster;
     video.controls = true;
     video.preload = 'metadata';
     video.playsInline = true;

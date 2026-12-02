@@ -1136,13 +1136,13 @@ body[data-page="jasonbot"] #chatWindow {
   position: relative;
   width: min(760px, 100%);
   max-height: min(90dvh, 820px);
-  overflow-y: auto;
-  padding: clamp(1.3rem, 4vw, 2.2rem);
   border: 1px solid color-mix(in srgb, var(--jb-teal) 26%, var(--glass-border));
   border-radius: 28px;
   background: color-mix(in srgb, var(--bg-primary) 94%, transparent);
   box-shadow: 0 30px 90px rgba(0, 0, 0, 0.28);
 }
+
+.jb-contact-panel .glass-contact-content { padding: clamp(1.3rem, 4vw, 2.2rem); }
 
 .jb-contact-close {
   position: absolute;

@@ -149,6 +149,46 @@ body[data-page="jarvis-lab"] .lab-actions.has-optical-glass {
   overflow: hidden;
 }
 
+.glass-public-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(122deg, transparent 13%, #9ecbdb38 18%, #e5f7ff60 19%, transparent 23% 74%, #c9a77e49 80%, transparent 86%),
+    radial-gradient(ellipse at 85% -5%, #b7dded72, transparent 46%),
+    radial-gradient(ellipse at 10% 115%, #4a7897a8, transparent 52%);
+}
+
+.glass-public-backdrop:not(.glass-dock-copy) { opacity: 0; }
+.glass-public-backdrop[data-glass-chrome-backdrop]:not(.glass-dock-copy) { position: fixed; }
+
+.glass-public-backdrop[data-glass-chrome-backdrop] {
+  background:
+    radial-gradient(ellipse at 88% 0%, #cce6f386, transparent 46%) top / 100% 104px no-repeat,
+    linear-gradient(120deg, transparent 12%, #d7ecf89a 19%, transparent 22% 74%, #c9ab7868 81%, transparent 85%) top / 100% 104px no-repeat,
+    radial-gradient(ellipse at 14% 100%, #a5c5dd82, transparent 48%) bottom / 100% 110px no-repeat,
+    linear-gradient(122deg, transparent 14%, #93bac97a 19%, transparent 22% 79%, #c8a8836b 86%, transparent 90%) bottom / 100% 110px no-repeat;
+}
+
+.jb-contact-panel[data-glass-surface],
+.contact-panel__sheet[data-glass-surface] { --glass-scene-opacity: 0.58; }
+
+.glass-contact-content {
+  position: relative;
+  max-height: inherit;
+  overflow-y: auto;
+  border-radius: inherit;
+}
+
+.policy-footer-trace {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 12% 0%, #8eb7a844, transparent 55%),
+    linear-gradient(138deg, transparent 12%, #c3e0d75c 17%, #c3e0d717 18%, transparent 22% 78%, #aa957a4d 82%, transparent 87%);
+}
+
 body form.contact-form-shell[data-glass-surface="form"] {
   position: relative;
   --glass-form-fill: #edf0ee;
@@ -187,7 +227,7 @@ footer[data-glass-surface="footer"] > .glass-optical-layer {
   box-shadow: inset 0 1px 0 var(--glass-edge), inset 0 10px 30px #bdd9ea0b;
 }
 
-footer[data-glass-surface="footer"][data-refraction-source] > :is(.brand-footer-mark, .brand-footer-route, .sf-footer-logo, .sf-footer-route) {
+footer[data-glass-surface="footer"][data-refraction-source] > :is(.brand-footer-mark, .brand-footer-route, .sf-footer-logo, .sf-footer-route, .policy-footer-trace) {
   visibility: hidden;
 }
 
@@ -449,7 +489,7 @@ body :is(
   button, input:is([type="submit"], [type="button"], [type="reset"]),
   [role="button"], .cta-btn, .home-snapshot-item,
   .brand-footer-bot-dock, .jb-back-btn, .action-btn, .link-card, .project-link,
-  .hackathon-official-link, .nav-bot-link,
+  .official-site-button, .hackathon-official-link, .nav-bot-link,
   .evidence-link, .card > .home
 ):not(:where(
   .side-menu-backdrop, .jb-contact-backdrop, .media-item, .team-spotlight-card,

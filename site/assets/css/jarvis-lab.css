@@ -1660,8 +1660,6 @@ a { color: inherit; }
   width: min(760px, 100%);
   max-height: 94vh;
   max-height: 94svh;
-  padding: clamp(28px, 5vw, 56px);
-  overflow-y: auto;
   border: 1px solid var(--lab-line);
   border-radius: 28px;
   background:
@@ -1670,8 +1668,10 @@ a { color: inherit; }
   box-shadow: 0 40px 140px rgba(0, 0, 0, 0.55);
 }
 
+.contact-panel__sheet .glass-contact-content { padding: clamp(28px, 5vw, 56px); }
+
 .contact-panel__close { position: absolute; top: 20px; right: 20px; }
-.contact-panel__sheet > p { max-width: 520px; margin: 17px 0 28px; color: var(--lab-muted); font-size: 13px; line-height: 1.6; }
+.contact-panel__sheet .glass-contact-content > p { max-width: 520px; margin: 17px 0 28px; color: var(--lab-muted); font-size: 13px; line-height: 1.6; }
 
 .jarvis-contact { display: grid; gap: 16px; }
 .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
@@ -1828,7 +1828,8 @@ a { color: inherit; }
   .form-row { grid-template-columns: 1fr; }
   .contact-submit-row { align-items: stretch; flex-direction: column; }
   .contact-submit-row .primary-action { align-self: flex-end; }
-  .contact-panel__sheet { padding: 30px 20px; border-radius: 22px; }
+  .contact-panel__sheet { border-radius: 22px; }
+  .contact-panel__sheet .glass-contact-content { padding: 30px 20px; }
   .contact-panel__close { top: 14px; right: 14px; }
   .alive-panel { padding-inline: 10px; }
   .alive-panel__sheet { padding: 30px 20px 22px; border-radius: 22px; }

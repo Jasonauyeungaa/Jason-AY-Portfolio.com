@@ -237,12 +237,16 @@
   text-align: center;
 }
 
-.video-container video {
+.video-container :is(video, .glass-demo-poster) {
   width: 100%;
   max-width: 900px;
   border-radius: 16px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
 }
+
+.video-container .glass-demo-poster { height: auto; }
+
+.hackathon-official-link .ui-icon { width: 15px; height: 15px; }
 
 /* Photo Gallery */
 .media-gallery {
