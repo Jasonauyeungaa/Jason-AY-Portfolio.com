@@ -149,13 +149,6 @@ body[data-page="jarvis-lab"] .lab-actions.has-optical-glass {
   overflow: hidden;
 }
 
-.glass-form-field {
-  position: absolute;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface-bg);
-}
-
 body form.contact-form-shell[data-glass-surface="form"] {
   position: relative;
   --glass-form-fill: #edf0ee;
@@ -305,6 +298,24 @@ body .side-menu-panel[data-glass-surface="menu"] .side-menu-close {
   box-shadow: inset 0 1px 0 #ffffff44, 0 2px 6px #12243422;
 }
 
+/* Utility icons share the header's refraction and gain a fill on interaction. */
+body .site-header-nav[data-glass-surface="header"] .site-header-controls :is(.control-btn, .lang-toggle) {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--glass-chrome-ink);
+  box-shadow: none;
+}
+
+body .site-header-nav[data-glass-surface="header"] .site-header-controls :is(.control-btn, .lang-toggle):is(:hover, :active, [aria-expanded="true"]) {
+  border-color: var(--glass-chrome-line);
+  background: var(--glass-chrome-control);
+}
+
+body .site-header-nav[data-glass-surface="header"] .site-header-controls :is(.control-btn, .lang-toggle):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+
 body .site-header-nav[data-glass-surface="header"] .side-menu-toggle-line:nth-child(n) {
   background: currentColor;
 }
@@ -442,12 +453,45 @@ body :is(
   .evidence-link, .card > .home
 ):not(:where(
   .side-menu-backdrop, .jb-contact-backdrop, .media-item, .team-spotlight-card,
-  .brand-footer-action, .lang-btn, .lab-language__menu button, [data-glass-surface]
+  .brand-footer-action, .lang-btn, .lab-language__menu button, [data-glass-surface],
+  .site-header-controls :is(.control-btn, .lang-toggle),
+  .contact-support-action, .contact-form-actions > button, .chat-quickbar-expand,
+  .jb-empty-send, .jb-chat-send, .interrupt-form button
 )) {
   background-image: var(--glass-button-art) !important;
   background-repeat: no-repeat;
   background-size: 100% 100%;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
+}
+
+body :is(.chat-quickbar-expand, .jb-empty-send, .jb-chat-send, .interrupt-form button) {
+  background: var(--accent-solid, #2c5777);
+  color: #fff;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  box-shadow: none;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+body :is(.chat-quickbar-expand, .jb-empty-send, .jb-chat-send, .interrupt-form button):is(:hover, :active):enabled {
+  background-color: color-mix(in srgb, var(--accent-solid, #2c5777) 86%, #fff);
+  border-color: #ffffff65;
+  transform: none;
+  box-shadow: none;
+}
+
+body :is(.chat-quickbar-expand, .jb-empty-send, .jb-chat-send, .interrupt-form button):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+
+.chat-quickbar:has(.chat-quickbar-input:placeholder-shown) .chat-quickbar-expand:not(:hover, :active) {
+  background: transparent;
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body :is(.chat-quickbar-expand, .jb-empty-send, .jb-chat-send, .interrupt-form button) { transition: none; }
 }
 

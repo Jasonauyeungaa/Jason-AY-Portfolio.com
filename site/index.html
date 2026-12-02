@@ -45,14 +45,14 @@
     }
     </script>
     <link rel="preload" as="image" href="assets/images/CV/Me.webp" fetchpriority="high">
-    <link rel="stylesheet" href="assets/css/styles.css?v=20261201glassreview">
+    <link rel="stylesheet" href="assets/css/styles.css?v=20261202controls">
     <link rel="stylesheet" href="assets/css/m3-nav.css?v=20261202check">
     <link rel="stylesheet" href="assets/css/chat.css?v=20261202check">
     <link rel="stylesheet" href="assets/css/spectral.css?v=20261201navfix">
     <link rel="stylesheet" href="assets/css/home.css?v=20261202check">
     <link rel="stylesheet" href="assets/css/landing-words.css?v=20261201">
-    <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261202perf">
-    <script defer src="assets/js/translations.js?v=20261201cv"></script>
+    <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261202controls">
+    <script defer src="assets/js/translations.js?v=20261202controls"></script>
 </head>
 <body data-page="home">
     <a class="skip-link" href="#main-content" data-i18n="a11y.skipLink">Skip to main content</a>
@@ -611,7 +611,7 @@
                                     <strong class="contact-support-title" data-i18n="contact.resume.title">Jason’s CV</strong>
                                     <p class="contact-support-text" data-i18n="contact.resume.copy">Read the experience, projects and skills from my 2027 CV.</p>
                                 </div>
-                                <button type="button" class="cta-btn contact-support-action resume-card-trigger" id="resumeCardTrigger" aria-haspopup="dialog" aria-controls="resumeExperience">
+                                <button type="button" class="contact-support-action resume-card-trigger" id="resumeCardTrigger" aria-haspopup="dialog" aria-controls="resumeExperience">
                                     <span data-i18n="contact.resume">View CV</span>
                                 </button>
                             </div>
@@ -647,9 +647,9 @@
 
                             <div class="contact-form-grid">
                                 <label class="contact-field">
-                                    <span data-i18n-html="contact.form.visitorType">I am a… <small>Optional</small></span>
+                                    <span data-i18n-html="contact.form.visitorType">Your role <small>Optional</small></span>
                                     <select id="contactVisitorType" name="visitor_type" autocomplete="organization-title">
-                                        <option value="" data-i18n="contact.form.visitorType.placeholder">Choose the closest option</option>
+                                        <option value="" data-i18n="contact.form.visitorType.placeholder">Select a role</option>
                                         <option value="recruiter" data-i18n="contact.form.visitorType.recruiter">Recruiter / Hiring Manager</option>
                                         <option value="industry" data-i18n="contact.form.visitorType.industry">Industry Professional</option>
                                         <option value="student" data-i18n="contact.form.visitorType.student">University Student</option>
@@ -662,8 +662,8 @@
                                 </label>
 
                                 <label class="contact-field">
-                                    <span data-i18n-html="contact.form.organisation">Company / University / Organisation <small>Optional</small></span>
-                                    <input id="contactOrganisation" maxlength="160" name="organisation" type="text" autocomplete="organization" data-i18n="contact.form.organisation.placeholder" placeholder="Where are you contacting from?">
+                                    <span data-i18n-html="contact.form.organisation">Organisation <small>Optional</small></span>
+                                    <input id="contactOrganisation" maxlength="160" name="organisation" type="text" autocomplete="organization" data-i18n="contact.form.organisation.placeholder" placeholder="e.g. company or university">
                                 </label>
                             </div>
 
@@ -706,10 +706,11 @@
                             <p class="contact-privacy-note" data-i18n="contact.form.privacy">Your details will only be used to review and reply to your message. Jason usually replies within three working days.</p>
 
                             <div class="contact-form-actions">
-                                <button type="submit" class="cta-btn cta-primary" disabled><span data-i18n="contact.form.submit">Send Message</span></button>
-                                <p id="contactFormStatus" class="contact-form-status" role="status" aria-live="polite">
-                                    Send a message here and it will be delivered to Jason.
-                                </p>
+                                <button type="submit" class="contact-submit" disabled>
+                                    <span data-i18n="contact.form.submit">Send Message</span>
+                                    <span data-ui-icon="send" aria-hidden="true"></span>
+                                </button>
+                                <p id="contactFormStatus" class="contact-form-status" role="status" aria-live="polite"></p>
                             </div>
                         </form>
                     </div>
@@ -829,9 +830,9 @@
     </div>
 
     <script defer src="assets/js/icons.js?v=20260716phase7"></script>
-    <script defer src="assets/js/site-core.js?v=20261202check"></script>
+    <script defer src="assets/js/site-core.js?v=20261202controls"></script>
     <script defer src="assets/js/search.js?v=20261130phase1"></script>
-    <script defer src="assets/js/main.js?v=20261201contact"></script>
+    <script defer src="assets/js/main.js?v=20261202controls"></script>
     <script defer src="assets/js/landing-words.js?v=20261201"></script>
     <script defer src="assets/js/animate.js"></script>
     <script defer src="assets/js/text-reveal.js?v=20260716glass1"></script>
@@ -841,7 +842,7 @@
     <script defer src="assets/js/assistant.js?v=20261202fallback"></script>
     <script defer src="assets/js/highlight-ask.js"></script>
     <script defer src="assets/js/context-menu.js?v=20261130phase1"></script>
-    <script defer src="assets/js/optical-glass.js?v=20261202perf"></script>
+    <script defer src="assets/js/optical-glass.js?v=20261202controls"></script>
     <script defer src="assets/js/m3-nav.js?v=20261201glasschrome"></script>
 </body>
 </html>

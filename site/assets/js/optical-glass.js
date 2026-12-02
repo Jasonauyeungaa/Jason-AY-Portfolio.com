@@ -64,25 +64,13 @@
     const outline = document.createElement('div');
     outline.className = 'contact-form-shell glass-form-geometry';
     clone.replaceWith(outline);
-    const fields = [...form.querySelectorAll('input, select, textarea, button[type="submit"]')].map(field => {
-      const box = document.createElement('span');
-      box.className = 'glass-form-field';
-      outline.append(box);
-      return { field, box };
-    });
-    let size = '';
+    // Preserve the panel boundary without refracting a second set of controls.
+    let height;
     return () => {
-      const bounds = form.getBoundingClientRect();
-      const dimensions = `${bounds.width}x${bounds.height}`;
-      if (dimensions === size) return;
-      size = dimensions;
-      outline.style.blockSize = `${bounds.height}px`;
-      for (const { field, box } of fields) {
-        const rect = field.getBoundingClientRect();
-        box.style.inset = `${rect.top - bounds.top}px auto auto ${rect.left - bounds.left}px`;
-        box.style.inlineSize = `${rect.width}px`;
-        box.style.blockSize = `${rect.height}px`;
-      }
+      const nextHeight = form.offsetHeight;
+      if (nextHeight === height) return;
+      height = nextHeight;
+      outline.style.blockSize = `${height}px`;
     };
   }
 

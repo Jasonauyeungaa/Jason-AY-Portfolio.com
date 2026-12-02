@@ -1756,9 +1756,29 @@ body[data-page] .glass-nav {
 }
 
 .contact-support-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: fit-content;
-  border: none;
+  min-height: 44px;
+  padding: 0.54rem 1rem;
+  color: var(--text-primary);
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--text-primary) 36%, transparent);
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 650;
   cursor: pointer;
+}
+
+.contact-support-action:hover {
+  background-color: var(--accent-soft);
+  border-color: var(--accent-secondary);
+}
+
+.contact-support-action:focus-visible {
+  outline: 2px solid var(--accent-secondary);
+  outline-offset: 3px;
 }
 
 .contact-honeypot {
@@ -1880,19 +1900,21 @@ body[data-page] .glass-nav {
 .contact-field select,
 .contact-field textarea {
   width: 100%;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.2);
+  min-height: 48px;
+  border: 1px solid color-mix(in srgb, var(--text-primary) 30%, transparent);
+  border-radius: 10px;
+  background-color: color-mix(in srgb, var(--surface-bg) 75%, #fff);
   color: var(--text-primary);
-  padding: 0.95rem 1rem;
+  padding: 0.7rem 0.82rem;
   font: inherit;
-  resize: vertical;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
+.contact-field textarea { resize: vertical; }
+
 .contact-field select {
-  min-height: 3.35rem;
   appearance: none;
+  text-overflow: ellipsis;
   background-image:
     linear-gradient(45deg, transparent 50%, currentColor 50%),
     linear-gradient(135deg, currentColor 50%, transparent 50%);
@@ -1907,8 +1929,8 @@ body[data-page] .glass-nav {
 [data-theme="dark"] .contact-field input,
 [data-theme="dark"] .contact-field select,
 [data-theme="dark"] .contact-field textarea {
-  background: rgba(8, 13, 22, 0.66);
-  border-color: rgba(172, 194, 222, 0.14);
+  background-color: color-mix(in srgb, var(--surface-bg) 84%, #000);
+  border-color: color-mix(in srgb, var(--text-primary) 35%, transparent);
 }
 
 .contact-field input::placeholder,
@@ -1919,16 +1941,8 @@ body[data-page] .glass-nav {
 .contact-field input:focus,
 .contact-field select:focus,
 .contact-field textarea:focus {
-  outline: none;
-  border-color: rgba(119, 166, 231, 0.72);
-  box-shadow: 0 0 0 4px rgba(89, 140, 212, 0.14);
-  background: rgba(255, 255, 255, 0.26);
-}
-
-[data-theme="dark"] .contact-field input:focus,
-[data-theme="dark"] .contact-field select:focus,
-[data-theme="dark"] .contact-field textarea:focus {
-  background: rgba(11, 19, 31, 0.84);
+  outline: 2px solid var(--accent-secondary);
+  outline-offset: 1px;
 }
 
 .contact-field input[aria-invalid="true"],
@@ -1967,21 +1981,71 @@ body[data-page] .glass-nav {
 
 .contact-form-actions {
   display: grid;
-  gap: 0.8rem;
   align-items: center;
-  justify-items: start;
+  justify-items: end;
 }
 
-.contact-form-actions .cta-btn {
-  border: none;
+.contact-form-actions .contact-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-height: 48px;
+  padding: 0.64rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--accent-solid, #2c5777);
+  color: #fff;
+  font: inherit;
+  font-weight: 650;
   cursor: pointer;
 }
 
+.contact-form-actions .contact-submit:is(:hover, :active):enabled {
+  background-color: color-mix(in srgb, var(--accent-solid, #2c5777) 88%, #fff);
+}
+
+.contact-form-actions .contact-submit:focus-visible {
+  outline: 2px solid var(--accent-secondary);
+  outline-offset: 3px;
+}
+
+.contact-form-actions .contact-submit:disabled {
+  opacity: 0.62;
+  cursor: default;
+}
+
+.contact-submit .ui-icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
 .contact-form-status {
-  margin: 0;
+  width: 100%;
+  margin: 0.7rem 0 0;
   min-height: 1.5rem;
   color: var(--text-secondary);
   line-height: 1.6;
+}
+
+.contact-form-status:not([data-state]) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 640px) {
+  .contact-form-actions .contact-submit { width: 100%; }
+}
+
+@media (forced-colors: active) {
+  .contact-field select { appearance: auto; }
+  .contact-form-actions .contact-submit { border-color: ButtonText; }
 }
 
 .contact-form-status[data-state="error"] {

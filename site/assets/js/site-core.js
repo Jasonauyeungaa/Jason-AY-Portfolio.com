@@ -506,10 +506,17 @@
     if (!container) return Promise.reject(contactError('CHALLENGE_UNAVAILABLE'));
     let ready = contactChallenges.get(form);
     if (!ready) {
-      ready = loadContactChallenge().then(service => ({
-        service,
-        widget: service.render(container, { sitekey, action: 'portfolio_contact', theme: 'auto', size: 'flexible' })
-      })).catch(error => {
+      ready = loadContactChallenge().then(service => {
+        const parent = container.parentElement;
+        const style = getComputedStyle(parent);
+        // Cloudflare's flexible widget has a minimum width of 300px.
+        const width = parent.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        const size = width < 300 ? 'compact' : 'flexible';
+        return {
+          service,
+          widget: service.render(container, { sitekey, action: 'portfolio_contact', theme: 'auto', size })
+        };
+      }).catch(error => {
         contactChallenges.delete(form);
         throw error;
       });

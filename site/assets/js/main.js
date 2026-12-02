@@ -902,7 +902,7 @@
     };
 
     const resetContactFormStatus = () => {
-      setContactStatus('contact.form.status.ready', 'Send a message here and it will be delivered to Jason.');
+      setContactStatus('', '');
     };
 
     const syncContactFormMetadata = () => {
