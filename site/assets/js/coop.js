@@ -4,8 +4,6 @@
   const categoryButtons = Array.from(document.querySelectorAll('.category-btn'));
   const monthSections = Array.from(document.querySelectorAll('.month-section'));
   const languageLinks = Array.from(document.querySelectorAll('[data-lang-link]'));
-  const heroSection = document.querySelector('.coop-hero');
-  const heroStageImage = document.querySelector('.coop-browser-stage .browser-stage-image');
   const mediaFiles = window.JasonMedia?.coop || [];
   let activeCategory = 'all';
 
@@ -38,39 +36,6 @@
 
     site.renderMediaGalleryItems?.(mediaGallery, filteredMedia, {
       chipFallback: (item) => item.category
-    });
-  };
-
-  const bindHeroImagePan = () => {
-    site.bindHeroImagePanEngine?.(heroSection, heroStageImage, ({ stage, pan, isWide }) => {
-      const rect = heroSection.getBoundingClientRect();
-      const scrollSpan = rect.height + window.innerHeight;
-      const progress = Math.min(Math.max((window.innerHeight - rect.top) / scrollSpan, 0), 1);
-      const isNarrowViewport = window.innerWidth <= 768;
-      const scale = 1.05 + (progress * 0.055);
-      const overlayOpacity = 0.72 - (progress * 0.14);
-      const brightness = 0.95 + (progress * 0.05);
-      const saturate = 1.02 + (progress * 0.08);
-      const shiftY = isNarrowViewport ? (progress * -72) : (progress * -50);
-
-      if (site.prefersReducedMotion) {
-        stage.style.setProperty('--coop-image-scale', '1.045');
-        stage.style.setProperty('--coop-overlay-opacity', '0.68');
-        stage.style.setProperty('--coop-image-brightness', '0.95');
-        stage.style.setProperty('--coop-image-saturate', '1.02');
-        stage.style.setProperty('--coop-image-shift-y', '0px');
-        heroStageImage.style.objectPosition = isWide ? `${pan.x}% 50%` : `${pan.x}% ${pan.start}%`;
-        return;
-      }
-
-      stage.style.setProperty('--coop-image-scale', (scale + (isNarrowViewport ? 0.05 : 0)).toFixed(3));
-      stage.style.setProperty('--coop-overlay-opacity', overlayOpacity.toFixed(3));
-      stage.style.setProperty('--coop-image-brightness', brightness.toFixed(3));
-      stage.style.setProperty('--coop-image-saturate', saturate.toFixed(3));
-      stage.style.setProperty('--coop-image-shift-y', `${shiftY.toFixed(1)}px`);
-
-      // Narrow viewports always use the vertical pan, even for wide images
-      site.applyPanObjectPosition(heroStageImage, pan, isWide && !isNarrowViewport, progress);
     });
   };
 
@@ -133,7 +98,6 @@
     scrollThreshold: 48
   });
 
-  bindHeroImagePan();
   updateLanguageAwareLinks();
 
   if (mediaFiles.length) {

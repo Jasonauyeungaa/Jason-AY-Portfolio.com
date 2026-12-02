@@ -33,8 +33,9 @@
     <link rel="stylesheet" href="assets/css/coop.css?v=20261201portraits">
     <link rel="stylesheet" href="assets/css/chat.css?v=20261202check">
     <link rel="stylesheet" href="assets/css/spectral.css?v=20261201navfix">
+    <link rel="stylesheet" href="assets/css/case-story.css?v=20261202stories">
     <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261202coverage">
-    <script src="assets/js/translations.js?v=20261202coverage"></script>
+    <script src="assets/js/translations.js?v=20261202stories"></script>
 </head>
 <body data-page="coop">
     <a class="skip-link" href="#main-content" data-i18n="a11y.skipLink">Skip to main content</a>
@@ -85,54 +86,45 @@
 
     <main class="site-main" id="main-content">
         <!-- Hero Section -->
-        <section id="overview" class="coop-hero">
+        <section id="overview" class="coop-hero case-hero" aria-labelledby="caseTitle">
             <div class="container">
-                <article class="hero-content coop-cinematic-hero" aria-label="HAECO co-op highlight">
-                    <div class="browser-stage coop-browser-stage">
-                        <img
-                            src="assets/images/coop/events_8.webp"
-                            alt=""
-                            aria-hidden="true"
-                            width="1600"
-                            height="2134"
-                            data-pan-x="50"
-                            data-pan-start="24"
-                            data-pan-end="70"
-                            class="browser-stage-image coop-stage-ambient"
-                        >
-                        <img
-                            src="assets/images/coop/events_8.webp"
-                            alt="Jason during the HAECO internship"
-                            width="1600"
-                            height="2134"
-                            class="browser-stage-image coop-stage-portrait"
-                        >
-                        <div class="browser-stage-copy">
-                            <div class="coop-badge" data-i18n="coop.hero.badge">Completed</div>
-                            <h1 data-i18n="coop.hero.title">HAECO Co-op Experience</h1>
-                            <h2 data-i18n="coop.hero.department">Technology Innovation | Transformation & Technology Department</h2>
-                            <p class="coop-period" data-i18n="coop.hero.period">September 2025 - January 2026 | 5 Months</p>
-                            <p class="coop-intro" data-reveal="scrub" data-i18n="coop.hero.intro">An intensive 5-month journey working on AI-driven and data-driven solutions for operations optimization and digital transformation at Hong Kong Aircraft Engineering Company Limited (HAECO).</p>
-                        </div>
-                        <div class="coop-snapshot" aria-label="Co-op snapshot">
-                            <span class="coop-snapshot-kicker" data-i18n="coop.hero.snapshot">Placement Snapshot</span>
-                            <div class="coop-snapshot-list">
-                                <span class="coop-snapshot-item">
-                                    <strong>5</strong>
-                                    <span data-i18n="coop.hero.panel.months">Months at HAECO</span>
-                                </span>
-                                <span class="coop-snapshot-item">
-                                    <strong>6</strong>
-                                    <span data-i18n="coop.hero.panel.milestones">Major milestones</span>
-                                </span>
-                                <span class="coop-snapshot-item">
-                                    <strong>AI + Data</strong>
-                                    <span data-i18n="coop.hero.panel.focus">Transformation and innovation focus</span>
-                                </span>
-                            </div>
-                        </div>
+                <div class="case-heading">
+                    <div>
+                        <p class="case-context" data-i18n="case.coop.context">Transformation &amp; Technology</p>
+                        <h1 id="caseTitle" data-i18n="coop.hero.title">HAECO Co-op Experience</h1>
+                        <p class="case-date" data-i18n="coop.hero.period">September 2025 – January 2026 · 5 months</p>
                     </div>
-                </article>
+                    <img class="case-photo" src="assets/images/coop/events_8.webp" width="1600" height="2134" alt="Jason during the HAECO internship" data-i18n-alt="case.coop.photo" fetchpriority="high" decoding="async">
+                </div>
+                <figure class="case-story" aria-labelledby="caseStoryTitle">
+                    <figcaption id="caseStoryTitle" class="sr-only" data-i18n="case.summary">Case study overview</figcaption>
+                    <ol role="list">
+                        <li>
+                            <a class="case-story-link" href="#timeline">
+                                <span class="case-story-label" data-i18n="case.label.context">The context</span>
+                                <strong data-i18n="case.coop.context.title">Technology Innovation co-op</strong>
+                                <span class="case-story-detail" data-i18n="case.coop.context.detail">Five-month placement in engineering and innovation.</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="case-story-link" href="#techathon">
+                                <span class="case-story-label" data-i18n="case.label.contribution">My contribution</span>
+                                <strong data-i18n="case.coop.contribution.title">Techathon &amp; bay planning</strong>
+                                <span class="case-story-detail" data-i18n="case.coop.contribution.detail">Prepared the first internal Techathon framework. Co-built the bay planning prototype.</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="case-story-link" href="hackathon.html">
+                                <span class="case-story-label" data-i18n="case.label.result">The result</span>
+                                <strong data-i18n="case.coop.result.title">AWS Grand Prize</strong>
+                                <span class="case-story-detail" data-i18n="case.coop.result.detail">Our bay prototype won at AWS AI Hackathon Hong Kong 2025.</span>
+                            </a>
+                        </li>
+                    </ol>
+                </figure>
+                <div class="case-jumps">
+                    <a href="#gallery" data-i18n="case.coop.gallery">View HAECO photos</a>
+                </div>
             </div>
         </section>
 
@@ -148,8 +140,8 @@
                     </div>
                     <div id="techathon" class="highlight-card deboxed-card">
                         <div class="highlight-icon" data-icon-slot>💡</div>
-                        <h3 data-i18n="coop.highlights.techathon.title">Techathon Lead Organizer</h3>
-                        <p data-i18n="coop.highlights.techathon.desc">Solely planned and organized HAECO's first Techathon, building a framework for future innovation programs.</p>
+                        <h3 data-i18n="coop.highlights.techathon.title">Internal Techathon preparation</h3>
+                        <p data-i18n="coop.highlights.techathon.desc">Prepared the framework and materials for HAECO’s first internal Techathon.</p>
                     </div>
                     <div id="leanday" class="highlight-card deboxed-card">
                         <div class="highlight-icon" data-icon-slot>🎤</div>
@@ -802,13 +794,13 @@
     <script defer src="assets/js/site-core.js?v=20261202conversation"></script>
     <script defer src="assets/js/media-data.js"></script>
     <script defer src="assets/js/search.js?v=20261130phase1"></script>
-    <script defer src="assets/js/main.js?v=20261202coverage"></script>
+    <script defer src="assets/js/main.js?v=20261202stories"></script>
     <script defer src="assets/js/animate.js"></script>
     <script defer src="assets/js/text-reveal.js?v=20260716glass1"></script>
     <script defer src="assets/js/gallery-coverflow.js"></script>
     <script defer src="assets/js/coop.js"></script>
     <script defer src="assets/js/ai-fallback.js?v=20261202fallback"></script>
-    <script defer src="assets/js/assistant-knowledge.js?v=20261202conversation"></script>
+    <script defer src="assets/js/assistant-knowledge.js?v=20261202stories"></script>
     <script defer src="assets/js/assistant-engine.js?v=20261202conversation"></script>
     <script defer src="assets/js/assistant.js?v=20261202conversation"></script>
     <script defer src="assets/js/highlight-ask.js"></script>

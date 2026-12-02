@@ -33,8 +33,9 @@
     <link rel="stylesheet" href="assets/css/hackathon.css?v=20261202coverage">
     <link rel="stylesheet" href="assets/css/chat.css?v=20261202check">
     <link rel="stylesheet" href="assets/css/spectral.css?v=20261201navfix">
+    <link rel="stylesheet" href="assets/css/case-story.css?v=20261202stories">
     <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261202coverage">
-    <script src="assets/js/translations.js?v=20261202coverage"></script>
+    <script src="assets/js/translations.js?v=20261202stories"></script>
 </head>
 <body data-page="hackathon">
     <a class="skip-link" href="#main-content" data-i18n="a11y.skipLink">Skip to main content</a>
@@ -87,57 +88,49 @@
 
     <main class="site-main" id="main-content">
         <!-- Hero Section -->
-        <section id="award" class="hackathon-hero">
+        <section id="award" class="hackathon-hero case-hero" aria-labelledby="caseTitle">
             <div class="container">
-                <article class="hero-content hackathon-cinematic-hero" aria-label="AWS AI Hackathon highlight">
-                    <div class="browser-stage hackathon-browser-stage">
-                        <img
-                            src="assets/images/hackathon/13.webp"
-                            alt="HAECO CEO presenting the Outstanding Innovation Certificate"
-                            width="1600"
-                            height="1200"
-                            data-pan-x="50"
-                            data-pan-start="44"
-                            data-pan-end="51"
-                            class="browser-stage-image"
-                        >
-                        <div class="browser-stage-copy">
-                            <div class="champion-badge" data-i18n="hack.hero.badge">Grand Prize Winner</div>
-                            <h1 data-i18n="hack.hero.title">AWS AI Hackathon Hong Kong 2025</h1>
-                            <h2 data-i18n="hack.hero.subtitle">HAECO Bay Management System</h2>
-                            <p class="hackathon-subtitle" data-reveal="scrub" data-i18n="hack.hero.tagline">14-day team build · Prototype for a 23-bay facility</p>
-                        </div>
-                        <div class="hackathon-snapshot" aria-label="Hackathon snapshot">
-                            <span class="hackathon-snapshot-kicker" data-i18n="hack.hero.snapshot">Project Snapshot</span>
-                            <div class="hackathon-snapshot-list">
-                                <span class="hackathon-snapshot-item">
-                                    <strong data-icon-slot>🏆</strong>
-                                    <span data-i18n-html="hack.hero.stat1">Grand Prize</span>
-                                </span>
-                                <span class="hackathon-snapshot-item">
-                                    <strong>130+</strong>
-                                    <span data-i18n="hack.hero.stat2">Teams</span>
-                                </span>
-                                <span class="hackathon-snapshot-item">
-                                    <strong>14</strong>
-                                    <span data-i18n="hack.hero.stat3">Days</span>
-                                </span>
-                                <span class="hackathon-snapshot-item">
-                                    <strong>4</strong>
-                                    <span data-i18n="hack.hero.stat4">Interviews</span>
-                                </span>
-                            </div>
-                        </div>
+                <div class="case-heading">
+                    <div>
+                        <p class="case-context" data-i18n="hack.hero.title">AWS AI Hackathon Hong Kong 2025</p>
+                        <h1 id="caseTitle" data-i18n="hack.hero.subtitle">HAECO Bay Management System</h1>
+                        <p class="case-date" data-i18n="case.hack.date">14-day team build · September 2025</p>
                     </div>
-                </article>
+                    <img class="case-photo" src="assets/images/hackathon/13.webp" width="1600" height="1200" alt="HAECO CEO presenting the Outstanding Innovation Certificate" data-i18n-alt="case.hack.photo" fetchpriority="high" decoding="async">
+                </div>
+                <figure class="case-story" aria-labelledby="caseStoryTitle">
+                    <figcaption id="caseStoryTitle" class="sr-only" data-i18n="case.summary">Case study overview</figcaption>
+                    <ol role="list">
+                        <li>
+                            <a class="case-story-link" href="#challenge">
+                                <span class="case-story-label" data-i18n="case.label.context">The context</span>
+                                <strong data-i18n="case.hack.context.title">Plan aircraft maintenance across 23 bays</strong>
+                                <span class="case-story-detail" data-i18n="case.hack.context.detail">Assignments had to account for aircraft dimensions, job requirements and bay dependencies.</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="case-story-link" href="#team-bio-jason">
+                                <span class="case-story-label" data-i18n="case.label.contribution">My contribution</span>
+                                <strong data-i18n="case.hack.contribution.title">Co-developed and presented the prototype</strong>
+                                <span class="case-story-detail" data-i18n="case.hack.contribution.detail">Helped build allocation rules, dashboards and cost reports. Presented the demo.</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="case-story-link" href="#details">
+                                <span class="case-story-label" data-i18n="case.label.result">The result</span>
+                                <strong data-i18n="case.hack.result.title">Grand Prize among 130+ teams</strong>
+                                <span class="case-story-detail" data-i18n="case.hack.result.detail">The HAECO team won and I represented it at AWS re:Invent 2025.</span>
+                            </a>
+                        </li>
+                    </ol>
+                </figure>
+                <div class="case-jumps">
+                    <a href="#demo" data-i18n="hack.nav.demo">Demo</a>
+                    <a href="#features" data-i18n="hack.nav.features">Features</a>
+                    <a href="#reflection" data-i18n="hack.nav.impact">Impact</a>
+                </div>
             </div>
         </section>
-
-        <nav class="container hackathon-jumps" aria-label="Project sections">
-            <a class="project-link" href="#demo" data-i18n="hack.nav.demo">Demo</a>
-            <a class="project-link" href="#features" data-i18n="hack.nav.features">Features</a>
-            <a class="project-link" href="#reflection" data-i18n="hack.nav.impact">Impact</a>
-        </nav>
 
         <!-- Hackathon KPI Stats Band -->
         <div class="hackathon-kpi-band">
@@ -719,13 +712,13 @@
     <script defer src="assets/js/site-core.js?v=20261202conversation"></script>
     <script defer src="assets/js/media-data.js"></script>
     <script defer src="assets/js/search.js?v=20261130phase1"></script>
-    <script defer src="assets/js/main.js?v=20261202coverage"></script>
+    <script defer src="assets/js/main.js?v=20261202stories"></script>
     <script defer src="assets/js/animate.js"></script>
     <script defer src="assets/js/text-reveal.js?v=20260716glass1"></script>
     <script defer src="assets/js/gallery-coverflow.js"></script>
-    <script defer src="assets/js/hackathon.js?v=20261202coverage"></script>
+    <script defer src="assets/js/hackathon.js?v=20261202stories"></script>
     <script defer src="assets/js/ai-fallback.js?v=20261202fallback"></script>
-    <script defer src="assets/js/assistant-knowledge.js?v=20261202conversation"></script>
+    <script defer src="assets/js/assistant-knowledge.js?v=20261202stories"></script>
     <script defer src="assets/js/assistant-engine.js?v=20261202conversation"></script>
     <script defer src="assets/js/assistant.js?v=20261202conversation"></script>
     <script defer src="assets/js/highlight-ask.js"></script>

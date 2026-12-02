@@ -47,9 +47,10 @@
     <link rel="stylesheet" href="assets/css/sf-supply-chain.css?v=20261202conversation">
     <link rel="stylesheet" href="assets/css/chat.css?v=20261202check">
     <link rel="stylesheet" href="assets/css/spectral.css?v=20261201navfix">
+    <link rel="stylesheet" href="assets/css/case-story.css?v=20261202stories">
     <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261202coverage">
 
-    <script defer src="assets/js/translations.js?v=20261202coverage"></script>
+    <script defer src="assets/js/translations.js?v=20261202stories"></script>
 </head>
 <body data-page="sf">
     <a class="skip-link" href="#main-content" data-i18n="a11y.skipLink">Skip to main content</a>
@@ -102,55 +103,46 @@
 
     <main id="main-content" class="site-main">
         <!-- Hero -->
-        <section id="overview" class="sf-hero">
+        <section id="overview" class="sf-hero case-hero" aria-labelledby="caseTitle">
             <div class="container">
-                <article class="hero-content sf-cinematic-hero" aria-label="SF Supply Chain case study overview">
-                    <div class="browser-stage sf-browser-stage">
-                        <figure class="sf-hero-portrait"><img
-                            src="assets/images/sf/di-committee-training-960.webp"
-                            srcset="assets/images/sf/di-committee-training-960.webp 960w, assets/images/sf/di-committee-training-1600.webp 1600w"
-                            sizes="(max-width: 768px) 100vw, 50vw"
-                            width="960"
-                            height="720"
-                            alt="Jason and colleagues after SF Supply Chain Digital Intelligence Committee training"
-                            data-i18n="sf.hero.imageAlt"
-                            fetchpriority="high"
-                            decoding="async"
-                            class="browser-stage-image"
-                        ></figure>
-                        <div class="browser-stage-copy">
-                            <div class="sf-hero-brand">
-                                <img src="assets/images/logos/sf-dhl-logo.png" width="817" height="524" alt="SF Supply Chain in partnership with DHL">
-                            </div>
-
-                            <h1 data-i18n="sf.hero.title">SF Supply Chain Experience</h1>
-                            <h2 data-i18n="sf.hero.dept">Digital Intelligence</h2>
-                            <p class="sf-period" data-i18n="sf.hero.period">June 2026 – Present</p>
-                            <p class="sf-intro" data-i18n="sf.hero.intro">I built the DI Galaxy Portal and a Procurement AI Agent, and helped train managers. I stayed with the Digital Intelligence team part-time after my internship.</p>
-                            <div class="sf-hero-actions">
-                                <a class="cta-btn cta-primary" href="#workstreams" data-i18n="hero.btn.projects">View Selected Work</a>
-                                <a class="cta-btn cta-secondary sf-photo-link" href="#gallery" data-sf-gallery-text="link">View SF photos</a>
-                            </div>
-                        </div>
-                        <div class="sf-snapshot" aria-label="Digital Intelligence snapshot">
-                            <span class="sf-snapshot-kicker" data-i18n="sf.hero.snapshot">At a Glance</span>
-                            <div class="sf-snapshot-list">
-                                <span class="sf-snapshot-item">
-                                    <strong>70+</strong>
-                                    <span data-i18n="sf.hero.metric1">Managers trained</span>
-                                </span>
-                                <span class="sf-snapshot-item">
-                                    <strong>2 / 5</strong>
-                                    <span data-i18n="sf.hero.metric2">AI initiatives co-owned</span>
-                                </span>
-                                <span class="sf-snapshot-item">
-                                    <strong>1</strong>
-                                    <span data-i18n="sf.hero.metric3">Deployed internal portal</span>
-                                </span>
-                            </div>
-                        </div>
+                <div class="case-heading">
+                    <div>
+                        <p class="case-context" data-i18n="sf.hero.dept">Digital Intelligence</p>
+                        <h1 id="caseTitle" data-i18n="sf.hero.title">SF Supply Chain Experience</h1>
+                        <p class="case-date" data-i18n="case.sf.period">Jun 2026 – Present · Internship, then part-time</p>
                     </div>
-                </article>
+                    <img class="case-photo" src="assets/images/sf/di-committee-training-960.webp" width="960" height="720" alt="Jason and colleagues after SF Supply Chain Digital Intelligence Committee training" data-i18n-alt="sf.hero.imageAlt" fetchpriority="high" decoding="async">
+                </div>
+                <figure class="case-story" aria-labelledby="caseStoryTitle">
+                    <figcaption id="caseStoryTitle" class="sr-only" data-i18n="case.summary">Case study overview</figcaption>
+                    <ol role="list">
+                        <li>
+                            <a class="case-story-link" href="#context">
+                                <span class="case-story-label" data-i18n="case.label.context">The context</span>
+                                <strong data-i18n="case.sf.context.title">Three teams, different needs</strong>
+                                <span class="case-story-detail" data-i18n="case.sf.context.detail">Worked with three teams to identify where AI could help operations.</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="case-story-link" href="#workstreams">
+                                <span class="case-story-label" data-i18n="case.label.contribution">My contribution</span>
+                                <strong data-i18n="case.sf.contribution.title">Procurement &amp; solution design</strong>
+                                <span class="case-story-detail" data-i18n="case.sf.contribution.detail">Built a procurement agent for supplier research and draft RFQs.</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="case-story-link" href="#training">
+                                <span class="case-story-label" data-i18n="case.label.result">The result</span>
+                                <strong data-i18n="case.sf.result.title">Portal deployed · 70+ managers trained</strong>
+                                <span class="case-story-detail" data-i18n="case.sf.result.detail">Launched DI Galaxy internally and helped design and deliver training.</span>
+                            </a>
+                        </li>
+                    </ol>
+                </figure>
+                <div class="case-jumps">
+                    <a href="#portal" data-i18n="sf.workstreams.portal.title">DI Galaxy Portal</a>
+                    <a href="#gallery" data-i18n="case.sf.gallery">View SF photos</a>
+                </div>
             </div>
         </section>
 
@@ -190,11 +182,11 @@
                     <article class="sf-workstream-card">
                         <div class="sf-workstream-topline">
                             <span class="sf-workstream-number" aria-hidden="true">03</span>
-                            <span class="sf-status-pill is-progress" data-i18n="sf.status.coOwned">Co-owned</span>
+                            <span class="sf-status-pill is-progress" data-i18n="sf.status.crossTeam">Cross-team</span>
                         </div>
-                        <h3 data-i18n="sf.workstreams.agents.title">Departmental AI initiatives</h3>
-                        <p data-i18n="sf.workstreams.agents.desc">Jason co-owned two of five departmental AI initiatives and supported requirements scoping, testing, documentation and demos.</p>
-                        <span class="sf-workstream-proof" data-i18n="sf.workstreams.agents.proof">2 of 5 initiatives co-owned</span>
+                        <h3 data-i18n="sf.workstreams.agents.title">Operational solution design</h3>
+                        <p data-i18n="sf.workstreams.agents.desc">Jason worked with three teams to scope operational needs, test AI solutions, document the work and prepare demos.</p>
+                        <span class="sf-workstream-proof" data-i18n="sf.workstreams.agents.proof">Requirements · testing · documentation</span>
                     </article>
 
                     <article class="sf-workstream-card sf-workstream-card-complete">
@@ -340,11 +332,6 @@
                 <div class="sf-people-layout">
                     <div class="sf-people-metrics">
                         <article class="sf-people-stat">
-                            <strong class="sf-cohort-num">2/5</strong>
-                            <div><h3 data-i18n="sf.cohort.team.title">AI initiatives co-owned</h3>
-                            <p data-i18n="sf.cohort.team.desc">Jason shared responsibility for two of the five departmental initiatives, from defining requirements to supporting tests and demos.</p></div>
-                        </article>
-                        <article class="sf-people-stat">
                             <strong class="sf-cohort-num">70+</strong>
                             <div><h3 data-i18n="sf.cohort.group.title">Managers trained</h3>
                             <p data-i18n="sf.cohort.group.desc">Jason co-designed the training with a fellow DI intern and helped deliver it to managers.</p></div>
@@ -441,17 +428,17 @@
     <script defer src="assets/js/icons.js?v=20261202conversation"></script>
     <script defer src="assets/js/site-core.js?v=20261202conversation"></script>
     <script defer src="assets/js/search.js?v=20261130phase1"></script>
-    <script defer src="assets/js/main.js?v=20261202coverage"></script>
+    <script defer src="assets/js/main.js?v=20261202stories"></script>
     <script defer src="assets/js/animate.js"></script>
     <script defer src="assets/js/text-reveal.js?v=20260716glass1"></script>
     <script defer src="assets/js/ai-fallback.js?v=20261202fallback"></script>
-    <script defer src="assets/js/assistant-knowledge.js?v=20261202conversation"></script>
+    <script defer src="assets/js/assistant-knowledge.js?v=20261202stories"></script>
     <script defer src="assets/js/assistant-engine.js?v=20261202conversation"></script>
     <script defer src="assets/js/assistant.js?v=20261202conversation"></script>
     <script defer src="assets/js/highlight-ask.js"></script>
     <script defer src="assets/js/context-menu.js?v=20261130phase1"></script>
     <script defer src="assets/js/optical-glass.js?v=20261202coverage"></script>
     <script defer src="assets/js/m3-nav.js?v=20261201glasschrome"></script>
-    <script defer src="assets/js/sf-supply-chain.js?v=20261202gallery"></script>
+    <script defer src="assets/js/sf-supply-chain.js?v=20261202stories"></script>
 </body>
 </html>

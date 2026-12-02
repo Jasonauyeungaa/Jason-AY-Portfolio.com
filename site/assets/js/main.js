@@ -610,7 +610,7 @@
   };
 
   const progressBar = document.querySelector('.scroll-progress-bar');
-  const progressArtwork = document.querySelector('.home-browser-stage, .coop-browser-stage, .sf-browser-stage');
+  const progressArtwork = document.querySelector('.home-browser-stage');
   let scrollable = 1;
   const measureScrollRange = () => {
     scrollable = Math.max(document.scrollingElement.scrollHeight - window.innerHeight, 1);

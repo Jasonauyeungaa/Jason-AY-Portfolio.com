@@ -2,8 +2,6 @@
   const site = window.JasonSite || {};
   const videoContainer = document.querySelector('.video-container');
   const gallery = document.getElementById('hackathonGallery');
-  const heroSection = document.querySelector('.hackathon-hero');
-  const heroStageImage = document.querySelector('.hackathon-browser-stage .browser-stage-image');
   const spotlightCards = Array.from(document.querySelectorAll('.team-spotlight-card[data-team-member]'));
   const bioPanels = Array.from(document.querySelectorAll('.team-bio[data-team-member]'));
   const bioSummaries = Array.from(document.querySelectorAll('.team-bio-summary'));
@@ -26,32 +24,6 @@
 
     videoContainer.innerHTML = '';
     videoContainer.appendChild(video);
-  };
-
-  const bindHeroImagePan = () => {
-    site.bindHeroImagePanEngine?.(heroSection, heroStageImage, ({ stage, pan, isWide }) => {
-      const rect = heroSection.getBoundingClientRect();
-      const scrollSpan = rect.height + window.innerHeight;
-      const progress = Math.min(Math.max((window.innerHeight - rect.top) / scrollSpan, 0), 1);
-      const isNarrowViewport = window.innerWidth <= 768;
-      const scale = 1.055 + (progress * 0.055);
-      const overlayOpacity = 0.78 - (progress * 0.14);
-      const shiftY = isNarrowViewport ? (progress * -66) : (progress * -50);
-
-      if (site.prefersReducedMotion) {
-        stage.style.setProperty('--hackathon-image-scale', '1.05');
-        stage.style.setProperty('--hackathon-overlay-opacity', '0.72');
-        stage.style.setProperty('--hackathon-image-shift-y', '0px');
-        heroStageImage.style.objectPosition = isWide ? `${pan.x}% 50%` : `${pan.x}% ${pan.start}%`;
-        return;
-      }
-
-      stage.style.setProperty('--hackathon-image-scale', scale.toFixed(3));
-      stage.style.setProperty('--hackathon-overlay-opacity', overlayOpacity.toFixed(3));
-      stage.style.setProperty('--hackathon-image-shift-y', `${shiftY.toFixed(1)}px`);
-
-      site.applyPanObjectPosition(heroStageImage, pan, isWide, progress);
-    });
   };
 
   const renderGallery = (category = 'all') => {
@@ -158,7 +130,6 @@
   };
 
   loadDemoVideo();
-  bindHeroImagePan();
   renderGallery();
   bindGalleryFilters();
   updateResponsiveTeamSummaries();

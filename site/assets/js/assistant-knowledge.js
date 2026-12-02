@@ -28,10 +28,10 @@ window.JASON_ASSISTANT_KNOWLEDGE = {
     "sfInitiatives": {
       "topic": "sf_supply_chain",
       "source": "sf-supply-chain.html",
-      "en": "Jason worked with three teams to understand their operational needs and shared responsibility for two of the department’s five AI initiatives, covering requirements, testing and documentation.",
-      "zh-TW": "Jason 同三個團隊了解營運需要，共同負責部門五個 AI 項目入面嘅兩個，工作包括整理需求、測試同文件。",
-      "zh-CN": "Jason 与三个团队梳理运营需求，共同负责部门五项 AI 举措中的两项，包括需求、测试和文档。",
-      "es": "Jason trabajó con tres equipos para entender sus necesidades operativas y compartió la responsabilidad de dos de las cinco iniciativas de IA del departamento, desde los requisitos hasta las pruebas y la documentación."
+      "en": "Jason worked with three teams to scope operational needs, test AI solutions and document the work.",
+      "zh-TW": "Jason 同三個團隊釐清營運需求、測試 AI 方案同整理文件。",
+      "zh-CN": "Jason 与三个团队梳理运营需求、测试 AI 方案并整理文档。",
+      "es": "Jason trabajó con tres equipos para definir necesidades operativas, probar soluciones de IA y documentar el trabajo."
     },
     "c4tRole": {
       "topic": "handsel_project",
@@ -220,7 +220,7 @@ window.JASON_ASSISTANT_KNOWLEDGE = {
   },
   "careerReplies": {
     "en": {
-      "sf_supply_chain": "Jason joined SF Supply Chain’s Digital Intelligence team in June 2026, interned through August and continues part-time. He developed and deployed the internal DI Galaxy Portal, built a Procurement AI Agent that clarifies requirements, researches suppliers and products, compares options and drafts RFQs and emails, co-owned 2 of 5 departmental AI initiatives, and delivered AI training to 70+ managers.",
+      "sf_supply_chain": "Jason joined SF Supply Chain’s Digital Intelligence team in June 2026, interned through August and continues part-time. He developed and deployed the internal DI Galaxy Portal, built a Procurement AI Agent that clarifies requirements, researches suppliers and products, compares options and drafts RFQs and emails, worked with three teams on operational AI solutions, and delivered AI training to 70+ managers.",
       "handsel_project": "At C4T Labs, Jason developed account settings and the deals list for Handsel, and refined the mobile interface. Handsel gives creators and brands a shared record of agreements, milestones, sales and payouts. It was selected for HKSTP Ideation, starting January 2027, with funding of up to HK$100,000.",
       "energy_project": "In the November 2026 HKUST project, Jason compared FNN, CNN and LSTM electricity price forecasts, built a CVXPY GPU scheduling model, and developed a reusable agent skill for feasibility and cost checks.",
       "fyp_project": "Jason’s HKUST team completed a Docker-deployed multi-agent inventory decision support system in May 2026 using AutoGen, RAG and traceable decision logs. In a controlled evaluation against EOQ/ROP baselines using 34,207 sales records across 50 products and 10 demand scenarios, operating cost was 16.9% lower and the fill rate was 94.8% against a 95% target.",
@@ -236,7 +236,7 @@ window.JASON_ASSISTANT_KNOWLEDGE = {
       "openSf": "View SF Supply Chain experience"
     },
     "zh-TW": {
-      "sf_supply_chain": "Jason 喺 2026 年 6 月加入順豐供應鏈數碼智能團隊，實習至 8 月，其後繼續兼職。佢開發並喺公司內部部署 DI Galaxy Portal，亦建立採購 AI 智能體，協助釐清需求、搜尋供應商同產品、比較選項，以及草擬詢價同電郵。佢共同負責 5 個部門 AI 項目中嘅 2 個，亦為 70 多位經理提供 AI 培訓。",
+      "sf_supply_chain": "Jason 喺 2026 年 6 月加入順豐供應鏈數碼智能團隊，實習至 8 月，其後繼續兼職。佢開發並喺公司內部部署 DI Galaxy Portal，亦建立採購 AI 智能體，協助釐清需求、搜尋供應商同產品、比較選項，以及草擬詢價同電郵。佢同三個團隊設計同測試營運 AI 方案，亦為 70 多位經理提供 AI 培訓。",
       "handsel_project": "Jason 喺 C4T Labs 開發 Handsel 信約嘅帳戶設定同合作項目列表，並改善手機介面。Handsel 畀創作者同品牌共用一份記錄，追蹤合約、里程碑、銷售同款項。 項目獲選加入香港科技園 Ideation，2027 年 1 月開始，資助上限為 10 萬港元。",
       "energy_project": "喺 2026 年 11 月嘅科大項目，Jason 比較 FNN、CNN 同 LSTM 電價預測，用 CVXPY 建立 GPU 排程模型，亦開發咗可重用嘅智能體技能去檢查可行性同成本。",
       "fyp_project": "Jason 嘅科大團隊喺 2026 年 5 月完成多智能體庫存決策支援系統，用 Docker 部署，並採用 AutoGen、RAG 同可追溯決策記錄。受控評估用咗 34,207 筆銷售記錄，涵蓋 50 種產品同 10 個需求情境。相比 EOQ／ROP 基準，營運成本低 16.9%，需求滿足率係 94.8%，目標係 95%。",
@@ -252,7 +252,7 @@ window.JASON_ASSISTANT_KNOWLEDGE = {
       "openSf": "查看順豐供應鏈經驗"
     },
     "zh-CN": {
-      "sf_supply_chain": "Jason 于 2026 年 6 月加入顺丰供应链数字智能团队，实习至 8 月，随后继续兼职。他开发并在公司内部部署了 DI Galaxy Portal，还构建了采购 AI 智能体，用于澄清需求、调研供应商和产品、比较选项以及起草询价和邮件。他共同负责 5 个部门 AI 项目中的 2 个，并为 70 多名经理提供 AI 培训。",
+      "sf_supply_chain": "Jason 于 2026 年 6 月加入顺丰供应链数字智能团队，实习至 8 月，随后继续兼职。他开发并在公司内部部署了 DI Galaxy Portal，还构建了采购 AI 智能体，用于澄清需求、调研供应商和产品、比较选项以及起草询价和邮件。他与三个团队设计和测试运营 AI 方案，并为 70 多名经理提供 AI 培训。",
       "handsel_project": "Jason 在 C4T Labs 开发 Handsel 信约的账户设置和合作项目列表，并改善移动端界面。Handsel 为创作者和品牌提供共享记录，用于跟踪协议、里程碑、销售和款项。 项目获选加入香港科技园 Ideation，2027 年 1 月开始，资助上限为 10 万港元。",
       "energy_project": "在 2026 年 11 月的港科大项目中，Jason 比较 FNN、CNN 和 LSTM 电价预测，用 CVXPY 构建 GPU 调度模型，并开发了可复用的智能体技能来检查可行性和成本。",
       "fyp_project": "Jason 的港科大团队于 2026 年 5 月完成了多智能体库存决策支持系统，采用 Docker 部署，并使用 AutoGen、RAG 和可追溯决策日志。受控评估使用了 34,207 条销售记录，覆盖 50 种产品和 10 种需求情景。相比 EOQ／ROP 基准，运营成本降低 16.9%，需求满足率达到 94.8%，目标为 95%。",
@@ -1175,12 +1175,12 @@ window.JASON_ASSISTANT_KNOWLEDGE = {
       "topic": "experience",
       "title": "SF Supply Chain Digital Intelligence",
       "summary_short": "Jason joined SF Supply Chain’s Digital Intelligence team in June 2026, continued part-time after his internship and deployed the internal DI Galaxy Portal.",
-      "summary_long": "Jason joined SF Supply Chain’s Digital Intelligence team in June 2026, interned through August and continues part-time. He developed and deployed the internal DI Galaxy Portal, built a Procurement AI Agent that clarifies requirements, researches suppliers and products, compares options and drafts RFQs and emails, co-owned 2 of 5 departmental AI initiatives, and delivered AI training to 70+ managers.",
+      "summary_long": "Jason joined SF Supply Chain’s Digital Intelligence team in June 2026, interned through August and continues part-time. He developed and deployed the internal DI Galaxy Portal, built a Procurement AI Agent that clarifies requirements, researches suppliers and products, compares options and drafts RFQs and emails, worked with three teams on operational AI solutions, and delivered AI training to 70+ managers.",
       "facts": [
         "SF Supply Chain Digital Intelligence: June 2026 to present, internship June to August then part-time",
         "Developed and deployed the internal DI Galaxy Portal",
         "Built a Procurement AI Agent to clarify requirements, research suppliers and products, compare options, and draft RFQs and emails",
-        "Co-owned 2 of 5 departmental AI initiatives, contributing to scoping, testing, documentation and demonstrations",
+        "Worked with three teams on requirements, testing and documentation for operational AI solutions",
         "Designed and delivered AI training for 70+ managers"
       ],
       "keywords": ["sf supply chain", "sfdsc", "dhl", "digital intelligence", "di galaxy portal", "procurement ai agent", "procurement", "suppliers", "rfq", "ai training", "departmental ai initiatives"],
@@ -1189,7 +1189,7 @@ window.JASON_ASSISTANT_KNOWLEDGE = {
       "section": "overview",
       "priority": 9,
       "related": ["experience_summary", "coop_duration", "skills_ai"],
-      "followups": ["What did the Procurement AI Agent do?", "How many AI initiatives did Jason co-own?", "What are Jason’s skills?"],
+      "followups": ["What did the Procurement AI Agent do?", "How did Jason work with the teams at SF?", "What are Jason’s skills?"],
       "url": "sf-supply-chain.html#context"
     },
     {

@@ -298,10 +298,10 @@
           },
           eyebrow: { en: 'SF SUPPLY CHAIN', 'zh-TW': '順豐供應鏈' },
           title: { en: 'Internal rollout and training', 'zh-TW': '內部部署同培訓' },
-          body: { en: 'Jason co-owned two departmental AI initiatives and co-designed and delivered training on AI assistants.', 'zh-TW': 'Jason 共同負責兩項部門 AI 計劃，亦同同事一齊設計同開展 AI 助手培訓。' },
+          body: { en: 'Jason worked with three teams on operational AI solutions and helped design and deliver training on AI assistants.', 'zh-TW': 'Jason 同三個團隊設計營運 AI 方案，亦同同事一齊設計同開展 AI 助手培訓。' },
           metrics: [
             [{ en: '70+', 'zh-TW': '70+' }, { en: 'Managers trained', 'zh-TW': '受訓經理' }],
-            [{ en: '2 of 5', 'zh-TW': '5 項中有 2 項' }, { en: 'AI initiatives co-owned', 'zh-TW': '共同負責嘅 AI 計劃' }]
+            [{ en: 'DI Galaxy', 'zh-TW': 'DI Galaxy' }, { en: 'Internal portal deployed', 'zh-TW': '已部署內部平台' }]
           ],
           link: 'sf-supply-chain.html#portal'
         }, tone: 'sf'

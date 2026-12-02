@@ -205,7 +205,7 @@
           ['Context', 'Aviation maintenance · Transformation & Technology', 'Supply chain and logistics · Digital Intelligence'],
           ['Role', 'Technology Innovation Co-op Intern', 'Digital Intelligence Intern, then part-time'],
           ['Core work', 'Internal Techathon planning, stakeholder work and Lean Excellence support', 'DI Galaxy Portal, procurement AI agent and AI training'],
-          ['Jason’s contribution', 'Planned HAECO’s first internal Techathon and represented HAECO in the winning AWS team', 'Co-owned 2 of 5 departmental AI initiatives and delivered training to 70+ managers'],
+          ['Jason’s contribution', 'Prepared the framework and materials for HAECO’s first internal Techathon and represented HAECO in the winning AWS team', 'Built the Procurement AI Agent and helped deliver training to 70+ managers'],
           ['Delivery status', 'Co-op completed', 'Internship completed in August 2026; part-time work continues'],
           ['Transferable strength', 'Turns operational constraints into structured digital delivery', 'Builds AI adoption through training, prototyping and cross-team enablement']
         ],
@@ -220,7 +220,7 @@
           ['場景', '航空維修 · 轉型及科技部', '供應鏈及物流 · 數碼智能'],
           ['職位', 'Technology Innovation Co-op Intern', '數碼智能實習生，其後兼職'],
           ['核心工作', '內部 Techathon 規劃、持份者工作及 Lean Excellence 支援', 'DI Galaxy Portal、採購 AI 智能體同 AI 培訓'],
-          ['Jason 貢獻', '規劃 HAECO 首個內部 Techathon，並代表 HAECO 參與 AWS 冠軍團隊', '共同負責 5 個部門 AI 項目中嘅 2 個，為 70 多位經理提供培訓'],
+          ['Jason 貢獻', '準備 HAECO 首屆內部 Techathon 嘅框架同材料，並代表 HAECO 參與 AWS 冠軍團隊', '開發採購 AI 智能體，亦協助培訓 70 多位經理'],
           ['交付狀態', 'Co-op 已完成', '2026 年 8 月完成實習，其後繼續兼職'],
           ['可轉移能力', '將營運限制轉化為有結構嘅數碼交付', '用培訓、原型及跨團隊支援推動 AI adoption']
         ],
@@ -235,7 +235,7 @@
           ['场景', '航空维修 · 转型及科技部', '供应链及物流 · 数字智能'],
           ['职位', 'Technology Innovation Co-op Intern', '数字智能实习生，随后兼职'],
           ['核心工作', '内部 Techathon 规划、相关人员协调及 Lean Excellence 支持', 'DI Galaxy Portal、采购 AI 智能体和 AI 培训'],
-          ['Jason 贡献', '规划 HAECO 首个内部 Techathon，并代表 HAECO 参与 AWS 冠军团队', '共同负责 5 个部门 AI 项目中的 2 个，为 70 多名经理提供培训'],
+          ['Jason 贡献', '准备 HAECO 首届内部 Techathon 的框架和材料，并代表 HAECO 参与 AWS 冠军团队', '开发采购 AI 智能体，并协助培训 70 多名经理'],
           ['交付状态', 'Co-op 已完成', '2026 年 8 月结束实习，随后继续兼职'],
           ['可迁移能力', '把运营限制转化为结构化数字交付', '通过培训、原型及跨团队支持推动 AI 应用']
         ],
@@ -250,7 +250,7 @@
           ['Contexto', 'Mantenimiento aeronáutico · Transformación y Tecnología', 'Cadena de suministro y logística · Inteligencia Digital'],
           ['Puesto', 'Technology Innovation Co-op Intern', 'Practicante de Inteligencia Digital, después a tiempo parcial'],
           ['Trabajo principal', 'Planificación del Techathon interno, coordinación y apoyo a Lean Excellence', 'DI Galaxy Portal, agente de compras con IA y formación'],
-          ['Contribución de Jason', 'Planificó el primer Techathon interno y representó a HAECO en el equipo ganador de AWS', 'Compartió la responsabilidad de 2 de las 5 iniciativas y formó a más de 70 gerentes'],
+          ['Contribución de Jason', 'Preparó el marco y los materiales del primer Techathon interno y representó a HAECO en el equipo ganador de AWS', 'Creó el agente de IA para compras y ayudó a formar a más de 70 gerentes'],
           ['Estado', 'Co-op completado', 'Terminó las prácticas en agosto de 2026 y sigue a tiempo parcial'],
           ['Fortaleza transferible', 'Convierte restricciones operativas en entregas digitales estructuradas', 'Impulsa la adopción de IA mediante capacitación, prototipos y colaboración']
         ],
@@ -347,7 +347,7 @@
         built: 'Jason 最具體嘅 build 係 HAECO 機位管理系統原型；另外亦建立庫存決策 multi-agent FYP pipeline，同 Melvin 共同製作 SF 互動 JavaScript AI 培訓體驗。',
         haeco: 'Jason 喺 2025 年 9 月至 2026 年 1 月擔任 HAECO 轉型及科技部 Technology Innovation Co-op Intern，規劃首個內部 Techathon、協調持份者及 Lean Excellence 工作，並代表 HAECO 參加及贏得 AWS AI Hackathon 香港 2025。',
         hackathon: "Jason 參與開發 HAECO 23 個飛機維修機位嘅分配原型，負責部分限制條件分配功能、成本報告、使用率儀表板同資料匯出。團隊喺有 130 多隊參加嘅 2025 AWS AI Hackathon 香港賽事奪得總冠軍。",
-        leadership: 'Jason 嘅領導力證據包括規劃 HAECO 首個內部 Techathon、擔任 Lean Day 司儀、主導 hackathon demo 同視覺敘事，以及共同設計 SF AI 應用培訓。',
+        leadership: 'Jason 嘅領導力證據包括準備 HAECO 首屆內部 Techathon 嘅框架同材料、擔任 Lean Day 司儀、主導 hackathon demo 同視覺敘事，以及共同設計 SF AI 應用培訓。',
         skills: 'Jason 已公開核實嘅能力分為 AI engineering、programming & data 同 operations analytics，包括 AI agents、multi-agent systems、RAG、MCP、Python、R、SQL、JavaScript、Docker、優化、模擬同庫存控制。',
         profile: "Jason 就讀香港科技大學工業工程及工程管理，預計 2027 年 1 月畢業。佢嘅工作包括維修規劃原型、內部 AI 工具、庫存分析同校園 IT 支援。"
       },
@@ -361,7 +361,7 @@
         built: 'Jason 最具代表性的开发成果是 HAECO 机位管理系统原型；此外还建立库存决策 multi-agent 毕业项目管道，并与 Melvin 共同制作 SF 互动 JavaScript AI 培训体验。',
         haeco: 'Jason 于 2025 年 9 月至 2026 年 1 月担任 HAECO 转型及科技部 Technology Innovation Co-op Intern，规划首个内部 Techathon、协调相关人员及 Lean Excellence 工作，并代表 HAECO 参加及赢得 AWS AI Hackathon 香港 2025。',
         hackathon: "Jason 参与开发用于 HAECO 23 个飞机维修机位的分配原型，负责部分约束分配、成本报告、利用率看板和数据导出功能。团队在有 130 多支队伍参赛的 2025 AWS AI Hackathon 香港赛区获得总冠军。",
-        leadership: 'Jason 的领导力证据包括规划 HAECO 首个内部 Techathon、担任 Lean Day 司仪、主导黑客松演示和视觉叙事，以及共同设计 SF AI 应用培训。',
+        leadership: 'Jason 的领导力证据包括准备 HAECO 首届内部 Techathon 的框架和材料、担任 Lean Day 司仪、主导黑客松演示和视觉叙事，以及共同设计 SF AI 应用培训。',
         skills: 'Jason 已公开核实的能力分为 AI 工程、编程与数据和运营分析，包括 AI agents、multi-agent systems、RAG、MCP、Python、R、SQL、JavaScript、Docker、优化、模拟和库存控制。',
         profile: "Jason 就读于香港科技大学工业工程及工程管理专业，预计 2027 年 1 月毕业。他的工作包括维修规划原型、内部 AI 工具、库存分析和校园 IT 支持。"
       },
@@ -373,7 +373,7 @@
           "Para ver una demostración, consulta el prototipo de HAECO. El equipo lo presentó tras 14 días de desarrollo y ganó el Gran Premio del AWS AI Hackathon Hong Kong 2025."
         ],
         built: 'La creación más visible de Jason es el prototipo Bay Management System de HAECO. También desarrolló un pipeline multiagente para decisiones de inventario y codiseñó la experiencia JavaScript de capacitación de IA de SF.',
-        haeco: 'Jason fue practicante Co-op de Innovación Tecnológica en Transformación y Tecnología de HAECO entre sep 2025 y ene 2026. Planificó el primer Techathon interno, apoyó el trabajo con participantes y Lean Excellence, y representó a HAECO en el equipo ganador del AWS AI Hackathon.',
+        haeco: 'Jason fue practicante Co-op de Innovación Tecnológica en Transformación y Tecnología de HAECO entre sep 2025 y ene 2026. Preparó el marco y los materiales del primer Techathon interno, apoyó el trabajo con participantes y Lean Excellence, y representó a HAECO en el equipo ganador del AWS AI Hackathon.',
         hackathon: "Jason contribuyó al prototipo web para asignar aeronaves a las 23 bahías de mantenimiento de HAECO. Trabajó en la asignación con restricciones, los informes de costes, los paneles de utilización y la exportación de datos. Su equipo ganó el Gran Premio del AWS AI Hackathon Hong Kong 2025, con más de 130 equipos participantes.",
         leadership: 'Las pruebas de liderazgo de Jason incluyen planificar el primer Techathon interno de HAECO, ejercer de MC en Lean Day, liderar la demo y la narrativa del hackathon y codiseñar la capacitación de adopción de IA de SF.',
         skills: 'Las competencias verificadas de Jason se agrupan en ingeniería de IA, programación y datos, y analítica de operaciones. Incluyen agentes de IA, sistemas multiagente, RAG, MCP, Python, R, SQL, JavaScript, Docker, optimización, simulación e inventario.',
