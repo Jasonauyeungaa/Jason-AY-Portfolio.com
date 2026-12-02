@@ -609,12 +609,16 @@
     site.applyNoBreakPhrases?.(sideMenuState.shell);
   };
 
+  const progressBar = document.querySelector('.scroll-progress-bar');
+  const progressArtwork = document.querySelector('.home-browser-stage, .coop-browser-stage, .sf-browser-stage');
+  let scrollable = 1;
+  const measureScrollRange = () => {
+    scrollable = Math.max(document.scrollingElement.scrollHeight - window.innerHeight, 1);
+  };
   const updateScrollProgress = () => {
-    const scrollable = Math.max(document.body.scrollHeight - window.innerHeight, 1);
-    const scrollProgress = window.scrollY / scrollable;
-    root.style.setProperty('--scroll-progress', scrollProgress.toFixed(3));
-    root.style.setProperty('--home-reflect-x', `${Math.round(22 + scrollProgress * 56)}%`);
-    root.style.setProperty('--home-reflect-y', `${Math.round(14 + scrollProgress * 72)}%`);
+    const progress = Math.max(0, Math.min(1, window.scrollY / scrollable)).toFixed(3);
+    if (progressBar) progressBar.style.transform = `scaleX(${progress})`;
+    progressArtwork?.style.setProperty('--scroll-progress', progress);
   };
 
   let scrollProgressTicking = false;
@@ -864,7 +868,14 @@
   }
 
   renderSideMenu();
+  measureScrollRange();
   updateScrollProgress();
+  const refreshScrollRange = () => {
+    measureScrollRange();
+    requestScrollProgressUpdate();
+  };
+  if ('ResizeObserver' in window) new ResizeObserver(refreshScrollRange).observe(body);
+  window.addEventListener('resize', refreshScrollRange, { passive: true });
   bindHomeHeroImagePan();
   bindResumeModal();
   bindAssetProtection();
@@ -1287,14 +1298,13 @@
   syncResponsiveHeaderLabels();
   window.addEventListener('resize', syncResponsiveHeaderLabels, { passive: true });
 
-  // Sections use content-visibility: auto, so their final heights settle after the
-  // initial hash scroll. Re-align direct #anchor entries once layout is stable.
+  // Images and translated copy can shift the target after the initial hash scroll.
   const realignHashTarget = () => {
     const hash = window.location.hash;
     if (!hash || hash.length < 2) return;
     const target = document.getElementById(decodeURIComponent(hash.slice(1)));
     if (!target) return;
-    target.scrollIntoView({ behavior: 'auto', block: 'start' });
+    target.scrollIntoView({ behavior: 'instant', block: 'start' });
   };
 
   const landingTitle = document.querySelector('[data-title-arrival]');

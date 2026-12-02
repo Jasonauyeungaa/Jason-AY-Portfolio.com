@@ -4,6 +4,11 @@
   const solid = window.matchMedia('(prefers-contrast: more), (prefers-reduced-transparency: reduce), (forced-colors: active)');
   const installedFilters = new Set();
   const sceneUpdates = new Set();
+  const contactForm = document.querySelector('main #contact form.contact-form-shell');
+  const surfaceVisibility = new WeakMap();
+  const visibilityObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    entries.forEach(entry => surfaceVisibility.get(entry.target)?.(entry.isIntersecting));
+  }) : null;
   let sceneFrame = 0;
   const page = document.body.dataset.page;
   const publicSections = {
@@ -60,14 +65,13 @@
     return id;
   }
 
-  function formGeometry(form, clone) {
+  function formGeometry(clone) {
     const outline = document.createElement('div');
     outline.className = 'contact-form-shell glass-form-geometry';
     clone.replaceWith(outline);
     // Preserve the panel boundary without refracting a second set of controls.
     let height;
-    return () => {
-      const nextHeight = form.offsetHeight;
+    return nextHeight => {
       if (nextHeight === height) return;
       height = nextHeight;
       outline.style.blockSize = `${height}px`;
@@ -84,9 +88,8 @@
       const artwork = '.brand-footer-mark, .brand-footer-route, .sf-footer-logo, .sf-footer-route';
       [...copy.children].filter(child => !child.matches(artwork)).forEach(child => child.remove());
     }
-    const form = source.querySelector('form.contact-form-shell');
     const formClone = copy.querySelector('form.contact-form-shell');
-    const updateForm = form && formClone ? formGeometry(form, formClone) : null;
+    const updateForm = formClone ? formGeometry(formClone) : null;
     copy.querySelectorAll('form, input, textarea, select, iframe, object, embed, script, video, audio, canvas, .glass-optical-layer, [contenteditable], [data-glass-exclude]').forEach(element => element.remove());
     [copy, ...copy.querySelectorAll('*')].forEach(element => {
       if (element.id) {
@@ -118,8 +121,10 @@
         return measuredBounds.get(element);
       };
       // Read all shared geometry before a lens can insert a scene or change a style.
-      const paints = updates.map(update => update(boundsOf));
-      paints.forEach(paint => paint());
+      let formHeight;
+      const readFormHeight = () => (formHeight ??= contactForm?.offsetHeight || 0);
+      const paints = updates.map(update => update(boundsOf, readFormHeight));
+      paints.forEach(paint => paint?.());
     });
   }
 
@@ -132,58 +137,72 @@
     layer.prepend(refractor);
 
     const scenes = new Map();
+    const spareScenes = new Map();
+    const staysWithSource = kind === 'form' || kind === 'footer';
+    let visible = !visibilityObserver;
     let followUntil = 0;
 
-    function removeScene(source) {
-      scenes.get(source).slice.remove();
+    function removeScene(source, keep = false) {
+      const scene = scenes.get(source);
+      scene.slice.remove();
       scenes.delete(source);
+      if (!keep) return;
+      spareScenes.set(source, scene);
+      // Keep just enough to reuse the previous sections if scroll reverses.
+      if (spareScenes.size > 2) spareScenes.delete(spareScenes.keys().next().value);
     }
 
-    function measure(boundsOf) {
-      const target = boundsOf(refractor);
+    function measure(boundsOf, readFormHeight) {
       const menuOpen = document.body.classList.contains('side-menu-open');
-      const canRender = menuOpen === (kind === 'menu') && !solid.matches &&
-        target.top < window.innerHeight && target.bottom > 0 && target.left < window.innerWidth && target.right > 0 &&
-        target.width > 0 && target.height > 0;
+      if (!visible || menuOpen !== (kind === 'menu') || solid.matches) {
+        return scenes.size ? () => paint([]) : null;
+      }
+      const target = boundsOf(refractor);
+      if (!target.width || !target.height) return scenes.size ? () => paint([]) : null;
       const matches = [];
-      if (canRender) {
-        for (const source of sources) {
-          const bounds = boundsOf(source);
-          if (target.top < bounds.bottom && target.bottom > bounds.top && target.left < bounds.right && target.right > bounds.left) {
-            matches.push({ source, bounds });
-            if (matches.length === 2) break;
-          }
+      for (const source of sources) {
+        const bounds = boundsOf(source);
+        if (target.top < bounds.bottom && target.bottom > bounds.top && target.left < bounds.right && target.right > bounds.left) {
+          const formHeight = source.id === 'contact' ? readFormHeight() : 0;
+          matches.push({ source, bounds, formHeight });
+          if (matches.length === 2) break;
         }
       }
-      const scaleX = matches.length ? target.width / refractor.offsetWidth || 1 : 1;
-      const scaleY = matches.length ? target.height / refractor.offsetHeight || 1 : 1;
+      const scaleX = matches.length ? target.width / (refractor.clientWidth || target.width) : 1;
+      const scaleY = matches.length ? target.height / (refractor.clientHeight || target.height) : 1;
       return () => paint(matches, target, scaleX, scaleY);
     }
 
     function paint(matches, target, scaleX, scaleY) {
       for (const source of scenes.keys()) {
-        if (!matches.some(match => match.source === source)) removeScene(source);
+        if (!matches.some(match => match.source === source)) removeScene(source, true);
       }
-      for (const { source, bounds } of matches) {
+      for (const { source, bounds, formHeight } of matches) {
         if (!scenes.has(source)) {
-          const scene = publicSceneCopy(source, kind);
+          const scene = spareScenes.get(source) || publicSceneCopy(source, kind);
+          spareScenes.delete(source);
           scenes.set(source, scene);
           refractor.append(scene.slice);
         }
         const scene = scenes.get(source);
         const { slice, copy, updateForm } = scene;
-        updateForm?.();
+        updateForm?.(formHeight);
         const sliceTop = Math.max(0, bounds.top - target.top) / scaleY;
         const sliceBottom = Math.max(0, target.bottom - bounds.bottom) / scaleY;
         const x = (bounds.left - target.left) / scaleX;
         const y = (bounds.top - target.top) / scaleY - sliceTop;
-        const placement = `${sliceTop},${sliceBottom},${bounds.width},${bounds.height},${x},${y},${scaleX},${scaleY}`;
-        if (scene.placement === placement) continue;
-        scene.placement = placement;
-        slice.style.insetBlock = `${sliceTop}px ${sliceBottom}px`;
-        copy.style.inlineSize = `${bounds.width}px`;
-        if (kind === 'footer' || source.hasAttribute('data-glass-backdrop')) copy.style.blockSize = `${bounds.height}px`;
-        copy.style.transform = `translate(${x}px, ${y}px) scale(${1 / scaleX}, ${1 / scaleY})`;
+        const clip = `${sliceTop}px ${sliceBottom}px`;
+        if (scene.clip !== clip) slice.style.insetBlock = scene.clip = clip;
+        if (scene.width !== bounds.width) {
+          scene.width = bounds.width;
+          copy.style.inlineSize = `${bounds.width}px`;
+        }
+        if (scene.height !== bounds.height && (kind === 'footer' || source.hasAttribute('data-glass-backdrop'))) {
+          scene.height = bounds.height;
+          copy.style.blockSize = `${bounds.height}px`;
+        }
+        const transform = `translate(${x}px, ${y}px) scale(${1 / scaleX}, ${1 / scaleY})`;
+        if (scene.transform !== transform) copy.style.transform = scene.transform = transform;
       }
 
       if (matches.length) {
@@ -203,7 +222,14 @@
     }
 
     solid.addEventListener('change', schedule);
-    window.addEventListener('scroll', schedule, { passive: true });
+    if (visibilityObserver) {
+      surfaceVisibility.set(surface, inView => {
+        visible = inView;
+        schedule();
+      });
+      visibilityObserver.observe(surface);
+    }
+    if (!staysWithSource || !visibilityObserver) window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule, { passive: true });
     surface.addEventListener('m3:lensmove', schedule);
     window.addEventListener('site:menustate', schedule);
@@ -211,17 +237,27 @@
       const observer = new ResizeObserver(schedule);
       sources.forEach(source => observer.observe(source));
       observer.observe(surface);
+      if (contactForm && sources.some(source => source.id === 'contact')) observer.observe(contactForm);
     }
     surface.addEventListener('transitionrun', event => {
-      if (event.target !== surface || !['transform', 'width', 'scale'].includes(event.propertyName)) return;
+      if (![surface, layer].includes(event.target) || !['transform', 'width', 'scale'].includes(event.propertyName)) return;
       followUntil = performance.now() + (kind === 'menu' ? 580 : 400);
       schedule();
     });
     surface.addEventListener('transitionend', schedule);
     window.addEventListener('site:languagechange', () => {
       for (const source of scenes.keys()) removeScene(source);
+      spareScenes.clear();
       schedule();
     });
+    document.addEventListener('toggle', event => {
+      if (event.target.tagName !== 'DETAILS') return;
+      const source = sources.find(section => section.contains(event.target));
+      if (!source) return;
+      if (scenes.has(source)) removeScene(source);
+      spareScenes.delete(source);
+      schedule();
+    }, true);
     schedule();
   }
 

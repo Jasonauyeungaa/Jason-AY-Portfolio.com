@@ -770,9 +770,7 @@ body[data-page="home"] .chat-nudge {
   }
 }
 
-/* Phase 4 — matte content glass. These are evidence cards, not chrome: the
-   photo beneath supplies the colour while a scroll-linked soft reflection
-   gives depth without a metallic sweep. */
+/* The evidence cards use light from the photo beneath them. */
 body[data-page="home"] .home-snapshot-lead,
 body[data-page="home"] .home-snapshot-item {
   background: rgba(7, 17, 28, 0.48);
@@ -788,7 +786,7 @@ body[data-page="home"] .home-snapshot-item {
 body[data-page="home"] .home-snapshot-lead::after,
 body[data-page="home"] .home-snapshot-item::after {
   background:
-    radial-gradient(ellipse at var(--home-reflect-x, 28%) var(--home-reflect-y, 24%), rgba(235, 247, 250, 0.14), transparent 34%),
+    radial-gradient(ellipse at 28% 24%, rgba(235, 247, 250, 0.14), transparent 34%),
     linear-gradient(160deg, rgba(205, 229, 239, 0.045), transparent 52%);
   opacity: 0.72;
 }
