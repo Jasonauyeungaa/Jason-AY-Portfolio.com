@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jasonauyeungaa.github.io/Jason-AY-Portfolio.com/sitemap.xml

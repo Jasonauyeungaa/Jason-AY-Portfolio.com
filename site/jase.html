@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://challenges.cloudflare.com; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://challenges.cloudflare.com https://cdn.jsdelivr.net https://huggingface.co https://*.hf.co https://*.huggingface.co; frame-src https://challenges.cloudflare.com; form-action 'self' https://script.google.com; base-uri 'self';">
+    <meta name="theme-color" content="#030814">
+    <meta name="description" content="A guided overview of Jason Au-Yeung's projects and work experience.">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/images/logos/web-logo/favicon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/images/logos/web-logo/apple-touch-icon.png">
+    <script src="assets/js/runtime-prefs.js?v=20260717canonical8"></script>
+    <title>JASE Lab | Jason Au-Yeung</title>
+    <link rel="stylesheet" href="assets/css/jarvis-lab.css?v=20261202fallback">
+    <link rel="stylesheet" href="assets/css/spectral.css?v=20261201navfix">
+    <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261202perf">
+    <script src="assets/vendor/gsap-3.15.0.min.js" defer></script>
+    <script src="assets/js/site-core.js?v=20261201contact" defer></script>
+    <script defer src="assets/js/ai-fallback.js?v=20261202fallback"></script>
+    <script src="assets/js/assistant-knowledge.js?v=20261201cv" defer></script>
+    <script src="assets/js/assistant-engine.js?v=20261202fallback" defer></script>
+    <script src="assets/js/jarvis-story-data.js?v=20261202fallback" defer></script>
+    <script src="assets/js/jarvis-i18n.js?v=20261202fallback" defer></script>
+    <script defer src="assets/js/optical-glass.js?v=20261202perf"></script>
+    <script type="module" src="assets/js/jarvis-lab.js?v=20261202fallback"></script>
+</head>
+<body data-page="jarvis-lab">
+    <a class="skip-link" href="#jarvisStage">Skip to JASE</a>
+
+    <div class="lab-atmosphere" aria-hidden="true">
+        <span class="lab-glass-field" id="jaseGlassBackdrop" data-glass-backdrop></span>
+        <canvas class="glitter-canvas" id="glitterCanvas"></canvas>
+        <div class="lab-atmosphere__aurora lab-atmosphere__aurora--one"></div>
+        <div class="lab-atmosphere__aurora lab-atmosphere__aurora--two"></div>
+        <div class="lab-atmosphere__grain"></div>
+        <div class="lab-atmosphere__grid"></div>
+    </div>
+    <header class="lab-topbar">
+        <a class="lab-back" href="index.html" aria-label="Back to Jason's portfolio" data-optical-glass="control" data-glass-source="#jaseGlassBackdrop">
+            <span aria-hidden="true">&#8592;</span>
+            <span data-ui="back">Portfolio</span>
+        </a>
+        <div class="lab-brand" aria-label="JASE Lab">
+            <span class="lab-brand__signal" aria-hidden="true"></span>
+            <span>JASE</span>
+            <span class="lab-brand__tag">ADAPTIVE STORY ENGINE</span>
+        </div>
+        <div class="lab-actions" data-optical-glass="control" data-glass-source="#jaseGlassBackdrop">
+            <div class="lab-language" id="languageControl">
+                <button class="lab-action lab-language__trigger" id="languageButton" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="languageMenu" aria-label="Language">
+                    <span id="languageCurrent">EN</span>
+                    <span class="lab-language__chevron" aria-hidden="true"></span>
+                </button>
+                <div class="lab-language__menu" id="languageMenu" role="listbox" aria-label="Language" hidden>
+                    <button type="button" role="option" data-language-option="en" aria-selected="true"><strong>EN</strong><span>English</span></button>
+                    <button type="button" role="option" data-language-option="zh-TW" aria-selected="false"><strong>粵</strong><span>繁體中文</span></button>
+                    <button type="button" role="option" data-language-option="zh-CN" aria-selected="false"><strong>简</strong><span>简体中文</span></button>
+                    <button type="button" role="option" data-language-option="es" aria-selected="false"><strong>ES</strong><span>Español</span></button>
+                </div>
+                <select class="sr-only" id="languageSelect" tabindex="-1" aria-hidden="true">
+                    <option value="en">EN</option>
+                    <option value="zh-TW">粵</option>
+                    <option value="zh-CN">简</option>
+                    <option value="es">ES</option>
+                </select>
+            </div>
+            <button class="lab-action" id="voiceButton" type="button" aria-pressed="false">
+                <span class="lab-action__dot" aria-hidden="true"></span>
+                <span data-ui="voiceOff">Voice off</span>
+            </button>
+            <label class="lab-select-wrap voice-profile-wrap" aria-label="Voice preference">
+                <span class="sr-only">Voice preference</span>
+                <select class="lab-action lab-select" id="voiceProfileSelect">
+                    <option value="auto">Auto voice</option>
+                    <option value="feminine">Feminine</option>
+                    <option value="masculine">Masculine</option>
+                </select>
+            </label>
+            <button class="lab-action lab-action--alive" id="aliveButton" type="button" aria-pressed="false" aria-haspopup="dialog" aria-controls="alivePanel">
+                <span class="alive-glyph" aria-hidden="true">AI</span>
+                <span data-ui="aliveMode">Alive mode</span>
+            </button>
+            <button class="lab-action lab-action--icon" id="mapButton" type="button" aria-haspopup="dialog" aria-controls="storyMap" aria-label="Open story map">
+                <span class="map-glyph" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="desktop-only" data-ui="map">Story map</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="jarvis-stage" id="jarvisStage">
+        <section class="stage-copy" aria-labelledby="stageTitle">
+            <div class="stage-kicker">
+                <span class="stage-kicker__line" aria-hidden="true"></span>
+                <span id="chapterLabel">INTERACTIVE PORTFOLIO GUIDE</span>
+            </div>
+            <h1 id="stageTitle">Meet JASE.</h1>
+            <p id="stageLead">A guided overview of Jason’s projects and work experience.</p>
+            <div class="stage-meta" aria-label="Experience status">
+                <span><i class="status-light" aria-hidden="true"></i><span data-ui="local">Local story engine</span></span>
+                <span id="routeMeta">No route selected</span>
+            </div>
+        </section>
+
+        <section class="orb-zone" aria-label="JASE visual presence">
+            <div class="orb-aura" aria-hidden="true"></div>
+            <div class="orb-frame" id="orbFrame">
+                <canvas id="orbCanvas" tabindex="0" role="img" aria-label="Interactive JASE orb. Drag or use the left and right arrow keys to rotate it."></canvas>
+                <div class="orb-fallback" aria-hidden="true"><span></span></div>
+                <div class="orb-core" aria-hidden="true"></div>
+                <div class="orb-status" id="orbStatus">
+                    <span class="orb-status__pulse" aria-hidden="true"></span>
+                    <span data-ui="listening">Ready</span>
+                </div>
+            </div>
+        </section>
+
+        <aside class="evidence-wrap" id="evidenceWrap" aria-live="polite">
+            <article class="evidence-card" id="evidenceCard" hidden>
+                <div class="evidence-card__topline">
+                    <span id="cardEyebrow">Evidence</span>
+                    <span id="cardIndex">01 / 05</span>
+                </div>
+                <figure class="evidence-media" id="cardMedia" hidden>
+                    <img class="evidence-media__ambient" id="cardMediaAmbient" alt="" aria-hidden="true" decoding="async">
+                    <img class="evidence-media__image" id="cardMediaImage" alt="" decoding="async">
+                    <span class="evidence-media__logo-wrap" id="cardMediaLogoWrap" hidden>
+                        <img class="evidence-media__logo" id="cardMediaLogo" alt="" decoding="async">
+                        <span class="evidence-media__brand" id="cardMediaBrand" aria-hidden="true"></span>
+                    </span>
+                </figure>
+                <h2 id="cardTitle">A practical bridge between AI and operations.</h2>
+                <p id="cardBody"></p>
+                <dl class="evidence-metrics" id="cardMetrics"></dl>
+                <a class="evidence-link" id="cardLink" href="index.html">
+                    <span data-ui="openEvidence">Open evidence</span>
+                    <span aria-hidden="true">&#8599;</span>
+                </a>
+                <span class="evidence-scroll-cue" id="evidenceScrollCue" aria-hidden="true">More evidence ↓</span>
+            </article>
+            <div class="sand-layer" id="sandLayer" aria-hidden="true"></div>
+        </aside>
+
+        <section class="conversation-dock" id="conversationDock" aria-label="JASE conversation">
+            <div class="caption-block" aria-live="polite" aria-atomic="true">
+                <span class="caption-speaker">JASE</span>
+                <p class="caption-text" id="captionText">Hello. I can guide you through Jason's story, or leave you to explore at your own pace.</p>
+                <span class="caption-caret" aria-hidden="true"></span>
+            </div>
+
+            <div class="entry-actions" id="entryActions">
+                <button class="primary-action" id="guideButton" type="button" data-optical-glass="control" data-glass-source="#jaseGlassBackdrop">
+                    <span data-ui="guide">Guide me</span>
+                    <span aria-hidden="true">&#8594;</span>
+                </button>
+                <a class="secondary-action" id="browseLink" href="index.html" data-optical-glass="control" data-glass-source="#jaseGlassBackdrop"><span data-ui="browse">Browse myself</span></a>
+            </div>
+
+            <div class="purpose-panel" id="purposePanel" hidden>
+                <p class="purpose-panel__question" id="purposeQuestion">What would make this visit useful?</p>
+                <div class="purpose-options" id="purposeOptions"></div>
+            </div>
+
+            <div class="story-controls" id="storyControls" hidden>
+                <div class="story-controls__actions" data-optical-glass="control" data-glass-source="#jaseGlassBackdrop">
+                    <button class="text-action" id="previousButton" type="button" data-ui="previous">Previous</button>
+                    <button class="text-action" id="pauseButton" type="button" aria-pressed="false" data-ui="pause">Pause auto</button>
+                    <button class="text-action" id="nextButton" type="button" data-ui="next">Next chapter</button>
+                </div>
+                <div class="story-progress" aria-hidden="true"><span id="storyProgressBar"></span></div>
+                <p class="story-swipe-hint" data-ui="swipeHint">Swipe the evidence card or use the controls.</p>
+            </div>
+
+            <form class="interrupt-form" id="interruptForm" autocomplete="off" data-optical-glass="control" data-glass-source="#jaseGlassBackdrop" hidden>
+                <label class="sr-only" for="interruptInput">Ask JASE or interrupt the story</label>
+                <input id="interruptInput" name="question" type="text" maxlength="180" aria-describedby="jaseAiNotice" placeholder="Interrupt or ask about Jason...">
+                <button type="submit" aria-label="Send question"><span aria-hidden="true">&#8593;</span></button>
+            </form>
+            <p class="interrupt-disclosure" id="jaseAiNotice" data-ai-fallback-notice hidden></p>
+
+            <button class="return-action" id="returnButton" type="button" hidden>
+                <span aria-hidden="true">&#8630;</span>
+                <span data-ui="returnStory">Return to the story</span>
+            </button>
+        </section>
+
+        <div class="stage-counter" aria-hidden="true">
+            <span id="counterCurrent">00</span>
+            <i></i>
+            <span id="counterTotal">00</span>
+        </div>
+    </main>
+
+    <aside class="story-map" id="storyMap" role="dialog" aria-modal="true" aria-labelledby="mapTitle" hidden>
+        <div class="story-map__backdrop" data-close-map></div>
+        <div class="story-map__panel">
+            <div class="story-map__header">
+                <div>
+                    <span class="panel-kicker">HIDDEN CHAPTER LOGIC</span>
+                    <h2 id="mapTitle">Your story path</h2>
+                </div>
+                <button class="panel-close" type="button" data-close-map aria-label="Close story map">&#215;</button>
+            </div>
+            <p class="story-map__intro" id="mapIntro">JASE changes the sequence to match your purpose. Interruptions become short branches, then return here.</p>
+            <ol class="map-route" id="mapRoute"></ol>
+            <div class="map-legend">
+                <span><i class="legend-node legend-node--active"></i><span data-ui="current">Current</span></span>
+                <span><i class="legend-node"></i><span data-ui="upcoming">Upcoming</span></span>
+                <span><i class="legend-node legend-node--branch"></i><span data-ui="branch">Interruption</span></span>
+            </div>
+            <div class="map-engine-note">
+                <span class="map-engine-note__icon" aria-hidden="true">R</span>
+                <p><strong id="engineModeTitle" data-ui="ruleBased">Rule-based now.</strong> <span id="engineModeBody" data-ui="aliveAvailable">Alive Mode is optional on suitable devices and keeps questions on this device.</span></p>
+            </div>
+        </div>
+    </aside>
+
+    <section class="alive-panel" id="alivePanel" role="dialog" aria-modal="true" aria-labelledby="aliveTitle" hidden>
+        <div class="alive-panel__backdrop" data-close-alive></div>
+        <div class="alive-panel__sheet">
+            <button class="panel-close alive-panel__close" type="button" data-close-alive aria-label="Close Alive Mode">&#215;</button>
+            <span class="panel-kicker">OPTIONAL / ON-DEVICE AI</span>
+            <div class="alive-heading-row">
+                <div>
+                    <h2 id="aliveTitle">Make JASE alive.</h2>
+                    <p id="aliveIntro">Download one multilingual model to this browser so JASE can understand natural questions while staying grounded in Jason's verified portfolio.</p>
+                </div>
+                <span class="alive-state-badge" id="aliveStateBadge">Checking device</span>
+            </div>
+
+            <label class="alive-field" for="aliveModelSelect">
+                <span id="aliveModelLabel">Choose response mode</span>
+                <select id="aliveModelSelect">
+                    <option value="light">Instant Verified · no download</option>
+                    <option value="alive">JASE Alive · Qwen3 0.6B</option>
+                </select>
+            </label>
+
+            <div class="alive-model-card" id="aliveModelCard">
+                <div class="alive-model-card__identity">
+                        <span class="alive-model-card__mark" id="aliveModelMark" aria-hidden="true">01</span>
+                    <div>
+                        <strong id="aliveModelName">Instant Verified</strong>
+                        <span id="aliveModelMeta">curated knowledge + deterministic routing</span>
+                    </div>
+                </div>
+                <strong class="alive-model-card__size" id="aliveModelSize">0 MB</strong>
+            </div>
+
+            <ul class="device-checks" id="deviceChecks" aria-label="Device suitability checks"></ul>
+
+            <div class="alive-progress" id="aliveProgress" hidden>
+                <div class="alive-progress__topline">
+                    <span id="aliveProgressLabel">Preparing model…</span>
+                    <strong id="aliveProgressValue">0%</strong>
+                </div>
+                <div class="alive-progress__track" aria-hidden="true"><span id="aliveProgressBar"></span></div>
+                <p id="aliveProgressDetail">The first load is downloaded and cached by this browser.</p>
+                <ol class="alive-progress__stages" id="aliveProgressStages" aria-label="Model preparation stages">
+                    <li data-stage="download">Download</li>
+                    <li data-stage="cache">Save</li>
+                    <li data-stage="prepare">Prepare</li>
+                    <li data-stage="ready">Ready</li>
+                </ol>
+            </div>
+
+            <p class="alive-error" id="aliveError" role="alert" hidden></p>
+
+            <div class="alive-privacy">
+                <span aria-hidden="true">01</span>
+                <p><strong id="alivePrivacyTitle">Private by design.</strong> <span id="alivePrivacyBody">Your questions and the model's answers are processed on this device. They are not sent to Jason or an AI API.</span></p>
+            </div>
+
+            <div class="alive-actions">
+                <button class="secondary-action" id="aliveSecondaryButton" type="button" data-close-alive>Not now</button>
+                <button class="primary-action" id="aliveEnableButton" type="button">Enable Alive Mode <span aria-hidden="true">&#8594;</span></button>
+            </div>
+            <button class="alive-cache-action" id="aliveCacheButton" type="button" hidden>Remove cached AI model</button>
+        </div>
+    </section>
+
+    <aside class="alive-tracker" id="aliveTracker" aria-live="polite" hidden>
+        <button class="alive-tracker__main" id="aliveTrackerOpen" type="button" aria-controls="alivePanel">
+            <span class="alive-tracker__mark" aria-hidden="true">AI</span>
+            <span class="alive-tracker__copy">
+                <strong id="aliveTrackerTitle">JASE is downloading</strong>
+                <span id="aliveTrackerDetail">You can keep exploring.</span>
+            </span>
+            <span id="aliveTrackerValue">0%</span>
+        </button>
+        <div class="alive-tracker__bar" aria-hidden="true"><span id="aliveTrackerBar"></span></div>
+        <button class="alive-tracker__cancel" id="aliveTrackerCancel" type="button" aria-label="Cancel download">&#215;</button>
+    </aside>
+
+    <section class="contact-panel" id="contactPanel" role="dialog" aria-modal="true" aria-labelledby="contactTitle" hidden>
+        <div class="contact-panel__backdrop" data-close-contact></div>
+        <div class="contact-panel__sheet">
+            <button class="panel-close contact-panel__close" type="button" data-close-contact aria-label="Close contact form">&#215;</button>
+            <span class="panel-kicker" data-ui="directLine">DIRECT LINE TO JASON</span>
+            <h2 id="contactTitle">Continue the conversation.</h2>
+            <p id="contactIntro">Your message is sent here without taking you away from JASE.</p>
+            <form class="jarvis-contact" id="jarvisContactForm" method="post" novalidate>
+                <div class="form-row">
+                    <label><span data-ui="name">Name</span><input type="text" name="name" autocomplete="name" maxlength="100" required></label>
+                    <label><span data-ui="email">Email</span><input type="email" name="email" autocomplete="email" maxlength="200" required></label>
+                </div>
+                <div class="form-row">
+                    <label><span data-ui="visitor">You are</span>
+                        <select name="visitor_type">
+                            <option value="">Prefer not to say</option>
+                            <option value="recruiter">Recruiter / hiring team</option>
+                            <option value="industry">Industry professional</option>
+                            <option value="collaborator">Potential collaborator</option>
+                            <option value="student">Student</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </label>
+                    <label><span data-ui="organisation">Organisation</span><input type="text" name="organisation" autocomplete="organization" maxlength="160"></label>
+                </div>
+                <label><span data-ui="message">Message</span><textarea name="message" rows="4" maxlength="3000" required></textarea></label>
+                <input type="hidden" name="purpose" id="contactPurpose" value="discussion">
+                <input type="hidden" name="purpose_other" value="">
+                <input type="hidden" name="page" value="jase.html">
+                <input type="hidden" name="language" id="contactLanguage" value="en">
+                <input type="hidden" name="return_url" id="contactReturnUrl" value="">
+                <input type="hidden" name="via" value="chat">
+                <input type="text" name="website" class="form-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+                <div id="jarvisTurnstile" class="contact-turnstile" data-sitekey="" aria-live="polite"></div>
+                <div class="contact-submit-row">
+                    <p class="form-status" id="contactStatus" role="status" aria-live="polite"></p>
+                    <button class="primary-action" type="submit" disabled><span data-ui="send">Send to Jason</span><span aria-hidden="true">&#8594;</span></button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <div class="lab-loading" id="labLoading" aria-live="polite">
+        <span class="lab-loading__mark" aria-hidden="true"></span>
+        <p>Forming JASE</p>
+    </div>
+
+    <noscript><div class="noscript-note">JASE needs JavaScript. You can still <a href="index.html">browse Jason's portfolio</a>.</div></noscript>
+</body>
+</html>

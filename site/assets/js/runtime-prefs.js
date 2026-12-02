@@ -1,0 +1,157 @@
+(() => {
+  const root = document.documentElement;
+  const runtimePrefs = window.JasonRuntimePrefs || (window.JasonRuntimePrefs = {});
+  const supportedLanguages = new Set(['en', 'zh-TW', 'zh-CN', 'es']);
+  const supportedThemes = new Set(['dark', 'light']);
+  const supportedBotModes = new Set(['instant', 'detailed']);
+
+  // ---- JPStore: unified localStorage layer ----
+  // Every value is stored under a `jp:` key inside a versioned envelope:
+  //   { v: 1, savedAt: <ms epoch>, data: <actual value> }
+  // Consumers use JPStore.get/set/remove with the short key ('prefs', 'sessions', ...).
+  const PREFIX = 'jp:';
+  const VERSION = 1;
+
+  // ---- Session-aware storage keys ----
+  // Chat data is ephemeral (tab-close = gone) unless the user explicitly saves.
+  const SESSION_KEYS = new Set(['sessions', 'float_chat']);
+
+  const resolveStore = (key) =>
+    SESSION_KEYS.has(key) ? window.sessionStorage : window.localStorage;
+
+  const JPStore = {
+    get(key, fallback, { storage } = {}) {
+      try {
+        const store = storage === 'session' ? window.sessionStorage
+          : storage === 'local' ? window.localStorage
+          : resolveStore(key);
+        const raw = store.getItem(PREFIX + key);
+        if (!raw) return fallback;
+        const envelope = JSON.parse(raw);
+        if (!envelope || typeof envelope !== 'object' || !('data' in envelope)) return fallback;
+        return envelope.data == null ? fallback : envelope.data;
+      } catch (error) {
+        return fallback;
+      }
+    },
+    // Returns false when the write failed (quota / private mode) so callers can shed data and retry.
+    // Pass { storage: 'local' | 'session' } to override the default.
+    set(key, data, { storage } = {}) {
+      try {
+        const store = storage === 'session' ? window.sessionStorage
+          : storage === 'local' ? window.localStorage
+          : resolveStore(key);
+        store.setItem(PREFIX + key, JSON.stringify({ v: VERSION, savedAt: Date.now(), data }));
+        return true;
+      } catch (error) {
+        return false;
+      }
+    },
+    remove(key, { storage } = {}) {
+      try {
+        const store = storage === 'session' ? window.sessionStorage
+          : storage === 'local' ? window.localStorage
+          : resolveStore(key);
+        store.removeItem(PREFIX + key);
+      } catch (error) { /* ignore */ }
+    },
+    // Move a key from sessionStorage → localStorage (user chose to save)
+    promote(key) {
+      try {
+        const raw = window.sessionStorage.getItem(PREFIX + key);
+        if (!raw) return false;
+        window.localStorage.setItem(PREFIX + key, raw);
+        window.sessionStorage.removeItem(PREFIX + key);
+        return true;
+      } catch (error) {
+        return false;
+      }
+    },
+    // Move a key from localStorage → sessionStorage (user chose to un-save)
+    demote(key) {
+      try {
+        const raw = window.localStorage.getItem(PREFIX + key);
+        if (!raw) return false;
+        window.sessionStorage.setItem(PREFIX + key, raw);
+        window.localStorage.removeItem(PREFIX + key);
+        return true;
+      } catch (error) {
+        return false;
+      }
+    },
+    // Check whether a key is currently saved (in localStorage vs sessionStorage)
+    isSaved(key) {
+      try {
+        return window.localStorage.getItem(PREFIX + key) != null;
+      } catch (error) {
+        return false;
+      }
+    },
+    // Clear all jp:* data from both storages
+    clearAll() {
+      try {
+        [window.localStorage, window.sessionStorage].forEach((store) => {
+          const keys = [];
+          for (let i = 0; i < store.length; i++) {
+            const k = store.key(i);
+            if (k && k.startsWith(PREFIX)) keys.push(k);
+          }
+          keys.forEach((k) => store.removeItem(k));
+        });
+        return true;
+      } catch (error) {
+        return false;
+      }
+    },
+    // List current jp:* keys and their storage type for transparency
+    listKeys() {
+      const result = [];
+      try {
+        [window.localStorage, window.sessionStorage].forEach((store, idx) => {
+          for (let i = 0; i < store.length; i++) {
+            const k = store.key(i);
+            if (k && k.startsWith(PREFIX)) {
+              result.push({ key: k.replace(PREFIX, ''), storage: idx === 0 ? 'local' : 'session' });
+            }
+          }
+        });
+      } catch (error) { /* ignore */ }
+      return result;
+    }
+  };
+  window.JPStore = JPStore;
+
+  // One-time migration from the legacy flat keys.
+  const LEGACY_KEYS = {
+    'jason-portfolio-prefs': 'prefs',
+    'jasonbot_sessions': 'sessions',
+    'jason-portfolio-recent-searches': 'recent-searches'
+  };
+  try {
+    Object.keys(LEGACY_KEYS).forEach((oldKey) => {
+      const newKey = LEGACY_KEYS[oldKey];
+      const oldRaw = window.localStorage.getItem(oldKey);
+      if (oldRaw == null) return;
+      if (window.localStorage.getItem(PREFIX + newKey) == null) {
+        try { JPStore.set(newKey, JSON.parse(oldRaw)); } catch (error) { /* unparseable legacy value */ }
+      }
+      window.localStorage.removeItem(oldKey);
+    });
+  } catch (error) { /* private mode */ }
+
+  // ---- Apply stored prefs before first paint ----
+  const storedPrefs = JPStore.get('prefs', {}) || {};
+
+  const language = supportedLanguages.has(storedPrefs.language)
+    ? storedPrefs.language
+    : (runtimePrefs.language || root.lang || 'en');
+  const theme = supportedThemes.has(storedPrefs.theme)
+    ? storedPrefs.theme
+    : (runtimePrefs.theme || root.getAttribute('data-theme') || 'dark');
+
+  root.lang = language;
+  root.setAttribute('data-theme', theme);
+  runtimePrefs.language = root.lang;
+  runtimePrefs.theme = root.getAttribute('data-theme');
+  runtimePrefs.botMode = supportedBotModes.has(storedPrefs.botMode) ? storedPrefs.botMode : 'instant';
+})();

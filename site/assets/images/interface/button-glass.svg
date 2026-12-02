@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="light" x2="1" y2="0.35">
+      <stop stop-color="#608ba3" stop-opacity="0"/>
+      <stop offset=".20" stop-color="#e7f9ff" stop-opacity=".64"/>
+      <stop offset=".43" stop-color="#f9fcfc" stop-opacity=".16"/>
+      <stop offset=".78" stop-color="#d6aa7c" stop-opacity=".29"/>
+      <stop offset="1" stop-color="#d6aa7c" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#d6eaf4" stop-opacity=".09"/>
+      <stop offset=".46" stop-color="#d6eaf4" stop-opacity="0"/>
+      <stop offset=".83" stop-color="#1a354c" stop-opacity="0"/>
+      <stop offset="1" stop-color="#1a354c" stop-opacity=".12"/>
+    </linearGradient>
+    <filter id="lens" x="0" y="0" width="1" height="1"
+            primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
+      <!-- Same horizontal and vertical normal map as the portfolio rails. Embedded for CSS image use. -->
+      <feImage href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAAABICAIAAABUXPgAAAAFGUlEQVR42u2bS47rNhAAqykdPOfItXKZN2OLnQVJibI9QbIKwlSBEEiP7YWBKfSP8fsfv2WBjSzkRhbq2NfxrIUaVKiVmlRIRGQFEirUoBYq1KRWaiWP/sxKPcix5yArexz9wwABEAFBViLIhEf7YrowdIbIegQElGtlQiWTrJMBhkH2qJ+/IoJ8wC/y6KbJJFN3iCxojThXITbYYCODrGOdHmgRBweRd+sECXz1tzbHnBFHag2R5aKNHBFHFCjENvSxT+4Y+qCyxxO2e87T1PIcmwNqjzioTImNiKxiDohCBFl60NHXDhvJZYMWTOxxkBAjB+nKmKxxFUXOVEV3iCxmjSCnVOXVHTuZUxhxtIgje9DxHmuc4iC7O1SGyKpljixEvInjHndwzOJoFdTnmzgqHL24aldFZO2uShQyRo3jHnTERu6jHdvFUaFy1A+ljd59mSqjmapDZLFMBaLXR6MQhTbb9eKOsvEsY46DB7FRX9KTqbTRrNGLo9Y4RJY0R4wBrtLd8VrsePZNpRVHH6Phenzo1p7WwFRF5H8wABY/u6OlMFlaO/ZBjbcGSr1b4xwgQ3eILFrgAAoZPVVp4uD4YJCa7HyPymh9fZ4ZytlPSa0hsqQ6Wo2jElPccc2DDYP0gfRgj++uhpyCi3dlXDfbFIfIupUOStdHmwfr1ogpeSlksPN9TYWeprg1X/N2SyV1h8h64cZZH80xfl67LxiDYUw22fPrnoaMTU6bZgrzFBFWvVp/ZivzFOmZvMTVdmmbna8pAZkdwafm6/tGRFYY5Jj+r8+0pVVMp+P5153vt49Nx/yLo4gsE260cCH6K0FPXn5SzM7hLycin0OHnyj+ViLyT1EcIqI4RERxiIjiEBHFISKKQ0REcYiI4hARxSEiikNEFIeIiOIQEcUhIopDRBSHiCgOERHFISKKQ0QUh4goDhFRHCKiOEREFIeIKA4RURwiojhERHGIiCgOEVEcIqI4RERxiIjiEBFRHCKiOETk32HnmE5x/+NfH0VkMfLvHne+JynEtAGCCPI85jgqEZG1ZJGzF3Icc/LF/bjzNXwxrXh75VUW6e8tspxBZkckJJm347n2+IICQRQIKN0aUYggoz85N4YbIksGHXdZZNvU8XrtR5Ks7HwTzRqFKF0f7dg80gOQ0q1xZSsisow3hjuyjrBiOKIpo29qf8OeQxzdGuUmkWi+KFDvaYuIrJenTMFFd0S9KaOtyFYcTdiIDcp4tohjsknTR9DTFhFZyRrZ8oi7MmZrcPQnBwR7PohKFGIbz2GQKGQZzzNb0Roii7oj5/Rk8kUe5LmpRGHPBxwEPei41ps7fuywiMh/fXbjrIzOiclsjQMOcrhi50FW4him2H90B2HEIbJ0xJE/WiOfI9zYyMrezhyUSt1v7mDOWaZOrWMcIqtVRe9lUQ54s0Z9Eq1Psk3iyIN4vAUdG1lgI2LKVkRkRX/0XuxLrDHE0ZKUPgDWxVG7PiKJ/UPCkuWaBLPGIbJejSOHOz4kKU8IYrsUs5/hxln/iO9PxY5CBlGmqysiskyBg1sv9iXWAGLEGrkRsOfznsw0d9SbOJiHwbSGyMLt2Ddx9PGu+5t3pvZsTs3bPoq+9TbtWeC4bqyIyBrSyHs79owh2mgor1PjmeyvKc2pj4Qn/Lpmz89rbyKynjuuPKX21klsROVjS2TP4+q+nEOmt1txj37dBcbNNxFZr0Ra6X2Pdt0kyUoE1Nu1+Lb9E/RhBmqBq2mUAAAAAElFTkSuQmCC"
+               width="1" height="1" preserveAspectRatio="none" result="surfaceNormal"/>
+      <feDisplacementMap in="SourceGraphic" in2="surfaceNormal" scale=".11"
+                         xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <rect width="240" height="64" fill="url(#shade)"/>
+  <g filter="url(#lens)">
+    <path fill="none" stroke="url(#light)" stroke-width="1.6" stroke-linecap="round"
+          d="M4 8Q26 2 60 2H180Q214 2 236 8 M4 56Q26 62 60 62H180Q214 62 236 56"/>
+  </g>
+</svg>

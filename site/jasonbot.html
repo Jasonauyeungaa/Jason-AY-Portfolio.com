@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; worker-src 'self' blob:; style-src 'self'; img-src 'self' data:; connect-src 'self' https://challenges.cloudflare.com https://script.google.com https://script.googleusercontent.com https://ipwho.is https://cdn.jsdelivr.net https://huggingface.co https://*.hf.co https://*.huggingface.co; frame-src https://challenges.cloudflare.com; form-action 'self' https://script.google.com; base-uri 'self';">
+    <meta name="theme-color" content="#0f0f1a">
+    <link rel="preconnect" href="https://script.google.com">
+    <link rel="dns-prefetch" href="https://script.googleusercontent.com">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/images/logos/web-logo/favicon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/images/logos/web-logo/favicon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="assets/images/logos/web-logo/favicon-512.png">
+    <link rel="shortcut icon" href="assets/images/logos/web-logo/favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/images/logos/web-logo/apple-touch-icon.png">
+    <script src="assets/js/runtime-prefs.js"></script>
+    <title>Jason Bot — Portfolio Agent</title>
+    <meta name="description" content="Ask Jason Bot to find verified portfolio evidence, compare projects, prepare a recruiter brief or help you contact Jason Au-Yeung.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Jason Bot — Portfolio Agent">
+    <meta property="og:description" content="Ask about Jason Au-Yeung’s experience and projects, compare his work or draft a message.">
+    <meta property="og:image" content="https://jasonauyeungaa.github.io/Jason-AY-Portfolio.com/site/assets/images/CV/Me.webp">
+    <meta property="og:site_name" content="Jason Au-Yeung Portfolio">
+    <meta property="og:url" content="https://jasonauyeungaa.github.io/Jason-AY-Portfolio.com/site/jasonbot.html">
+    <link rel="canonical" href="https://jasonauyeungaa.github.io/Jason-AY-Portfolio.com/site/jasonbot.html">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Jason Bot — Portfolio Agent">
+    <meta name="twitter:description" content="Find verified portfolio evidence, compare projects and prepare a message to Jason Au-Yeung.">
+    <meta name="twitter:image" content="https://jasonauyeungaa.github.io/Jason-AY-Portfolio.com/site/assets/images/CV/Me.webp">
+    <link rel="stylesheet" href="assets/css/styles.css?v=20261201dock2">
+    <link rel="stylesheet" href="assets/css/m3-nav.css?v=20261201composer">
+    <link rel="stylesheet" href="assets/css/chat.css?v=20261201contact">
+    <link rel="stylesheet" href="assets/css/spectral.css?v=20261201navfix">
+    <link rel="stylesheet" href="assets/css/jasonbot.css?v=20261201contact">
+    <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261202perf">
+</head>
+<body data-page="jasonbot">
+    <a class="skip-link" href="#jbMain" data-i18n="a11y.skipLink">Skip to main content</a>
+    <header class="site-header">
+    <nav class="glass-nav site-header-nav">
+        <div class="nav-container site-header-bar">
+            <a href="index.html" class="nav-brand-logo site-header-back" title="Back to Portfolio">
+                <img src="assets/images/logos/back-button.png" alt="Back" class="back-arrow">
+            </a>
+            <div class="site-header-title site-header-title--logo visible" aria-hidden="false">
+                <span class="title-logo title-logo--icon" data-ui-icon="chat" aria-hidden="true"></span>
+                <h1 data-i18n="nav.bot" data-mobile-label="Jason Bot">Jason Bot</h1>
+            </div>
+            <div class="nav-controls site-header-controls">
+                <button id="siteSearchToggle" class="control-btn search-toggle" type="button" aria-label="Search" data-ui-icon="search"></button>
+                <div class="lang-switcher">
+                    <button class="lang-toggle" type="button" aria-label="Language" data-ui-icon="globe"></button>
+                    <div class="lang-dropdown">
+                        <button class="lang-btn active" type="button" data-lang="en">English</button>
+                        <button class="lang-btn" type="button" data-lang="zh-TW">繁體中文</button>
+                        <button class="lang-btn" type="button" data-lang="zh-CN">简体中文</button>
+                        <button class="lang-btn" type="button" data-lang="es">Español</button>
+                    </div>
+                </div>
+                <button id="themeToggle" class="control-btn" aria-label="Toggle dark mode" data-ui-icon="moon"></button>
+            </div>
+        </div>
+    </nav>
+    </header>
+
+    <div class="jb-app">
+        <!-- Sidebar -->
+        <aside class="jb-sidebar" id="jbSidebar">
+            <div class="jb-sidebar-header">
+                <a href="index.html" class="jb-back-btn" title="Back to Portfolio">
+                    <span class="jb-back-icon" data-ui-icon="arrowLeft" aria-hidden="true"></span>
+                    <span>Portfolio</span>
+                </a>
+                <button class="jb-new-chat-btn" id="jbNewChat" title="New Chat">
+                    <span class="jb-button-icon" data-ui-icon="plus" aria-hidden="true"></span>
+                    <span data-i18n="jb.newChat">New Chat</span>
+                </button>
+            </div>
+            <div class="jb-session-list" id="jbSessionList">
+                <!-- Sessions rendered by JS -->
+            </div>
+            <div class="jb-sidebar-footer">
+                <button class="jb-save-toggle-btn" id="jbSaveToggle" title="Save conversations across sessions" aria-pressed="false">
+                    <span class="jb-button-icon" data-ui-icon="star" aria-hidden="true"></span>
+                    <span class="jb-save-label" data-i18n="jb.save">Save</span>
+                </button>
+                <button class="jb-clear-all-btn" id="jbClearAll" title="Clear all chats" data-i18n="jb.clearAll">Clear All</button>
+            </div>
+        </aside>
+
+        <!-- Mobile sidebar toggle -->
+        <button class="jb-sidebar-toggle" id="jbSidebarToggle" aria-label="Chats">
+            <span class="jb-sidebar-toggle__icon" data-ui-icon="history" aria-hidden="true"></span>
+            <span class="jb-sidebar-toggle__label" data-i18n="jb.sessions">Chats</span>
+        </button>
+
+        <!-- Main Chat Area -->
+        <main class="jb-main" id="jbMain">
+            <div class="jb-mode-bar" aria-label="Response detail">
+                <span class="jb-mode-orb" aria-hidden="true">
+                    <span class="chat-bot-shell is-orb jb-agent-face" data-reaction="idle">
+                        <span class="chat-bot-antenna"></span><span class="chat-toggle-bot"></span><span class="chat-bot-body"></span>
+                        <span class="chat-bot-brows"><span class="bot-brow"></span><span class="bot-brow"></span></span>
+                        <span class="chat-eyes"><span class="bot-eye"><span class="bot-eye-core"></span></span><span class="bot-eye"><span class="bot-eye-core"></span></span></span>
+                        <span class="chat-bot-mouth"></span>
+                    </span>
+                </span>
+                <span class="jb-mode-label" data-i18n="jb.mode.label">Answer mode</span>
+                <div class="jb-mode-switch">
+                    <button type="button" data-bot-mode="instant" aria-pressed="true" data-i18n="jb.mode.instant">Instant</button>
+                    <button type="button" data-bot-mode="detailed" aria-pressed="false" data-i18n="jb.mode.detailed">Detailed</button>
+                </div>
+            </div>
+            <div class="jb-chat-empty" id="jbChatEmpty">
+                <div class="jb-empty-state">
+                    <div class="jb-agent-orb" aria-hidden="true">
+                        <span class="chat-bot-shell is-orb jb-agent-face" data-reaction="happy">
+                            <span class="chat-bot-antenna"></span>
+                            <span class="chat-toggle-bot"></span>
+                            <span class="chat-bot-body"></span>
+                            <span class="chat-bot-feet"><span></span><span></span></span>
+                            <span class="chat-bot-brows"><span class="bot-brow"></span><span class="bot-brow"></span></span>
+                            <span class="chat-bot-cheek bot-cheek-left"></span>
+                            <span class="chat-bot-cheek bot-cheek-right"></span>
+                            <span class="chat-eyes"><span class="bot-eye"><span class="bot-eye-core"></span></span><span class="bot-eye"><span class="bot-eye-core"></span></span></span>
+                            <span class="chat-bot-mouth"></span>
+                        </span>
+                    </div>
+                    <h2 data-i18n="jb.title">Jason Bot</h2>
+                    <p class="jb-subtitle" data-i18n="jb.subtitle">Ask about Jason’s experience, projects or education.</p>
+                    <div class="jb-composer-stage jb-composer-stage--empty">
+                        <span id="jbEmptyGlassBackdrop" class="jb-composer-glass-source" data-glass-backdrop aria-hidden="true"></span>
+                        <div class="jb-empty-input-shell" data-optical-glass="control" data-glass-source="#jbEmptyGlassBackdrop">
+                            <label class="sr-only" for="jbEmptyInput">Ask Jason Bot anything</label>
+                            <input type="text" id="jbEmptyInput" class="jb-empty-input" placeholder="Ask Jason Bot anything…" data-i18n="jb.inputPlaceholder" />
+                            <button id="jbEmptySend" class="jb-empty-send" aria-label="Send message" data-ui-icon="send"></button>
+                        </div>
+                    </div>
+                    <p class="jb-chat-note" data-ai-fallback-notice hidden></p>
+                    <div class="jb-quick-chips" id="jbQuickChips">
+                        <!-- Dynamically filled by JS -->
+                    </div>
+                </div>
+            </div>
+            <div class="jb-chat-active is-hidden-init" id="jbChatActive">
+                <div class="jb-chat-messages" id="jbChatMessages" role="log" aria-live="polite" aria-relevant="additions"></div>
+                <div class="jb-chat-input-area">
+                    <div class="jb-composer-stage jb-composer-stage--active">
+                        <span id="jbChatGlassBackdrop" class="jb-composer-glass-source" data-glass-backdrop aria-hidden="true"></span>
+                        <div class="jb-chat-input-shell" data-optical-glass="control" data-glass-source="#jbChatGlassBackdrop">
+                            <label class="sr-only" for="jbChatInput">Ask Jason Bot anything</label>
+                            <input type="text" id="jbChatInput" class="jb-chat-input" placeholder="Ask Jason Bot anything…" data-i18n="jb.inputPlaceholder" />
+                            <button id="jbChatSend" class="jb-chat-send" aria-label="Send message" data-ui-icon="send"></button>
+                        </div>
+                    </div>
+                    <p class="jb-chat-note" data-i18n="jb.note">Jason Bot answers from verified portfolio knowledge and links back to source pages. For formal decisions, check Jason's latest CV.</p>
+                    <p class="jb-chat-note" data-ai-fallback-notice hidden></p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <section class="jb-contact-sheet" id="jbContactSheet" hidden>
+        <button class="jb-contact-backdrop" type="button" data-jb-contact-close aria-label="Close contact form"></button>
+        <div class="jb-contact-panel" role="dialog" aria-modal="true" aria-labelledby="jbContactTitle">
+            <button class="jb-contact-close" type="button" data-jb-contact-close aria-label="Close">×</button>
+            <p class="jb-contact-kicker" data-i18n="jb.contact.kicker">CONTACT CO-PILOT</p>
+            <h2 id="jbContactTitle" data-i18n="jb.contact.title">Send Jason a message</h2>
+            <p class="jb-contact-intro" data-i18n="jb.contact.intro">Jason Bot can help prepare it. You review every detail before anything is sent.</p>
+            <form id="jbContactForm" method="post">
+                <div class="jb-contact-grid">
+                    <label>
+                        <span data-i18n="contact.form.name">Name</span>
+                        <input name="name" type="text" autocomplete="name" maxlength="100" required data-i18n="contact.form.name.placeholder" placeholder="Your name">
+                    </label>
+                    <label>
+                        <span data-i18n="contact.form.email">Email</span>
+                        <input name="email" type="email" autocomplete="email" maxlength="254" required data-i18n="contact.form.email.placeholder" placeholder="you@example.com">
+                    </label>
+                </div>
+                <div class="jb-contact-grid">
+                    <label>
+                        <span data-i18n="contact.form.purpose">I’m contacting Jason about</span>
+                        <select name="purpose" required>
+                            <option value="" data-i18n="contact.form.purpose.placeholder">Choose a purpose</option>
+                            <option value="job" data-i18n="contact.form.purpose.job">Job / Internship Opportunity</option>
+                            <option value="collaboration" data-i18n="contact.form.purpose.collaboration">Project Collaboration</option>
+                            <option value="projects" data-i18n="contact.form.purpose.projects">Jason’s Projects or Hackathons</option>
+                            <option value="discussion" data-i18n="contact.form.purpose.discussion">AI / Data / Supply Chain Discussion</option>
+                            <option value="event" data-i18n="contact.form.purpose.event">Speaking / Event Invitation</option>
+                            <option value="networking" data-i18n="contact.form.purpose.networking">Networking</option>
+                            <option value="other" data-i18n="contact.form.option.other">Other</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span data-i18n-html="contact.form.organisation">Company / University / Organisation <small>Optional</small></span>
+                        <input name="organisation" type="text" autocomplete="organization" maxlength="160" data-i18n="contact.form.organisation.placeholder" placeholder="Where are you contacting from?">
+                    </label>
+                </div>
+                <label id="jbContactPurposeOther" hidden>
+                    <span data-i18n="contact.form.purposeOther">Please tell Jason a little more</span>
+                    <input name="purpose_other" type="text" maxlength="240" data-i18n="contact.form.purposeOther.placeholder" placeholder="A short description is enough">
+                </label>
+                <label>
+                    <span data-i18n="contact.form.message">Message</span>
+                    <textarea name="message" rows="6" maxlength="5000" required data-i18n="contact.form.message.placeholder" placeholder="Write your message here"></textarea>
+                </label>
+                <input name="page" type="hidden" value="jasonbot.html">
+                <input name="language" type="hidden" value="en">
+                <input name="return_url" type="hidden" value="">
+                <input name="via" type="hidden" value="chat">
+                <input name="website" type="text" tabindex="-1" autocomplete="off" class="contact-honeypot" aria-hidden="true">
+                <div class="jb-contact-actions">
+                    <button class="jb-contact-review" type="button" id="jbContactReview" data-i18n="jb.contact.review">Review message</button>
+                    <p class="jb-contact-status" id="jbContactStatus" role="status" aria-live="polite" data-i18n="jb.contact.safe">Nothing is sent until you confirm.</p>
+                </div>
+                <div class="jb-contact-preview" id="jbContactPreview" hidden>
+                    <p class="jb-contact-preview-label">READY FOR YOUR CONFIRMATION</p>
+                    <div id="jbContactPreviewBody"></div>
+                    <div class="contact-turnstile" aria-live="polite"></div>
+                    <div class="jb-contact-preview-actions">
+                        <button type="button" id="jbContactEdit" data-i18n="jb.contact.edit">Edit</button>
+                        <button type="submit" id="jbContactSend" data-i18n="jb.contact.send" disabled>Confirm &amp; send</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <script src="assets/js/translations.js?v=20261201cv"></script>
+    <script defer src="assets/js/icons.js?v=20260716phase7"></script>
+    <script defer src="assets/js/site-core.js?v=20261201contact"></script>
+    <script defer src="assets/js/search.js?v=20261130phase1"></script>
+    <script defer src="assets/js/main.js?v=20261201contact"></script>
+    <script defer src="assets/js/ai-fallback.js?v=20261202fallback"></script>
+    <script defer src="assets/js/assistant-knowledge.js?v=20261201cv"></script>
+    <script defer src="assets/js/assistant-engine.js?v=20261202fallback"></script>
+    <script defer src="assets/js/assistant.js?v=20261202fallback"></script>
+    <script defer src="assets/js/jasonbot-page.js?v=20261202fallback"></script>
+    <script defer src="assets/js/highlight-ask.js"></script>
+    <script defer src="assets/js/context-menu.js?v=20261130phase1"></script>
+    <script defer src="assets/js/optical-glass.js?v=20261202perf"></script>
+    <script defer src="assets/js/m3-nav.js?v=20261201glasschrome"></script>
+</body>
+</html>
