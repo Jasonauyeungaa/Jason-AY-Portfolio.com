@@ -16,8 +16,10 @@
   // Chat data is ephemeral (tab-close = gone) unless the user explicitly saves.
   const SESSION_KEYS = new Set(['sessions', 'float_chat']);
 
-  const resolveStore = (key) =>
-    SESSION_KEYS.has(key) ? window.sessionStorage : window.localStorage;
+  const resolveStore = (key) => {
+    if (!SESSION_KEYS.has(key) || window.localStorage.getItem(PREFIX + key) !== null) return window.localStorage;
+    return window.sessionStorage;
+  };
 
   const JPStore = {
     get(key, fallback, { storage } = {}) {

@@ -346,6 +346,84 @@
   }
 
   class JasonAssistantEngine {
+    // Match specific facts before broader story or document retrieval.
+    verifiedPortfolioReply(message, lang, previousTopic = '') {
+      const query = this.normalize(message);
+      const knowledge = window.JASON_ASSISTANT_KNOWLEDGE;
+      if (!query || !knowledge?.focusedReplies) return null;
+      const subjectPatterns = {
+        sf_supply_chain: /\bsf(?: supply chain)?\b|sfdsc|di galaxy|procurement|agente de compras|順豐|顺丰|採購|采购/,
+        handsel_project: /\bhandsel\b|\bc4t(?: labs)?\b|hkstp ideation|信約|信约|科技[園园].*ideation/,
+        fyp_project: /\binventory\b|\bfyp\b|final year|inventario|proyecto final|庫存|库存|畢業專題|毕业专题/,
+        energy_project: /\bgpu\b|cvxpy|electricity price|precios electricos|電價預測|电价预测/,
+        aws_hackathon: /hackathon|23 (?:maintenance )?bays?|bay (?:management|allocation|assignment)|機位(?:管理|安排|分配)|机位(?:管理|安排|分配)|黑客松|bahias/,
+        haeco: /haeco|techathon|港機|港机/,
+        education_hkust: /higher diploma|hku space|diploma superior|高級文憑|高级文凭/
+      };
+      const subjects = Object.keys(subjectPatterns).filter(id => subjectPatterns[id].test(query));
+      // HAECO is also the team behind the bay prototype, so prefer the project.
+      const explicit = subjects.filter(id => id !== 'haeco' || !subjects.includes('aws_hackathon'));
+      if (explicit.length > 1) return null;
+      const followUp = /^(?:and\s+)?(?:tell me more|go deeper|explain (?:that|more)|(?:what (?:were|was) (?:the|its) )?results?|when did (?:he|they|it) start|how much (?:less|lower|was saved)|how (?:did|does) (?:that|it) work|more detail|what (?:did|was) (?:he|his)|what about (?:the|his)|講多啲|再講|詳細啲|結果|幾時開始|慳咗幾多|多一點|再說|结果|什么时候开始|讲详细点|cuentame mas|mas detalles|y el resultado|cuando empezo|cuanto ahorro)\b|^(?:講多啲|再講|詳細啲|結果|幾時開始|慳咗幾多|多一點|再說|结果|什么时候开始|讲详细点)/u.test(query);
+      const topic = explicit[0] || (followUp ? previousTopic : '');
+      if (followUp && !topic) {
+        const clarify = {
+          en: 'Which part would you like to know more about? You can ask about SF Supply Chain, HAECO, Handsel or the inventory project.',
+          'zh-TW': '你想聽多啲邊部分？可以問順豐供應鏈、HAECO、Handsel 或庫存項目。',
+          'zh-CN': '你想了解哪一部分？可以问顺丰供应链、HAECO、Handsel 或库存项目。',
+          es: '¿Qué parte te interesa? Puedes preguntar por SF Supply Chain, HAECO, Handsel o el proyecto de inventarios.'
+        };
+        return { text: clarify[lang] || clarify.en, topic: '', actions: [], verified: true };
+      }
+      const asksDate = /\b(?:when|start|started|date|fecha|empezo|incorporo)\b|幾時|何時|开始|開始|什么时候|何时/.test(query);
+      const asksFunding = /fund|grant|hkstp|ideation|financi|資助|资助|科技[園园]/.test(query);
+      const asksCost = /result|cost|budget|saved|lower|fill rate|outcome|ahorro|resultado|coste|成本|慳|結果|结果|滿足率|满足率/.test(query);
+      let detail = '';
+      if (/\b(?:available|availability|start work|can (?:he|jason) start working|disponibilidad|disponible)\b|幾時可以返工|可以到職|可以到岗|求職安排|求职安排/.test(query)) detail = 'availability';
+      else if (/higher diploma|hku space|diploma superior|高級文憑|高级文凭/.test(query)) detail = 'higherDiploma';
+      else if (/\btechathon\b/.test(query)) detail = 'haecoTechathon';
+      else if (/(?:how many|cuantos|幾多|多少).*(?:manager|gerente|經理|经理)|(?:managers?|gerentes?|經理|经理).*(?:trained|formacion|培訓|培训)/.test(query)
+        || (topic === 'sf_supply_chain' && /\btraining\b|\bformacion\b|培訓|培训/.test(query))) detail = 'sfTraining';
+      else if (topic === 'sf_supply_chain' && asksDate) detail = 'sfDates';
+      else if (topic === 'sf_supply_chain' && /procurement|agente de compras|採購|采购|\brfq\b/.test(query)) detail = 'sfProcurement';
+      else if (topic === 'sf_supply_chain' && /initiative|co own|how many teams|iniciativa|項目.*負責|项目.*负责/.test(query)) detail = 'sfInitiatives';
+      else if (topic === 'sf_supply_chain' && followUp && /tell me more|go deeper|more detail|講多啲|多一點|讲详细点|cuentame mas|mas detalles/.test(query)) detail = 'sfInitiatives';
+      else if (topic === 'handsel_project' && asksFunding) detail = 'handselFunding';
+      else if (topic === 'handsel_project' && (/\bc4t\b|\brole\b|puesto|職位|职位|職銜|职衔/.test(query) || asksDate)) detail = 'c4tRole';
+      else if (topic === 'fyp_project' && (asksCost || followUp)) detail = 'inventoryResults';
+      else if (topic === 'aws_hackathon' && /bay|allocat|constraint|bahia|機位|机位/.test(query)) detail = 'bayAllocation';
+      else if (/\b(?:award|awards|grand prize|premio|premios)\b|總冠軍|总冠军|獎項|奖项/.test(query)) detail = 'awsAward';
+      else if (followUp && topic === 'aws_hackathon') detail = 'bayAllocation';
+      else if (followUp && topic === 'haeco') detail = 'haecoTechathon';
+
+      const focused = knowledge.focusedReplies[detail];
+      const translated = knowledge.careerReplies[lang] || knowledge.careerReplies.en;
+      const text = focused ? (focused[lang] || focused.en) : translated[topic];
+      if (!text) return null;
+      // Ambiguous references to a numbered project deserve options, not a guess.
+      if (!focused && followUp && /(?:second|third|segundo|tercer|第二|第三).*(?:project|proyecto|項目|项目)/.test(query)) return null;
+      const subject = focused ? focused.topic : topic;
+      const link = focused?.source || knowledge.entries.find(entry => entry.id === subject)?.url;
+      const label = { en: 'See the source', 'zh-TW': '睇相關作品', 'zh-CN': '查看相关作品', es: 'Ver la fuente' };
+      return {
+        text, topic: subject, verified: true,
+        actions: link ? [{ text: label[lang] || label.en, link }] : [],
+        suggestions: knowledge.careerFollowups?.[subject]?.[lang] || []
+      };
+    }
+
+    static detectCjkLanguage(text, preferred = 'zh-TW') {
+      if (!/[\u3400-\u9fff]/u.test(text)) return null;
+      if (/[喺嘅咩點樣啲佢哋]/u.test(text)) return 'zh-TW';
+      if (/[简体书写们这关术应顺环队购从训习资发毕项历经传时么]/u.test(text)) return 'zh-CN';
+      if (/[簡體書寫們這關術應順環隊購從訓習資發畢項歷經傳時麼]/u.test(text)) return 'zh-TW';
+      return preferred === 'zh-CN' ? 'zh-CN' : 'zh-TW';
+    }
+
+    static containsPrivateChatText(text) {
+      return /[^\s@]+@[^\s@]+\.[^\s@]+|(?:\+?\d[\s().-]*){8,}|\b(?:password|private key|access token|secret key)\b|密碼|密码|私鑰|私钥/i.test(text);
+    }
+
     constructor({ page, domContext } = {}) {
       this.page = page || document.body?.dataset.page || 'home';
       this.domContext = domContext || new PortfolioDomContext({ page: this.page });

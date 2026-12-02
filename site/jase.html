@@ -9,20 +9,20 @@
     <meta name="robots" content="noindex, nofollow">
     <link rel="icon" type="image/png" sizes="32x32" href="assets/images/logos/web-logo/favicon.png">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/images/logos/web-logo/apple-touch-icon.png">
-    <script src="assets/js/runtime-prefs.js?v=20260717canonical8"></script>
+    <script src="assets/js/runtime-prefs.js?v=20261202conversation"></script>
     <title>JASE Lab | Jason Au-Yeung</title>
-    <link rel="stylesheet" href="assets/css/jarvis-lab.css?v=20261202fallback">
+    <link rel="stylesheet" href="assets/css/jarvis-lab.css?v=20261202conversation">
     <link rel="stylesheet" href="assets/css/spectral.css?v=20261201navfix">
-    <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261202controls">
+    <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261202conversation">
     <script src="assets/vendor/gsap-3.15.0.min.js" defer></script>
-    <script src="assets/js/site-core.js?v=20261202turnstile" defer></script>
+    <script src="assets/js/site-core.js?v=20261202conversation" defer></script>
     <script defer src="assets/js/ai-fallback.js?v=20261202fallback"></script>
-    <script src="assets/js/assistant-knowledge.js?v=20261201cv" defer></script>
-    <script src="assets/js/assistant-engine.js?v=20261202fallback" defer></script>
-    <script src="assets/js/jarvis-story-data.js?v=20261202fallback" defer></script>
-    <script src="assets/js/jarvis-i18n.js?v=20261202fallback" defer></script>
-    <script defer src="assets/js/optical-glass.js?v=20261202controls"></script>
-    <script type="module" src="assets/js/jarvis-lab.js?v=20261202fallback"></script>
+    <script src="assets/js/assistant-knowledge.js?v=20261202conversation" defer></script>
+    <script src="assets/js/assistant-engine.js?v=20261202conversation" defer></script>
+    <script src="assets/js/jarvis-story-data.js?v=20261202conversation" defer></script>
+    <script src="assets/js/jarvis-i18n.js?v=20261202conversation" defer></script>
+    <script defer src="assets/js/optical-glass.js?v=20261202conversation"></script>
+    <script type="module" src="assets/js/jarvis-lab.js?v=20261202conversation"></script>
 </head>
 <body data-page="jarvis-lab">
     <a class="skip-link" href="#jarvisStage">Skip to JASE</a>
@@ -176,6 +176,7 @@
                 <button type="submit" aria-label="Send question"><span aria-hidden="true">&#8593;</span></button>
             </form>
             <p class="interrupt-disclosure" id="jaseAiNotice" data-ai-fallback-notice hidden></p>
+            <a class="return-action question-evidence" id="questionEvidence" data-ui="openEvidence" hidden>View related work</a>
 
             <button class="return-action" id="returnButton" type="button" hidden>
                 <span aria-hidden="true">&#8630;</span>

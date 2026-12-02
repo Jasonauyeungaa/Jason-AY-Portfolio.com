@@ -1313,6 +1313,7 @@
     clearDataBtn.addEventListener('click', () => {
       if (!window.confirm(window.JasonI18n?.translate('footer.clearDataConfirm') || 'Clear all locally stored data?')) return;
       window.JPStore?.clearAll();
+      window.dispatchEvent(new CustomEvent('site:localdataclear'));
       // Re-apply current prefs so theme/lang aren't lost
       window.JasonRuntimePrefs?.language && document.documentElement.setAttribute('lang', window.JasonRuntimePrefs.language);
       window.JasonRuntimePrefs?.theme && document.documentElement.setAttribute('data-theme', window.JasonRuntimePrefs.theme);

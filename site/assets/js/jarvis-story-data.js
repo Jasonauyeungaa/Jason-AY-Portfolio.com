@@ -16,7 +16,7 @@
         organisation: 'Organisation', message: 'Message', send: 'Send to Jason',
         routeNone: 'No route selected', routeLabel: 'Route', paused: 'Story paused',
         inputPlaceholder: 'Interrupt or ask about Jason...', purposeQuestion: 'What would make this visit useful?',
-        mapIntro: 'JASE changes the sequence to match your purpose. Interruptions become short branches, then return here.',
+        mapIntro: 'Choose a chapter to jump there. You can also pause on any chapter and ask a question.',
         contactTitle: 'Continue the conversation.',
         contactIntro: 'Your message is sent here without taking you away from JASE.',
         sending: 'Sending your message...', sent: 'Message sent. You can stay here or continue exploring.',
@@ -39,7 +39,7 @@
         organisation: '機構', message: '訊息', send: '傳送給 Jason',
         routeNone: '尚未選擇路線', routeLabel: '路線', paused: '故事已暫停',
         inputPlaceholder: '隨時打斷，或者問 JASE 關於 Jason…', purposeQuestion: '今次嚟到，你最想了解啲乜？',
-        mapIntro: 'JASE 會按你嘅目的改變章節次序。你中途發問時，我會開一條短分支，答完再返去原本路線。',
+        mapIntro: '撳一個章節直接跳過去。你亦可以喺任何章節停低發問。',
         contactTitle: '繼續這段對話。',
         contactIntro: '訊息會直接喺呢度傳送，你唔使離開 JASE。',
         sending: '傳送緊訊息…', sent: '訊息已傳送。你可以留喺呢度或者繼續睇。',
@@ -392,8 +392,8 @@
         chapter: { en: '04 / LEADERSHIP SIGNAL', 'zh-TW': '04 / 領導訊號' },
         title: { en: 'Create the conditions for others to move.', 'zh-TW': '讓其他人也能向前。' },
         narration: {
-          en: en("Jason's portfolio includes visible facilitation and ownership: Master of Ceremony at HAECO Lean Day 2025, and lead planning for HAECO Techathon 2026. These are signals of coordination, not claims of title."),
-          'zh-TW': zh('Jason 嘅作品集有具體主持同承擔經驗：做過 HAECO Lean Day 2025 司儀，亦主力策劃 HAECO Techathon 2026。呢啲係協調能力嘅實證，唔係職銜包裝。')
+          en: en("Jason was the MC for HAECO Lean Day 2025 and prepared the framework and materials for HAECO’s first internal Techathon."),
+          'zh-TW': zh('Jason 做過 HAECO Lean Day 2025 司儀，亦為公司首個內部 Techathon 準備框架同材料。')
         },
         card: {
           media: {
@@ -408,7 +408,7 @@
           body: { en: 'Facilitation, planning and technical work reinforce one another.', 'zh-TW': '主持、策劃與技術工作互相強化。' },
           metrics: [
             [{ en: 'MC', 'zh-TW': '司儀' }, { en: 'HAECO Lean Day 2025', 'zh-TW': 'HAECO Lean Day 2025' }],
-            [{ en: 'Lead planner', 'zh-TW': '主力策劃' }, { en: 'HAECO Techathon 2026', 'zh-TW': 'HAECO Techathon 2026' }]
+            [{ en: 'Framework and materials', 'zh-TW': '框架同材料' }, { en: 'HAECO Techathon 2026', 'zh-TW': 'HAECO Techathon 2026' }]
           ],
           link: 'index.html#awards'
         }, tone: 'human'
@@ -465,7 +465,7 @@
       { id: 'inventory', keywords: ['inventory', 'final-year project', 'final year project', 'fyp', '庫存', '畢業專題'] },
       { id: 'skills', keywords: ['skill', 'technical', 'technology', 'python', 'sql', '技術', '技能', '程式'] },
       { id: 'leadership', keywords: ['lead', 'team', 'leadership', 'manager', '領導', '團隊', '管理'] },
-      { id: 'profile', keywords: ['who', 'about jason', 'background', 'jason', '他是誰', '關於', '背景'] },
+      { id: 'profile', keywords: ['who is jason', 'about jason', 'jason s background', '他的背景', '他是誰', '他是谁', 'jason 係邊個', 'quién es jason'] },
       { id: 'contact', keywords: ['contact', 'email', 'hire', 'available', 'message', '聯絡', '聘請', '電郵', '訊息'] }
     ]
   };

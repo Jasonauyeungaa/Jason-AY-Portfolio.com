@@ -80,7 +80,10 @@
     const active = sessions.find(s => s.id === changedId);
     if (active) active.updatedAt = Date.now();
     // Storage full — drop oldest sessions until the write fits (keep at least the newest)
-    while (!window.JPStore.set('sessions', sessions) && sessions.length > 1) {
+    const storedSessions = () => sessions.map(session => ({
+      ...session, messages: session.messages.filter(message => !message.privateTurn)
+    })).filter(session => session.messages.length);
+    while (!window.JPStore.set('sessions', storedSessions()) && sessions.length > 1) {
       sessions.shift();
     }
     for (const id of sessionEngines.keys()) {
@@ -103,7 +106,7 @@
     const message = { text, sender, time: Date.now(), ...meta };
     s.messages.push(message);
     // Auto-title from first user message
-    if (s.title === 'New Chat' && sender === 'user') {
+    if (s.title === 'New Chat' && sender === 'user' && !message.privateTurn) {
       s.title = text.slice(0, 40) + (text.length > 40 ? '…' : '');
     }
     saveSessions(sessionId);
@@ -409,7 +412,10 @@
     const sources = (reply.actions || [])
       .filter(action => action?.link)
       .map(action => ({ display: action.text, action: 'open-url', url: action.link }));
-    return { text: reply.text, suggestions: [...sources, ...(reply.suggestions || [])].slice(0, 5), lang, unanswered: reply.unanswered === true };
+    return {
+      text: reply.text, suggestions: [...sources, ...(reply.suggestions || [])].slice(0, 5),
+      lang, topic: reply.topic || '', verified: reply.verified === true, unanswered: reply.unanswered === true
+    };
   }
 
   // Unified response — delegates to the same assistant.js pipeline the float chat uses
@@ -424,6 +430,11 @@
       if (ai.currentLang !== undefined) ai.currentLang = lang;
       const comparisonResponse = getVerifiedComparisonResponse(userMessage, lang);
       if (comparisonResponse) return comparisonResponse;
+      const engine = getSessionEngine(sessionId);
+      const session = sessions.find(item => item.id === sessionId);
+      const previous = session?.messages.at(-2);
+      const contextualReply = engine?.verifiedPortfolioReply(userMessage, lang, previous?.topic);
+      if (contextualReply) return asChatReply(contextualReply, lang);
       const careerReply = asChatReply(ai.getDirectCareerReply?.(userMessage, lang), lang);
       if (careerReply) return careerReply;
       const verifiedResponse = getVerifiedPortfolioResponse(userMessage, lang);
@@ -442,12 +453,11 @@
           text: copy.text,
           suggestions: [
             { display: copy.button, action: 'open-contact' },
-            { display: lang === 'zh-TW' ? '先搵相關資料' : 'Search portfolio first', action: 'open-search' }
+            { display: ({ en: 'Search the portfolio', 'zh-TW': '搜尋作品集', 'zh-CN': '搜索作品集', es: 'Buscar en el portafolio' })[lang], action: 'open-search' }
           ],
           lang
         };
       }
-      const engine = getSessionEngine(sessionId);
       const knowledgeResponse = engine?.respond?.({
         message: userMessage,
         lang,
@@ -558,13 +568,8 @@
   function detectLang(text) {
     const lower = String(text || '').toLowerCase();
     if (/[一-鿿]/.test(text)) {
-      // Check for simplified vs traditional
-      if (/[简体书写们这么关术应顺环队购从训习资]/.test(text) ||
-          /联系|怎么|什么|学习|项目|经验|简历|技能/.test(text)) {
-        return 'zh-CN';
-      }
-      if (/[簡體書寫們這麼關術應順環隊購從訓習資喺嘅咩]/.test(text)) return 'zh-TW';
-      return window.JasonRuntimePrefs?.language === 'zh-CN' ? 'zh-CN' : 'zh-TW';
+      const preferred = window.JasonRuntimePrefs?.language;
+      return window.JasonAssistantEngine?.detectCjkLanguage(text, preferred) || (preferred === 'zh-CN' ? 'zh-CN' : 'zh-TW');
     }
     if (/[áéíóúñ¿¡]/.test(text)) return 'es';
     if (/\b(?:que|quien|como|proyecto|practicas|experiencia|habilidades|significa|liderazgo|educacion)\b/.test(lower)) return 'es';
@@ -662,6 +667,7 @@
   function switchToEmpty() {
     dom.chatEmpty.style.display = 'flex';
     dom.chatActive.style.display = 'none';
+    dom.chatMessages.replaceChildren();
     renderDynamicChips();
     // Focus empty input if available
     setTimeout(() => dom.emptyInput?.focus(), 100);
@@ -671,10 +677,10 @@
     if (!dom.quickChips) return;
     const lang = window.JasonRuntimePrefs?.language || document.documentElement.lang || 'en';
     const pools = {
-      en: ['Create a recruiter brief', 'Compare HAECO and SF', 'What did Jason build at HAECO?', 'Help me draft a message to Jason'],
-      'zh-TW': ['整一份招聘摘要', '比較 HAECO 同 SF', 'Jason 喺 HAECO 開發過咩？', '幫我準備訊息聯絡 Jason'],
-      'zh-CN': ['生成招聘摘要', '比较 HAECO 和 SF', 'Jason 在 HAECO 开发过什么？', '帮我准备消息联系 Jason'],
-      es: ['Crear un resumen para reclutadores', 'Comparar HAECO y SF', '¿Qué desarrolló Jason en HAECO?', 'Ayúdame a preparar un mensaje para Jason']
+      en: ['Create a recruiter brief', 'Compare HAECO and SF', 'What did Jason build at HAECO?', 'How can I contact Jason?'],
+      'zh-TW': ['整一份招聘摘要', '比較 HAECO 同 SF', 'Jason 喺 HAECO 開發過咩？', '點樣聯絡 Jason？'],
+      'zh-CN': ['生成招聘摘要', '比较 HAECO 和 SF', 'Jason 在 HAECO 开发过什么？', '如何联系 Jason？'],
+      es: ['Crear un resumen para reclutadores', 'Comparar HAECO y SF', '¿Qué desarrolló Jason en HAECO?', '¿Cómo puedo contactar a Jason?']
     };
     const selected = pools[lang] || pools.en;
     dom.quickChips.innerHTML = selected.map(q => {
@@ -692,6 +698,7 @@
     saveSessions();
     renderSidebar();
     switchToEmpty();
+    dom.sidebar?.classList.remove('is-open');
   }
 
   function switchSession(id) {
@@ -727,7 +734,10 @@
     if (!confirm('Delete all chat sessions? This cannot be undone.')) return;
     sessions = [];
     activeId = null;
-    saveSessions();
+    sessionEngines.clear();
+    window.JPStore?.remove('sessions', { storage: 'local' });
+    window.JPStore?.remove('sessions', { storage: 'session' });
+    updateSaveToggleUI();
     renderSidebar();
     switchToEmpty();
   }
@@ -768,8 +778,9 @@
 
     const sessionId = activeId;
     const detailed = window.jasonAI?.responseMode === 'detailed';
+    const privateTurn = window.jasonAI?.containsSensitiveChatText(question) === true;
     pendingReplies.add(sessionId);
-    addMessageToSession(question, 'user', {}, sessionId);
+    addMessageToSession(question, 'user', { privateTurn }, sessionId);
     switchToChat();
     renderSidebar();
     setAgentReaction('thinking');
@@ -780,7 +791,7 @@
         if (!sessions.some(session => session.id === sessionId)) return;
         response = getBotResponse(question, sessionId);
         const fallback = window.JasonAiFallback;
-        if (response.unanswered && !getAlivePreference()) {
+        if (response.unanswered && !privateTurn && !getAlivePreference()) {
           const answer = await fallback?.answer(question, { lang: response.lang, page: 'jasonbot' });
           if (answer) response = {
             ...response, text: `**${fallback.text(response.lang).label}**\n\n${answer}`, suggestions: [], assisted: true
@@ -790,7 +801,7 @@
         pendingReplies.delete(sessionId);
       }
       const reply = addMessageToSession(response.text, 'assistant', {
-        comparison: response.comparison || null, lang: response.lang || detectLang(question)
+        comparison: response.comparison || null, lang: response.lang || detectLang(question), topic: response.topic || '', privateTurn
       }, sessionId);
       if (!reply) return;
       if (activeId === sessionId) {
@@ -799,7 +810,7 @@
         renderSidebar();
         setAgentReaction(inferAgentReaction(response), 1200);
       }
-      if (detailed && !response.comparison && !response.unanswered && !response.assisted) {
+      if (detailed && !privateTurn && !response.verified && !response.comparison && !response.unanswered && !response.assisted) {
         enhanceWithAlive(question, reply.text, response.lang || detectLang(question))
           .then(enhanced => replaceAssistantMessage(sessionId, reply, enhanced))
           .catch(() => { /* The verified answer remains visible. */ });

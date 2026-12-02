@@ -44,7 +44,7 @@
     ruleBased: '当前使用规则引擎。', directLine: '直接联系 JASON', name: '姓名', email: '邮箱', visitor: '你的身份',
     organisation: '机构', message: '信息', send: '发送给 Jason', routeNone: '尚未选择路线', routeLabel: '路线', paused: '故事已暂停',
     inputPlaceholder: '随时打断，或者询问 JASE 关于 Jason…', purposeQuestion: '这次到访，你最想了解什么？',
-    mapIntro: 'JASE 会根据你的目的改变章节顺序。中途提问会形成短分支，回答后再回到原本路线。',
+    mapIntro: '选择章节即可直接跳转。你也可以在任何章节暂停并提问。',
     contactTitle: '继续这段对话。', contactIntro: '信息会在这里发送，你无需离开 JASE。',
     sending: '正在发送信息…', sent: '信息已发送。你可以留在这里继续浏览。', sendError: '暂时无法发送，请重试。',
     required: '请填写姓名、邮箱和信息。', voiceUnavailable: '浏览器没有合适的语音，字幕会继续显示。', aliveMode: 'Alive 模式',
@@ -74,7 +74,7 @@
     ruleBased: 'Motor basado en reglas.', directLine: 'CONTACTO DIRECTO CON JASON', name: 'Nombre', email: 'Correo', visitor: 'Tu perfil',
     organisation: 'Organización', message: 'Mensaje', send: 'Enviar a Jason', routeNone: 'Sin ruta seleccionada', routeLabel: 'Ruta', paused: 'Historia en pausa',
     inputPlaceholder: 'Interrumpe o pregunta sobre Jason…', purposeQuestion: '¿Qué haría útil esta visita?',
-    mapIntro: 'JASE cambia el orden según tu objetivo. Las preguntas abren una breve rama y después vuelven a la historia.',
+    mapIntro: 'Elige un capítulo para ir directamente. También puedes pausar y preguntar en cualquier momento.',
     contactTitle: 'Continuemos la conversación.', contactIntro: 'Tu mensaje se envía aquí sin sacarte de JASE.',
     sending: 'Enviando tu mensaje…', sent: 'Mensaje enviado. Puedes seguir explorando aquí.', sendError: 'No se pudo enviar. Inténtalo de nuevo.',
     required: 'Añade tu nombre, correo y mensaje.', voiceUnavailable: 'No hay una voz adecuada. Los subtítulos siguen visibles.', aliveMode: 'Modo Alive',
@@ -116,7 +116,7 @@
         itso: ['一线 IT 支持', '科大校园 IT 支持', '自 2026 年 2 月起，Jason 担任科大 ITSO 学生实习生，支持校园 Wi-Fi、计算机设施、打印服务和 Duo 多因素认证。', '科大 ITSO', 'ITSO 学生实习生', '信息技术服务处，2026 年 2 月至今。'],
         skills: ['技术能力', '编程、分析与自动化', 'Jason 使用 Python、SQL、R 和 JavaScript，具备预测分析、AI 智能体、检索增强生成、需求范围界定及测试经验。', '技能', '数据与应用开发', '使用的工具包括 AutoGen、Docker 和 Git。完整技能列表可在作品集中查看。'],
         operations: ['05 / 可重复的价值', '在不同专业之间翻译。', '从航空到供应链，Jason 经常把运营问题转化为技术系统，再把系统变成利益相关者看得懂、信得过和用得到的形式。', '价值模式', '运营 ↔ 技术 ↔ 人。', '一个在 Jason 主要工作中反复出现的跨职能模式。'],
-        leadership: ['04 / 领导信号', '让其他人也能向前。', 'Jason 担任过 HAECO Lean Day 2025 司仪，也主力策划 HAECO Techathon 2026。这些是协调与承担的实证，不是职位包装。', '领导力', '让承担变成可见成果。', '主持、策划与技术工作互相强化。'],
+        leadership: ['04 / 领导信号', '让其他人也能向前。', 'Jason 担任 HAECO Lean Day 2025 司仪，并为公司的首届内部 Techathon 准备框架和材料。', '领导力', '让承担变成可见成果。', '主持、策划与技术工作互相强化。'],
         synthesis: ['05 / 核心信号', '一个能带着背景建设的人。', '模式很一致：技术好奇心、运营背景，以及推动团队采用系统所需的沟通能力。这个组合是 Jason 工作中最清晰的信号。', 'JASON 的特点', '建设。翻译。推动。', '这是阅读整份作品集的简洁方式，也是值得在对话中验证的问题。'],
         contact: ['下一步', '简历与联系', '你可以查看简历了解更多，或就职位、项目和其他问题给 Jason 留言。', '下一步', 'Jason 的简历', '查看简历，或使用本页的留言选项联系 Jason。']
       }
@@ -138,7 +138,7 @@
         itso: ['SOPORTE DE TI', 'Soporte informático del campus de HKUST', 'Desde febrero de 2026, Jason da soporte a los servicios informáticos del campus como becario de ITSO en HKUST. Su trabajo abarca Wi-Fi, salas informáticas, impresión y autenticación multifactor con Duo.', 'HKUST ITSO', 'Becario de ITSO', 'Oficina de Servicios de Tecnología de la Información, desde febrero de 2026.'],
         skills: ['CAPACIDADES TÉCNICAS', 'Programación, análisis y automatización', 'Jason trabaja con Python, SQL, R y JavaScript. Tiene experiencia en previsión, agentes de IA, generación aumentada por recuperación, definición de requisitos y pruebas.', 'CAPACIDADES', 'Datos y desarrollo de aplicaciones', 'Utiliza herramientas como AutoGen, Docker y Git. El portafolio recoge la lista completa de capacidades.'],
         operations: ['05 / VALOR REPETIBLE', 'Traducir entre disciplinas.', 'Entre aviación y cadena de suministro, Jason traduce problemas operativos en sistemas técnicos y vuelve a convertirlos en algo que las partes interesadas pueden entender, confiar y usar.', 'PATRÓN DE VALOR', 'Operaciones ↔ tecnología ↔ personas.', 'Un patrón transversal visible en los trabajos más sólidos de Jason.'],
-        leadership: ['04 / SEÑAL DE LIDERAZGO', 'Crear las condiciones para que otros avancen.', 'Jason fue maestro de ceremonias en HAECO Lean Day 2025 y lideró la planificación de HAECO Techathon 2026. Son pruebas de coordinación y responsabilidad, no adornos de título.', 'LIDERAZGO', 'Responsabilidad convertida en resultados visibles.', 'Facilitación, planificación y trabajo técnico se refuerzan entre sí.'],
+        leadership: ['04 / SEÑAL DE LIDERAZGO', 'Crear las condiciones para que otros avancen.', 'Jason fue maestro de ceremonias en HAECO Lean Day 2025 y preparó el marco y los materiales del primer Techathon interno de la empresa.', 'LIDERAZGO', 'Responsabilidad convertida en resultados visibles.', 'Facilitación, planificación y trabajo técnico se refuerzan entre sí.'],
         synthesis: ['05 / LA SEÑAL', 'Un constructor que conserva el contexto.', 'El patrón es constante: curiosidad técnica, contexto operativo y comunicación para que las personas avancen con el sistema. Es la señal más clara del trabajo de Jason.', 'VENTAJA DE JASON', 'Construir. Traducir. Habilitar.', 'Una forma breve de leer el portafolio y una buena pregunta para conversar.'],
         contact: ['SIGUIENTES PASOS', 'CV y contacto', 'Consulta el CV para ver más detalles o envía a Jason un mensaje sobre un puesto, un proyecto o una pregunta.', 'SIGUIENTE PASO', 'CV de Jason', 'Consulta el CV o usa la opción de mensaje de esta página para ponerte en contacto.']
       }
@@ -175,7 +175,7 @@
       '4 layers': '4 层', 'Constraint · data · logic · interface': '限制 · 数据 · 逻辑 · 界面',
       'Managers trained': '受训经理', '2 of 5': '5 项中的 2 项', 'AI initiatives co-owned': '共同负责的 AI 项目',
       'Lower operating cost': '运营成本降幅', 'Fill rate in evaluation': '评估中的订单满足率', '2 enterprises': '2 家企业',
-      'Aviation + supply chain': '航空 + 供应链', 'Master of Ceremony': '司仪', 'Lead planner': '主力策划',
+      'Aviation + supply chain': '航空 + 供应链', 'Master of Ceremony': '司仪', 'Framework and materials': '框架和材料',
       'Technology with operational context': '具备运营背景的科技'
     },
     es: {
@@ -188,7 +188,7 @@
       '16.9%': '16,9 %', '94.8%': '94,8 %', 'Lower operating cost': 'Menor coste operativo',
       'Fill rate in evaluation': 'Cobertura de demanda en la evaluación', '2 enterprises': '2 empresas',
       'Aviation + supply chain': 'Aviación + cadena de suministro', 'Master of Ceremony': 'Maestro de ceremonias',
-      'Lead planner': 'Planificador principal', 'Technology with operational context': 'Tecnología con contexto operativo'
+      'Framework and materials': 'Marco y materiales', 'Technology with operational context': 'Tecnología con contexto operativo'
     }
   };
   Object.entries(story.nodes).forEach(([, node]) => {
@@ -202,8 +202,8 @@
 
   const extraKeywords = {
     aws: ['大奖', '冠军系统', 'hackatón', 'premio', 'competición'],
-    haeco: ['港机', '实习', 'aviación', 'prácticas', 'cooperativa'],
-    sf: ['供应链', '培训', '实习', 'cadena de suministro', 'formación'],
+    haeco: ['港机', 'aviación', 'prácticas', 'cooperativa'],
+    sf: ['顺丰', '供应链', '培训', 'cadena de suministro', 'formación'],
     itso: ['校园 IT', '计算机支持', '多因素认证', 'soporte informático', 'servicios informáticos'],
     inventory: ['库存', '毕业设计', 'inventario', 'fin de grado'],
     skills: ['技术', '技能', '编程', 'habilidades', 'técnico', 'programación'],

@@ -453,7 +453,7 @@ body :is(
   .evidence-link, .card > .home
 ):not(:where(
   .side-menu-backdrop, .jb-contact-backdrop, .media-item, .team-spotlight-card,
-  .brand-footer-action, .lang-btn, .lab-language__menu button, [data-glass-surface],
+  .brand-footer-action, .lang-btn, .lab-language__menu button, .map-route__jump, [data-glass-surface],
   .site-header-controls :is(.control-btn, .lang-toggle),
   .contact-support-action, .contact-form-actions > button, .chat-quickbar-expand,
   .jb-empty-send, .jb-chat-send, .interrupt-form button

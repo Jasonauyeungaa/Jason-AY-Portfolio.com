@@ -278,10 +278,11 @@
 
     const existing = document.querySelector('.lightbox.active');
     if (existing) {
-      existing.remove();
+      existing.querySelector('.lightbox-close')?.click();
     }
 
     const lightbox = document.createElement('div');
+    const returnFocus = document.activeElement;
     lightbox.className = 'lightbox active';
     lightbox.setAttribute('role', 'dialog');
     lightbox.setAttribute('aria-modal', 'true');
@@ -302,7 +303,7 @@
 
     lightbox.innerHTML = `
       <div class="lightbox-shell">
-        <button class="lightbox-close" type="button" aria-label="Close preview">×</button>
+        <button class="lightbox-close" type="button" aria-label="${escapeHtml(media.closeLabel || 'Close preview')}">×</button>
         <div class="lightbox-content">
           ${preview}
         </div>
@@ -310,19 +311,24 @@
       </div>
     `;
 
+    const closeButton = lightbox.querySelector('.lightbox-close');
     const close = () => {
       document.body.classList.remove('lightbox-open');
       lightbox.remove();
       document.removeEventListener('keydown', onKeyDown);
+      returnFocus?.focus?.({ preventScroll: true });
     };
 
     const onKeyDown = (event) => {
       if (event.key === 'Escape') {
         close();
+      } else if (event.key === 'Tab' && media.type !== 'video') {
+        event.preventDefault();
+        closeButton.focus({ preventScroll: true });
       }
     };
 
-    lightbox.querySelector('.lightbox-close')?.addEventListener('click', close);
+    closeButton.addEventListener('click', close);
     lightbox.addEventListener('click', (event) => {
       if (event.target === lightbox) {
         close();
@@ -332,6 +338,7 @@
     document.body.classList.add('lightbox-open');
     document.body.appendChild(lightbox);
     document.addEventListener('keydown', onKeyDown);
+    closeButton.focus({ preventScroll: true });
 
     return lightbox;
   };

@@ -8,7 +8,7 @@
   const page = document.body.dataset.page;
   const publicSections = {
     home: ['home', 'awards', 'experience', 'projects', 'education', 'skills', 'contact'],
-    sf: ['overview', 'workstreams', 'context', 'training', 'agents', 'cohort', 'skills'],
+    sf: ['overview', 'workstreams', 'context', 'training', 'agents', 'cohort', 'gallery', 'skills'],
     coop: ['overview', 'highlights', 'timeline', 'gallery', 'learnings', 'links'],
     hackathon: ['award', 'challenge', 'solution', 'gallery', 'features', 'tech', 'development', 'team', 'details', 'media', 'reflection', 'links'],
     policy: ['policy-overview', 'policy-details']

@@ -49,10 +49,10 @@
     <link rel="stylesheet" href="assets/css/m3-nav.css?v=20261202check">
     <link rel="stylesheet" href="assets/css/chat.css?v=20261202check">
     <link rel="stylesheet" href="assets/css/spectral.css?v=20261201navfix">
-    <link rel="stylesheet" href="assets/css/home.css?v=20261202check">
+    <link rel="stylesheet" href="assets/css/home.css?v=20261202conversation">
     <link rel="stylesheet" href="assets/css/landing-words.css?v=20261201">
-    <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261202controls">
-    <script defer src="assets/js/translations.js?v=20261202controls"></script>
+    <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261202conversation">
+    <script defer src="assets/js/translations.js?v=20261202conversation"></script>
 </head>
 <body data-page="home">
     <a class="skip-link" href="#main-content" data-i18n="a11y.skipLink">Skip to main content</a>
@@ -148,9 +148,7 @@
                             </div>
                         </div>
                         <aside class="home-snapshot" aria-labelledby="selected-experience">
-                            <div class="home-snapshot-lead">
-                                <strong id="selected-experience" data-i18n="hero.dashboard.mode.label">Selected experience</strong>
-                            </div>
+                            <span class="sr-only" id="selected-experience" data-i18n="hero.dashboard.mode.label">Selected experience</span>
                             <div class="home-snapshot-grid home-snapshot-grid--experience">
                                 <a class="home-snapshot-item" href="coop.html">
                                     <strong data-i18n="hero.snapshot.haeco.title">HAECO</strong>
@@ -168,23 +166,6 @@
                         </aside>
                     </div>
                 </article>
-                <div class="experience-rail">
-                    <div class="rail-card">
-                        <span class="rail-label" data-i18n="hero.rail.focus.label">Supply-chain automation</span>
-                        <strong data-i18n="hero.rail.focus.value">DI Galaxy Portal</strong>
-                        <p data-i18n="hero.rail.focus.desc">Developed and deployed an internal platform for departmental AI-agent applications at SF Supply Chain.</p>
-                    </div>
-                    <div class="rail-card">
-                        <span class="rail-label" data-i18n="hero.rail.win.label">Aircraft maintenance</span>
-                        <strong data-i18n-html="hero.rail.win.value">HAECO Bay Management System</strong>
-                        <p data-i18n="hero.rail.win.desc">Our prototype supported constraint-based bay allocation, cost reporting and utilisation dashboards. The team won the AWS AI Hackathon Hong Kong 2025 Grand Prize.</p>
-                    </div>
-                    <div class="rail-card">
-                        <span class="rail-label" data-i18n="hero.rail.assistant.label">Inventory evaluation</span>
-                        <strong data-i18n="hero.rail.assistant.value">Multi-agent inventory planning</strong>
-                        <p data-i18n="hero.rail.assistant.desc">Benchmarked a Docker-deployed inventory system against EOQ / ROP across ten demand scenarios.</p>
-                    </div>
-                </div>
             </div>
         </section>
 
@@ -243,7 +224,8 @@
                             <div class="timeline-header">
                                 <div>
                                     <h3 data-i18n="exp.sf.title">Digital Intelligence · Intern, then part-time</h3>
-                                    <h4><a class="official-site-link" href="https://www.sf-dsc.com.hk/en/about_us/" target="_blank" rel="noopener noreferrer" data-i18n="exp.sf.company">SF Supply Chain (Hong Kong) Limited</a></h4>
+                                    <h4 data-i18n="exp.sf.company">SF Supply Chain (Hong Kong) Limited</h4>
+                                    <a class="official-site-button" href="https://www.sf-dsc.com.hk/en/about_us/" target="_blank" rel="noopener noreferrer"><span data-i18n="links.sf">SF Supply Chain website</span><span data-ui-icon="external" aria-hidden="true"></span></a>
                                     <p class="timeline-dept" data-i18n="exp.sf.dept">SF Supply Chain China | In partnership with DHL</p>
                                 </div>
                                 <span class="timeline-period" data-i18n="exp.sf.period">Jun 2026 – Present</span>
@@ -271,7 +253,8 @@
                             <div class="timeline-header">
                                 <div>
                                     <h3 data-i18n="exp.handsel.title">Solutions Engineer</h3>
-                                    <h4><a class="official-site-link" href="https://www.c4tweb.com/" target="_blank" rel="noopener noreferrer">C4T Labs Limited</a></h4>
+                                    <h4>C4T Labs Limited</h4>
+                                    <a class="official-site-button" href="https://www.c4tweb.com/" target="_blank" rel="noopener noreferrer"><span data-i18n="links.c4t">C4T Labs website</span><span data-ui-icon="external" aria-hidden="true"></span></a>
                                 </div>
                                 <span class="timeline-period" data-i18n="exp.handsel.period">Nov 2026 – Present</span>
                             </div>
@@ -293,7 +276,8 @@
                             <div class="timeline-header">
                                 <div>
                                     <h3 data-i18n="exp.haeco.title">Technology Innovation Co-op Intern</h3>
-                                    <h4><a class="official-site-link" href="https://www.haeco.com/en/about/haeco-group/haeco-hong-kong" target="_blank" rel="noopener noreferrer" data-i18n="exp.haeco.company">Hong Kong Aircraft Engineering Company Limited (HAECO)</a></h4>
+                                    <h4 data-i18n="exp.haeco.company">Hong Kong Aircraft Engineering Company Limited (HAECO)</h4>
+                                    <a class="official-site-button" href="https://www.haeco.com/en/about/haeco-group/haeco-hong-kong" target="_blank" rel="noopener noreferrer"><span data-i18n="links.haeco">HAECO website</span><span data-ui-icon="external" aria-hidden="true"></span></a>
                                     <p class="timeline-dept" data-i18n="exp.haeco.dept">Technology Innovation | Transformation & Technology Department</p>
                                 </div>
                                 <span class="timeline-period" data-i18n="exp.haeco.period">Sep 2025 - Jan 2026</span>
@@ -320,7 +304,8 @@
                             <div class="timeline-header">
                                 <div>
                                     <h3 data-i18n="exp.itso.title">Student Intern</h3>
-                                    <h4><a class="official-site-link" href="https://itso.hkust.edu.hk/" target="_blank" rel="noopener noreferrer" data-i18n="exp.itso.company">HKUST Information Technology Services Office</a></h4>
+                                    <h4 data-i18n="exp.itso.company">HKUST Information Technology Services Office</h4>
+                                    <a class="official-site-button" href="https://itso.hkust.edu.hk/" target="_blank" rel="noopener noreferrer"><span data-i18n="links.itso">HKUST ITSO website</span><span data-ui-icon="external" aria-hidden="true"></span></a>
                                 </div>
                                 <span class="timeline-period" data-i18n="exp.itso.period">Feb 2026 – Present</span>
                             </div>
@@ -338,7 +323,8 @@
                             <div class="timeline-header">
                                 <div>
                                     <h3 data-i18n="exp.speedy.title">Part-time IT Technician</h3>
-                                    <h4><a class="official-site-link" href="https://speedy.com.hk/en/" target="_blank" rel="noopener noreferrer" data-i18n="exp.speedy.company">Speedy Group Corporation Limited</a></h4>
+                                    <h4 data-i18n="exp.speedy.company">Speedy Group Corporation Limited</h4>
+                                    <a class="official-site-button" href="https://speedy.com.hk/en/" target="_blank" rel="noopener noreferrer"><span data-i18n="links.speedy">Speedy Group website</span><span data-ui-icon="external" aria-hidden="true"></span></a>
                                 </div>
                                 <span class="timeline-period" data-i18n="exp.speedy.period">Jul 2021 – Jun 2026</span>
                             </div>
@@ -455,13 +441,16 @@
                             </div>
                             <div class="edu-identity-copy">
                                 <span class="edu-eyebrow">HKUST · IEEM</span>
-                                <h3><a class="official-site-link" href="https://hkust.edu.hk/" target="_blank" rel="noopener noreferrer" data-i18n="edu.hkust.name">Hong Kong University of Science and Technology (HKUST)</a></h3>
-                                <p class="edu-degree"><a class="official-site-link" href="https://ieda.hkust.edu.hk/eng/detail.php?catid=3&amp;sid=64&amp;tid=90" target="_blank" rel="noopener noreferrer" data-i18n="edu.hkust.degree">BEng in Industrial Engineering and Engineering Management</a></p>
+                                <h3 data-i18n="edu.hkust.name">Hong Kong University of Science and Technology (HKUST)</h3>
+                                <a class="official-site-button" href="https://hkust.edu.hk/" target="_blank" rel="noopener noreferrer"><span data-i18n="links.hkust">HKUST website</span><span data-ui-icon="external" aria-hidden="true"></span></a>
+                                <p class="edu-degree" data-i18n="edu.hkust.degree">BEng in Industrial Engineering and Engineering Management</p>
+                                <a class="official-site-button" href="https://ieda.hkust.edu.hk/eng/detail.php?catid=3&amp;sid=64&amp;tid=90" target="_blank" rel="noopener noreferrer"><span data-i18n="links.ieem">Degree programme</span><span data-ui-icon="external" aria-hidden="true"></span></a>
                                 <p class="edu-period" data-i18n="edu.hkust.period">2023 – Jan 2027 (expected)</p>
                             </div>
                             <div class="edu-minor-row">
                                 <span class="edu-detail-label" data-i18n="edu.hkust.minor">Minor:</span>
-                                <strong><a class="official-site-link" href="https://cse.hkust.edu.hk/ug/minor/BDT/" target="_blank" rel="noopener noreferrer" data-i18n="edu.hkust.minor.value">Big Data Technology</a></strong>
+                                <strong data-i18n="edu.hkust.minor.value">Big Data Technology</strong>
+                                <a class="official-site-button" href="https://cse.hkust.edu.hk/ug/minor/BDT/" target="_blank" rel="noopener noreferrer"><span data-i18n="links.minor">Minor programme</span><span data-ui-icon="external" aria-hidden="true"></span></a>
                                 <span class="edu-minor-period" data-i18n="edu.hkust.minor.period">2025–2026</span>
                             </div>
                         </div>
@@ -497,8 +486,8 @@
                         </summary>
                         <div class="earlier-education-body edu-details">
                             <p class="earlier-education-programme">
-                                <a class="official-site-link" href="https://www2.hkuspace.hku.hk/cc/" target="_blank" rel="noopener noreferrer" lang="en">HKU SPACE Community College</a>
-                                <a class="official-site-link" href="https://www2.hkuspace.hku.hk/cc/programme/higher-diploma-in-data-science" target="_blank" rel="noopener noreferrer" lang="en">Higher Diploma in Data Science</a>
+                                <a class="official-site-button" href="https://www2.hkuspace.hku.hk/cc/" target="_blank" rel="noopener noreferrer"><span data-i18n="links.hkuspace">HKU SPACE CC website</span><span data-ui-icon="external" aria-hidden="true"></span></a>
+                                <a class="official-site-button" href="https://www2.hkuspace.hku.hk/cc/programme/higher-diploma-in-data-science" target="_blank" rel="noopener noreferrer"><span data-i18n="links.diploma">Higher Diploma programme</span><span data-ui-icon="external" aria-hidden="true"></span></a>
                             </p>
                             <div>
                                 <p><strong data-i18n="edu.hku.projects">Projects:</strong></p>
@@ -767,7 +756,8 @@
                     </div>
                     <div class="resume-cv-grid">
                         <article class="resume-cv-entry">
-                            <h3><a class="official-site-link" href="https://www.sf-dsc.com.hk/en/about_us/" target="_blank" rel="noopener noreferrer" data-i18n="exp.sf.company">SF Supply Chain (Hong Kong) Limited</a></h3>
+                            <h3 data-i18n="exp.sf.company">SF Supply Chain (Hong Kong) Limited</h3>
+                            <a class="official-site-button" href="https://www.sf-dsc.com.hk/en/about_us/" target="_blank" rel="noopener noreferrer"><span data-i18n="links.sf">SF Supply Chain website</span><span data-ui-icon="external" aria-hidden="true"></span></a>
                             <p><strong data-i18n="exp.sf.title">Digital Intelligence · Intern, then part-time</strong> · <span data-i18n="exp.sf.period">Jun 2026 – Present</span></p>
                             <ul>
                                 <li data-i18n="exp.sf.desc1">Worked with three teams on operational needs and jointly owned 2 of 5 AI initiatives.</li>
@@ -776,7 +766,8 @@
                             </ul>
                         </article>
                         <article class="resume-cv-entry">
-                            <h3><a class="official-site-link" href="https://c4tweb.com/" target="_blank" rel="noopener noreferrer">C4T Labs Limited</a></h3>
+                            <h3>C4T Labs Limited</h3>
+                            <a class="official-site-button" href="https://c4tweb.com/" target="_blank" rel="noopener noreferrer"><span data-i18n="links.c4t">C4T Labs website</span><span data-ui-icon="external" aria-hidden="true"></span></a>
                             <p><strong data-i18n="exp.handsel.title">Solutions Engineer</strong> · <span data-i18n="exp.handsel.period">Nov 2026 – Present</span></p>
                             <p data-i18n="exp.handsel.companyWork">Work with the startup team on solution design and development.</p>
                             <p data-i18n="proj.handsel.funding">Selected for HKSTP Ideation, starting Jan 2027, with funding of up to HK$100,000.</p>
@@ -787,17 +778,20 @@
                             </p>
                         </article>
                         <article class="resume-cv-entry">
-                            <h3><a class="official-site-link" href="https://www.haeco.com/en/about/haeco-group/haeco-hong-kong" target="_blank" rel="noopener noreferrer">HAECO</a></h3>
+                            <h3>HAECO</h3>
+                            <a class="official-site-button" href="https://www.haeco.com/en/about/haeco-group/haeco-hong-kong" target="_blank" rel="noopener noreferrer"><span data-i18n="links.haeco">HAECO website</span><span data-ui-icon="external" aria-hidden="true"></span></a>
                             <p><strong data-i18n="exp.haeco.title">Technology Innovation Co-op Intern</strong> · <span data-i18n="exp.haeco.period">Sep 2025 – Jan 2026</span></p>
                             <ul>
                                 <li data-i18n="exp.haeco.desc2">Prepared the framework and materials for HAECO’s first internal Techathon.</li>
                             </ul>
                         </article>
                         <article class="resume-cv-entry">
-                            <h3><a class="official-site-link" href="https://itso.hkust.edu.hk/" target="_blank" rel="noopener noreferrer" data-i18n="exp.itso.company">HKUST Information Technology Services Office</a></h3>
+                            <h3 data-i18n="exp.itso.company">HKUST Information Technology Services Office</h3>
+                            <a class="official-site-button" href="https://itso.hkust.edu.hk/" target="_blank" rel="noopener noreferrer"><span data-i18n="links.itso">HKUST ITSO website</span><span data-ui-icon="external" aria-hidden="true"></span></a>
                             <p><strong data-i18n="exp.itso.title">Student Intern</strong> · <span data-i18n="exp.itso.period">Feb 2026 – Present</span></p>
                             <p data-i18n="exp.itso.desc">Support campus Wi-Fi, computer facilities, printing and Duo multi-factor authentication.</p>
-                            <h3><a class="official-site-link" href="https://speedy.com.hk/en/" target="_blank" rel="noopener noreferrer" data-i18n="exp.speedy.company">Speedy Group Corporation Limited</a></h3>
+                            <h3 data-i18n="exp.speedy.company">Speedy Group Corporation Limited</h3>
+                            <a class="official-site-button" href="https://speedy.com.hk/en/" target="_blank" rel="noopener noreferrer"><span data-i18n="links.speedy">Speedy Group website</span><span data-ui-icon="external" aria-hidden="true"></span></a>
                             <p><strong data-i18n="exp.speedy.title">Part-time IT Technician</strong> · <span data-i18n="exp.speedy.period">Jul 2021 – Jun 2026</span></p>
                             <p data-i18n="exp.speedy.desc1">Provided IT support to schools and contributed to digital media production.</p>
                         </article>
@@ -809,12 +803,14 @@
                         </article>
                         <article class="resume-cv-entry">
                             <h3 data-i18n="edu.title">Education</h3>
-                            <p><a class="official-site-link" href="https://ieda.hkust.edu.hk/eng/detail.php?catid=3&amp;sid=64&amp;tid=90" target="_blank" rel="noopener noreferrer" data-i18n="edu.hkust.degree">BEng in Industrial Engineering and Engineering Management</a></p>
-                            <p><strong><a class="official-site-link" href="https://hkust.edu.hk/" target="_blank" rel="noopener noreferrer">HKUST</a></strong> · <span data-i18n="edu.hkust.period">2023 – Jan 2027 (expected)</span></p>
+                            <p data-i18n="edu.hkust.degree">BEng in Industrial Engineering and Engineering Management</p>
+                            <a class="official-site-button" href="https://ieda.hkust.edu.hk/eng/detail.php?catid=3&amp;sid=64&amp;tid=90" target="_blank" rel="noopener noreferrer"><span data-i18n="links.ieem">Degree programme</span><span data-ui-icon="external" aria-hidden="true"></span></a>
+                            <a class="official-site-button" href="https://hkust.edu.hk/" target="_blank" rel="noopener noreferrer"><span data-i18n="links.hkust">HKUST website</span><span data-ui-icon="external" aria-hidden="true"></span></a>
+                            <p><strong>HKUST</strong> · <span data-i18n="edu.hkust.period">2023 – Jan 2027 (expected)</span></p>
                             <p>
-                                <a class="official-site-link" href="https://www2.hkuspace.hku.hk/cc/" target="_blank" rel="noopener noreferrer" lang="en">HKU SPACE Community College</a>
+                                <a class="official-site-button" href="https://www2.hkuspace.hku.hk/cc/" target="_blank" rel="noopener noreferrer"><span data-i18n="links.hkuspace">HKU SPACE CC website</span><span data-ui-icon="external" aria-hidden="true"></span></a>
                                 <span aria-hidden="true"> · </span>
-                                <a class="official-site-link" href="https://www2.hkuspace.hku.hk/cc/programme/higher-diploma-in-data-science" target="_blank" rel="noopener noreferrer" lang="en">Higher Diploma in Data Science</a>
+                                <a class="official-site-button" href="https://www2.hkuspace.hku.hk/cc/programme/higher-diploma-in-data-science" target="_blank" rel="noopener noreferrer"><span data-i18n="links.diploma">Higher Diploma programme</span><span data-ui-icon="external" aria-hidden="true"></span></a>
                             </p>
                             <p data-i18n="resume.earlier">Data Science · 2021–2023 · Academic Excellence Award and Principal’s Honours List</p>
                         </article>
@@ -829,20 +825,20 @@
         </div>
     </div>
 
-    <script defer src="assets/js/icons.js?v=20260716phase7"></script>
-    <script defer src="assets/js/site-core.js?v=20261202turnstile"></script>
+    <script defer src="assets/js/icons.js?v=20261202conversation"></script>
+    <script defer src="assets/js/site-core.js?v=20261202conversation"></script>
     <script defer src="assets/js/search.js?v=20261130phase1"></script>
-    <script defer src="assets/js/main.js?v=20261202controls"></script>
+    <script defer src="assets/js/main.js?v=20261202conversation"></script>
     <script defer src="assets/js/landing-words.js?v=20261201"></script>
     <script defer src="assets/js/animate.js"></script>
     <script defer src="assets/js/text-reveal.js?v=20260716glass1"></script>
     <script defer src="assets/js/ai-fallback.js?v=20261202fallback"></script>
-    <script defer src="assets/js/assistant-knowledge.js?v=20261201cv"></script>
-    <script defer src="assets/js/assistant-engine.js?v=20261202fallback"></script>
-    <script defer src="assets/js/assistant.js?v=20261202fallback"></script>
+    <script defer src="assets/js/assistant-knowledge.js?v=20261202conversation"></script>
+    <script defer src="assets/js/assistant-engine.js?v=20261202conversation"></script>
+    <script defer src="assets/js/assistant.js?v=20261202conversation"></script>
     <script defer src="assets/js/highlight-ask.js"></script>
     <script defer src="assets/js/context-menu.js?v=20261130phase1"></script>
-    <script defer src="assets/js/optical-glass.js?v=20261202controls"></script>
+    <script defer src="assets/js/optical-glass.js?v=20261202conversation"></script>
     <script defer src="assets/js/m3-nav.js?v=20261201glasschrome"></script>
 </body>
 </html>

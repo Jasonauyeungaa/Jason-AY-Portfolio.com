@@ -10,7 +10,7 @@ class JasonAssistant {
     this.knowledgeIndex = null;
     this.intentHistory = [];
     this.lastIntentPicks = {};
-    this.contactFlow = null;
+    this.chatEpoch = 0;
     this.replyQueue = Promise.resolve();
     this.responseMode = this.runtimePrefs.botMode === 'detailed' ? 'detailed' : 'instant';
     this.currentLang = 'en';
@@ -2113,9 +2113,35 @@ class JasonAssistant {
     }
     this.createChatUI();
     this.attachEvents();
+    window.addEventListener('site:localdataclear', () => this.resetFloatChat());
     this.trackEyes(this.pointerX, this.pointerY);
     this.showWelcomeMessage();
     this.renderInitialSuggestionChips();
+  }
+
+  resetFloatChat() {
+    this.chatEpoch++;
+    this.lastPortfolioTopic = '';
+    this.replyQueue = Promise.resolve();
+    this.conversationStart = new Date();
+    this.messageCount = 0;
+    this.intentHistory = [];
+    this.lastIntentPicks = {};
+    if (this.engine) {
+      this.engine = new window.JasonAssistantEngine({ page: this.page, domContext: this.domContext });
+      this.engine.setKnowledge(this.knowledgeData || {});
+    }
+
+    for (const id of ['chatInput', 'chatQuickInput']) {
+      const input = document.getElementById(id);
+      if (input) input.value = '';
+    }
+    this.hideAutocomplete();
+    const messages = document.getElementById('chatMessages');
+    if (messages) {
+      messages.replaceChildren();
+      this.showWelcomeMessage();
+    }
   }
 
   getEyeMarkup(extraClass = '') {
@@ -2504,104 +2530,23 @@ class JasonAssistant {
     window.dispatchEvent(new CustomEvent('site:botmodechange', { detail: { mode: this.responseMode } }));
   }
 
-  // ---- Agent: localized contact-flow copy ---------------------------------
-  getAgentCopy() {
-    const copy = {
-      en: {
-        start: "Sure — I can pass a message straight to Jason. What's your name?",
-        askEmail: 'Thanks, {name}. What email should Jason reply to?',
-        badEmail: "That doesn't look like a valid email. Could you re-enter it?",
-        askPurpose: 'What would you mainly like to discuss?',
-        askPurposeOther: 'Please describe that purpose in a few words.',
-        askMessage: 'Got it. What would you like to say to Jason?',
-        confirm: "Here's your contact draft:\n\n**Name:** {name}\n**Email:** {email}\n**Purpose:** {purposeLabel}\n**Message:** {message}\n\nContinue to the secure form to review and send it?",
-        sending: 'Opening the secure contact form with your draft…',
-        sent: 'Your draft is ready in the contact form. Review it, complete the anti-spam check, then press Send.',
-        cancelled: 'No problem, I cancelled that. Ask me anything else.',
-        send: 'Send to Jason',
-        cancel: 'Cancel',
-        purposeJob: 'Job or internship opportunity', purposeCollaboration: 'Collaboration', purposeProjects: 'Jason’s projects', purposeEvent: 'Event or competition', purposeOther: 'Something else'
-      },
-      'zh-TW': {
-        start: '好，我可以直接幫你留言俾 Jason。請問你點稱呼？',
-        askEmail: '多謝，{name}。Jason 可以覆去邊個 email？',
-        badEmail: '呢個 email 好似唔啱格式，可以再輸入一次嗎？',
-        askPurpose: '你主要想同 Jason 傾邊一方面？',
-        askPurposeOther: '請用幾個字簡單講低目的。',
-        askMessage: '收到。你想同 Jason 講啲咩？',
-        confirm: '以下係你嘅聯絡草稿：\n\n**姓名：** {name}\n**電郵：** {email}\n**目的：** {purposeLabel}\n**訊息：** {message}\n\n前往安全表格檢查並寄出？',
-        sending: '正在將草稿帶到安全聯絡表格……',
-        sent: '草稿已填入聯絡表格。請檢查內容、完成防垃圾訊息驗證，再按寄出。',
-        cancelled: '冇問題，已經取消。有咩都可以再問我。',
-        send: '寄俾 Jason',
-        cancel: '取消',
-        purposeJob: '工作或實習機會', purposeCollaboration: '合作', purposeProjects: 'Jason 的項目', purposeEvent: '活動或比賽', purposeOther: '其他事情'
-      },
-      'zh-CN': {
-        start: '好，我可以直接帮你留言给 Jason。请问你怎么称呼？',
-        askEmail: '谢谢，{name}。Jason 可以回复到哪个 email？',
-        badEmail: '这个 email 格式好像不对，可以再输入一次吗？',
-        askPurpose: '你主要想和 Jason 讨论哪一方面？',
-        askPurposeOther: '请用几个字简单说明目的。',
-        askMessage: '收到。你想跟 Jason 说什么？',
-        confirm: '以下是你的联系草稿：\n\n**姓名：** {name}\n**邮箱：** {email}\n**目的：** {purposeLabel}\n**消息：** {message}\n\n前往安全表格检查并发送？',
-        sending: '正在把草稿带到安全联系表格……',
-        sent: '草稿已填入联系表格。请检查内容、完成反垃圾验证，再按发送。',
-        cancelled: '没问题，已取消。有什么都可以再问我。',
-        send: '寄给 Jason',
-        cancel: '取消',
-        purposeJob: '工作或实习机会', purposeCollaboration: '合作', purposeProjects: 'Jason 的项目', purposeEvent: '活动或比赛', purposeOther: '其他事情'
-      },
-      es: {
-        start: 'Claro, puedo enviar un mensaje directo a Jason. ¿Cómo te llamas?',
-        askEmail: 'Gracias, {name}. ¿A qué correo debe responder Jason?',
-        badEmail: 'Ese correo no parece válido. ¿Puedes escribirlo de nuevo?',
-        askPurpose: '¿Qué tema te gustaría tratar principalmente?',
-        askPurposeOther: 'Describe ese propósito en pocas palabras.',
-        askMessage: 'Entendido. ¿Qué te gustaría decirle a Jason?',
-        confirm: 'Este es tu borrador:\n\n**Nombre:** {name}\n**Correo:** {email}\n**Propósito:** {purposeLabel}\n**Mensaje:** {message}\n\n¿Continuar al formulario seguro para revisarlo y enviarlo?',
-        sending: 'Abriendo el formulario seguro con tu borrador…',
-        sent: 'El borrador está listo en el formulario. Revísalo, completa la verificación antispam y pulsa Enviar.',
-        cancelled: 'Sin problema, lo cancelé. Pregúntame lo que quieras.',
-        send: 'Enviar a Jason',
-        cancel: 'Cancelar',
-        purposeJob: 'Empleo o prácticas', purposeCollaboration: 'Colaboración', purposeProjects: 'Proyectos de Jason', purposeEvent: 'Evento o concurso', purposeOther: 'Otro tema'
-      }
-    };
-    return copy[this.currentLang] || copy.en;
-  }
-
-  fillTemplate(template, data) {
-    return String(template || '').replace(/\{(\w+)\}/g, (_, key) => data[key] != null ? data[key] : '');
-  }
-
   isContactIntent(message) {
-    const patterns = [
-      /get in touch/i,
-      /contact (jason|you|him)/i,
-      /reach (out to )?(jason|you|him)/i,
-      /(message|email|mail|write to) (jason|you|him)/i,
-      /send (an? )?(email|message|mail)( to (jason|him|you))?/i,
-      /leave (a |him a )?message/i,
-      /how (can|do) i (talk|speak|reach|connect|get)\b/i,
-      /(talk|speak|chat) (to|with) (jason|him|you)/i,
-      /i want to (talk|speak|chat|send|email|contact|reach)\b/i,
-      /i('d| would) like to (talk|speak|chat|contact|reach|send)/i,
-      /(hire|hiring|work with|collaborat)/i,
-      /can (you|i) (send|leave|pass|forward|deliver).*(message|email|note|word)/i,
-      /(聯絡|联络|聯繫|联系|留言|搵你|搵佢|搵jason|搵 jason|寄信|發郵件|发邮件|同jason傾|同 jason 傾|點樣搵|点样找|想搵|想找.*jason|傾偈|聊聊)/i,
-      /(我想|我可不可以|可以).*(同你|同jason|搵你|搵jason|傾|傾偈|講野|講嘢|寄信|send|email|聯絡|联络|留言)/i,
-      /(contactar|hablar con|escribir a|enviar (un )?(correo|mensaje)|ponerme en contacto|mensaje a jason|quiero (hablar|contactar|escribir))/i
-    ];
-    return patterns.some((pattern) => pattern.test(message));
+    const query = this.normalize(String(message || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, ''));
+    const deliberateContact = /^(?:(?:please|how (?:can|could|do|should) i|(?:can|could|would) (?:i|you(?: help me)?)|(?:i want|i would like|i d like) to) )?(?:(?:contact|email|message|write to|reach(?: out to)?|talk (?:to|with)|speak (?:to|with)|get in touch with|hire) (?:jason|him)\b|(?:send|leave) (?:an? )?(?:email|message|note) (?:to|for) (?:jason|him)\b)/;
+    const chineseContact = /^(?:(?:我想|想|請問|请问|想問|想问|點樣|点样|怎樣|怎样|怎麼|怎么|如何|我可以|可以|可唔可以|能不能|幫我|帮我)\s*)*(?:(?:聯絡|联络|聯繫|联系|搵|找|留言(?:俾|畀|給|给)?|電郵(?:俾|畀|給|给)?|电邮(?:給|给)?|寄信(?:俾|畀|給|给)?)\s*(?:jason|佢|他)|(?:同|跟)\s*(?:jason|佢|他)\s*(?:傾|聊|講|谈))/;
+    const spanishContact = /^(?:(?:como (?:puedo|podria)|(?:puedes|podrias) ayudarme a|quiero|me gustaria|quisiera) )?(?:contactar(?: a| con)?|hablar con|escribir a|ponerme en contacto con|enviar (?:un )?(?:mensaje|correo) a) jason\b/;
+    return deliberateContact.test(query) || chineseContact.test(query) || spanishContact.test(query)
+      || /^(?:contact form|formulario de contacto|聯絡表格|联系表单)$/.test(query);
+  }
+
+  containsSensitiveChatText(text) {
+    return window.JasonAssistantEngine?.containsPrivateChatText(text) === true;
   }
 
   detectMessageLanguage(message) {
     const text = String(message || '').trim();
-    if (/[一-鿿]/u.test(text)) {
-      return /[简体书写我们你们这个联系学习项目经验简历技能]/u.test(text)
-        ? 'zh-CN' : 'zh-TW';
-    }
+    const chinese = window.JasonAssistantEngine?.detectCjkLanguage(text, this.runtimePrefs.language);
+    if (chinese) return chinese;
     if (/[áéíóúñ¿¡]/iu.test(text) || /\b(hola|gracias|quiero|puedes|proyecto|experiencia|contactar|cuéntame|dime)\b/iu.test(text)) {
       return 'es';
     }
@@ -2609,132 +2554,6 @@ class JasonAssistant {
       return 'en';
     }
     return this.currentLang || this.runtimePrefs.language || 'en';
-  }
-
-  // ---- Agent: conversational contact flow ---------------------------------
-  startContactFlow() {
-    const copy = this.getAgentCopy();
-    this.contactFlow = { step: 'name', data: {} };
-    this.addMessage(copy.start, 'assistant');
-  }
-
-  getContactPurposeActions() {
-    const copy = this.getAgentCopy();
-    return [
-      { text: copy.purposeJob, action: 'contact:purpose:job' },
-      { text: copy.purposeCollaboration, action: 'contact:purpose:collaboration' },
-      { text: copy.purposeProjects, action: 'contact:purpose:projects' },
-      { text: copy.purposeEvent, action: 'contact:purpose:event' },
-      { text: copy.purposeOther, action: 'contact:purpose:other' }
-    ];
-  }
-
-  selectContactPurpose(value) {
-    const flow = this.contactFlow;
-    if (!flow || flow.step !== 'purpose') return;
-    const action = this.getContactPurposeActions().find((item) => item.action === `contact:purpose:${value}`);
-    flow.data.purpose = value;
-    flow.data.purposeLabel = action?.text || value;
-    if (value === 'other') {
-      flow.step = 'purpose_other';
-      this.addMessage(this.getAgentCopy().askPurposeOther, 'assistant');
-      return;
-    }
-    flow.step = 'message';
-    this.addMessage(this.getAgentCopy().askMessage, 'assistant');
-  }
-
-  handleContactFlow(message) {
-    const copy = this.getAgentCopy();
-    const flow = this.contactFlow;
-    const trimmed = message.trim();
-
-    if (/^(cancel|stop|forget it|取消|唔該唔使|cancelar|nvm|never mind)$/i.test(trimmed)) {
-      this.contactFlow = null;
-      this.addMessage(copy.cancelled, 'assistant');
-      return;
-    }
-
-    if (flow.step === 'name') {
-      flow.data.name = trimmed.slice(0, 100);
-      flow.step = 'email';
-      this.addMessage(this.fillTemplate(copy.askEmail, flow.data), 'assistant');
-      return;
-    }
-
-    if (flow.step === 'email') {
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-        this.addMessage(copy.badEmail, 'assistant');
-        return;
-      }
-      flow.data.email = trimmed.slice(0, 254);
-      flow.step = 'purpose';
-      this.addMessage(copy.askPurpose, 'assistant', this.getContactPurposeActions());
-      return;
-    }
-
-    if (flow.step === 'purpose') {
-      const norm = this.normalize(trimmed);
-      const inferred = /(job|intern|work|工作|實習|实习|empleo|práctic)/.test(norm) ? 'job'
-        : /(collab|合作|colabor)/.test(norm) ? 'collaboration'
-          : /(project|項目|项目|proyecto)/.test(norm) ? 'projects'
-            : /(event|competition|活動|活动|比賽|比赛|evento|concurso)/.test(norm) ? 'event'
-              : 'other';
-      this.selectContactPurpose(inferred);
-      return;
-    }
-
-    if (flow.step === 'purpose_other') {
-      flow.data.purposeDetail = trimmed.slice(0, 240);
-      flow.data.purposeLabel = `${copy.purposeOther}: ${flow.data.purposeDetail}`;
-      flow.step = 'message';
-      this.addMessage(copy.askMessage, 'assistant');
-      return;
-    }
-
-    if (flow.step === 'message') {
-      flow.data.message = trimmed.slice(0, 5000);
-      flow.step = 'confirm';
-      this.addMessage(this.fillTemplate(copy.confirm, flow.data), 'assistant', [
-        { text: copy.send, action: 'contact:send', primary: true },
-        { text: copy.cancel, action: 'contact:cancel' }
-      ]);
-      return;
-    }
-
-    if (flow.step === 'confirm') {
-      // Any free text at confirm stage is treated as a revised message.
-      flow.data.message = trimmed.slice(0, 5000);
-      this.addMessage(this.fillTemplate(copy.confirm, flow.data), 'assistant', [
-        { text: copy.send, action: 'contact:send', primary: true },
-        { text: copy.cancel, action: 'contact:cancel' }
-      ]);
-    }
-  }
-
-  submitContactFlow() {
-    const copy = this.getAgentCopy();
-    const flow = this.contactFlow;
-    if (!flow || flow.step !== 'confirm') return;
-
-    this.addMessage(copy.sending, 'assistant');
-    const draft = {
-      name: flow.data.name,
-      email: flow.data.email,
-      purpose: flow.data.purpose,
-      purposeOther: flow.data.purpose === 'other' ? flow.data.purposeDetail : '',
-      message: flow.data.message
-    };
-    window.JPStore?.set('contact-draft', draft, { storage: 'session' });
-    this.contactFlow = null;
-
-    if (document.getElementById('contactForm')) {
-      window.dispatchEvent(new CustomEvent('site:contactdraft'));
-      this.addMessage(copy.sent, 'assistant');
-      this.navigateAndClose('#contact');
-    } else {
-      window.location.href = 'index.html#contact';
-    }
   }
 
   getDefaultSuggestions() {
@@ -2746,15 +2565,11 @@ class JasonAssistant {
   runBotAction(action) {
     const id = action.action;
 
-    if (id === 'contact:start') { this.startContactFlow(); return; }
-    if (id.startsWith('contact:purpose:')) { this.selectContactPurpose(id.slice('contact:purpose:'.length)); return; }
-    if (id === 'contact:send') { this.submitContactFlow(); return; }
-    if (id === 'contact:cancel') {
-      this.contactFlow = null;
-      this.addMessage(this.getAgentCopy().cancelled, 'assistant');
+    if (id === 'nav:contact') {
+      if (document.getElementById('contactForm')) this.navigateAndClose('#contact');
+      else window.location.href = 'index.html#contact';
       return;
     }
-    if (id === 'nav:contact') { this.navigateAndClose('#contact'); return; }
     if (id.startsWith('nav:')) { this.navigateAndClose(`#${id.slice(4)}`); return; }
     if (id === 'open:cv-en' || id === 'open:cv-cn') { window.open('index.html#resume', '_blank', 'noopener'); return; }
     if (id === 'theme:toggle') { document.getElementById('themeToggle')?.click(); return; }
@@ -2792,8 +2607,10 @@ class JasonAssistant {
 
     if (!message) return;
 
+    const contactRequest = this.isContactIntent(responseMessage);
+    const privateTurn = contactRequest || this.containsSensitiveChatText(message) || this.containsSensitiveChatText(responseMessage);
     this.messageCount++;
-    this.addMessage(message, 'user');
+    this.addMessage(message, 'user', [], [], { privateTurn });
     input.value = '';
 
     document.getElementById('chatSuggestions').style.display = 'none';
@@ -2801,44 +2618,43 @@ class JasonAssistant {
 
     // The welcome follows the website language; after the first meaningful
     // input, answers follow the language used in that message.
-    if (!this.contactFlow) this.currentLang = this.detectMessageLanguage(responseMessage);
+    this.currentLang = this.detectMessageLanguage(responseMessage);
 
-    // Agent: if a contact conversation is in progress, route to the flow.
-    if (this.contactFlow) {
-      this.handleContactFlow(responseMessage);
+    if (contactRequest) {
+      const reply = this.getReplyCopy();
+      this.addMessage(reply.contactText, 'assistant', [{ text: reply.sendEmail, action: 'nav:contact' }], [], { privateTurn: true });
       return;
     }
 
-    // Agent: start the contact flow when the user asks to reach Jason.
-    if (this.isContactIntent(responseMessage)) {
-      this.startContactFlow();
-      return;
-    }
-
+    const epoch = this.chatEpoch;
     const lang = this.currentLang;
     const delay = this.getAssistantResponseDelay(responseMessage);
     this.replyQueue = this.replyQueue.then(async () => {
+      if (epoch !== this.chatEpoch) return;
       this.showTyping();
       let response;
       try {
         await new Promise(resolve => setTimeout(resolve, delay));
+        if (epoch !== this.chatEpoch) return;
         this.currentLang = lang;
         response = this.generateResponse(responseMessage, contextSectionId || null);
-        if (response.unanswered) {
+        if (response.unanswered && !privateTurn) {
           const fallback = window.JasonAiFallback;
           const page = { home: 'index', sf: 'sf-supply-chain' }[this.page] || this.page;
           const answer = await fallback?.answer(responseMessage, { lang, page });
           if (answer) response = { text: `**${fallback.text(lang).label}**\n\n${answer}`, actions: [], suggestions: [] };
         }
       } finally {
-        this.hideTyping();
+        if (epoch === this.chatEpoch) this.hideTyping();
       }
-      this.addMessage(response.text, 'assistant', response.actions, response.suggestions);
+      if (epoch !== this.chatEpoch) return;
+      this.addMessage(response.text, 'assistant', response.actions, response.suggestions, { privateTurn });
       this.setReaction(this.getResponseReaction(responseMessage, response), 1200);
-      this.syncToBotPageSessions();
+      if (!privateTurn) this.syncToBotPageSessions();
     }).catch(() => {
+      if (epoch !== this.chatEpoch) return;
       const reply = this.buildClarificationResponse();
-      this.addMessage(reply.text, 'assistant', reply.actions, reply.suggestions);
+      this.addMessage(reply.text, 'assistant', reply.actions, reply.suggestions, { privateTurn });
     });
   }
 
@@ -3362,11 +3178,17 @@ class JasonAssistant {
   }
 
   generateResponse(message, contextSectionId = null, engine = this.engine) {
+    const lang = this.detectMessageLanguage(message);
+    const floatChat = engine === this.engine;
+    const verified = engine?.verifiedPortfolioReply(message, lang, floatChat ? this.lastPortfolioTopic : '');
+    if (floatChat) this.lastPortfolioTopic = verified?.topic || '';
+    if (verified) return verified;
+
     if (this.isFunFactRequest(message)) {
       return this.buildFunFactResponse();
     }
 
-    const careerReply = this.getDirectCareerReply(message, this.detectMessageLanguage(message));
+    const careerReply = this.getDirectCareerReply(message, lang);
     if (careerReply) return careerReply;
 
     // Utility questions (math, date calculations) belong to the legacy handler;
@@ -3446,11 +3268,12 @@ class JasonAssistant {
     return blocks.join('');
   }
 
-  addMessage(text, sender, actions = [], suggestions = []) {
+  addMessage(text, sender, actions = [], suggestions = [], { privateTurn = false } = {}) {
     const messagesDiv = document.getElementById('chatMessages');
     const messageDiv = document.createElement('div');
     const senderClass = sender === 'bot' ? 'assistant' : sender;
     messageDiv.className = `chat-message ${senderClass}`;
+    if (privateTurn) messageDiv.dataset.privateTurn = 'true';
     
     let actionsHTML = '';
     if (actions.length > 0) {
@@ -3523,7 +3346,7 @@ class JasonAssistant {
       const messages = [];
       msgEls.forEach((el) => {
         const text = el.textContent?.trim();
-        if (!text) return;
+        if (!text || el.dataset.privateTurn === 'true' || this.containsSensitiveChatText(text)) return;
         const sender = el.classList.contains('user') ? 'user' : 'assistant';
         messages.push({ text, sender, time: Date.now() });
       });

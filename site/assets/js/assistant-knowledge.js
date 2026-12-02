@@ -1,5 +1,169 @@
 window.JASON_ASSISTANT_KNOWLEDGE = {
   "version": 5,
+  "focusedReplies": {
+    "sfTraining": {
+      "topic": "sf_supply_chain",
+      "source": "sf-supply-chain.html#training",
+      "en": "Jason designed training materials and delivered AI training to 70+ managers at SF Supply Chain.",
+      "zh-TW": "Jason 喺順豐供應鏈設計咗培訓材料，並為 70 多位經理提供 AI 培訓。",
+      "zh-CN": "Jason 在顺丰供应链设计了培训材料，并为 70 多名经理提供 AI 培训。",
+      "es": "Jason diseñó materiales e impartió formación sobre IA a más de 70 gerentes de SF Supply Chain."
+    },
+    "sfDates": {
+      "topic": "sf_supply_chain",
+      "source": "sf-supply-chain.html",
+      "en": "Jason joined SF Supply Chain’s Digital Intelligence team in June 2026. The internship ran through August 2026, and he continued part-time with the same team.",
+      "zh-TW": "Jason 喺 2026 年 6 月加入順豐供應鏈數碼智能團隊，實習至 8 月，之後留喺同一團隊兼職。",
+      "zh-CN": "Jason 于 2026 年 6 月加入顺丰供应链数字智能团队，实习至 8 月，随后在同一团队继续兼职。",
+      "es": "Jason se incorporó al equipo de Inteligencia Digital de SF Supply Chain en junio de 2026. Terminó las prácticas en agosto y siguió a tiempo parcial con el mismo equipo."
+    },
+    "sfProcurement": {
+      "topic": "sf_supply_chain",
+      "source": "sf-supply-chain.html#procurement",
+      "en": "Jason built a procurement agent that helps clarify requirements, research suppliers and products, compare options and draft requests for quotation. The portfolio documents the workflow and draft outputs.",
+      "zh-TW": "Jason 開發咗採購智能體，協助釐清要求、搜尋供應商同產品、比較選項，再草擬詢價。作品集有展示流程同草稿。",
+      "zh-CN": "Jason 开发了采购智能体，用于梳理需求、搜索供应商和产品、比较选项并起草询价。作品集展示了工作流程和草稿。",
+      "es": "Jason creó un agente de compras que ayuda a precisar requisitos, buscar proveedores y productos, comparar opciones y redactar solicitudes de cotización. El portafolio muestra el flujo y los borradores."
+    },
+    "sfInitiatives": {
+      "topic": "sf_supply_chain",
+      "source": "sf-supply-chain.html",
+      "en": "Jason worked with three teams to understand their operational needs and shared responsibility for two of the department’s five AI initiatives, covering requirements, testing and documentation.",
+      "zh-TW": "Jason 同三個團隊了解營運需要，共同負責部門五個 AI 項目入面嘅兩個，工作包括整理需求、測試同文件。",
+      "zh-CN": "Jason 与三个团队梳理运营需求，共同负责部门五项 AI 举措中的两项，包括需求、测试和文档。",
+      "es": "Jason trabajó con tres equipos para entender sus necesidades operativas y compartió la responsabilidad de dos de las cinco iniciativas de IA del departamento, desde los requisitos hasta las pruebas y la documentación."
+    },
+    "c4tRole": {
+      "topic": "handsel_project",
+      "source": "index.html#handsel",
+      "en": "Jason has been a Solutions Engineer at the startup C4T Labs Limited since November 2026. For Handsel, he developed account settings and the deals list and improved the mobile interface.",
+      "zh-TW": "Jason 由 2026 年 11 月起喺初創公司 C4T Labs Limited 做 Solutions Engineer。佢為 Handsel 開發帳戶設定同合作項目列表，亦改善咗手機介面。",
+      "zh-CN": "Jason 自 2026 年 11 月起在初创公司 C4T Labs Limited 担任解决方案工程师。他为 Handsel 开发了账号设置及交易列表，并改善了移动界面。",
+      "es": "Jason trabaja como Solutions Engineer en la startup C4T Labs Limited desde noviembre de 2026. En Handsel desarrolló los ajustes de cuenta y la lista de acuerdos, y mejoró la interfaz móvil."
+    },
+    "handselFunding": {
+      "topic": "handsel_project",
+      "source": "index.html#handsel-project",
+      "en": "Handsel was selected for HKSTP Ideation, starting in January 2027. The funding support is up to HK$100,000. The portfolio lists the programme’s funding cap.",
+      "zh-TW": "Handsel 獲選加入香港科技園 Ideation，2027 年 1 月開始，資助上限係 10 萬港元。作品集列出嘅係計劃資助上限。",
+      "zh-CN": "Handsel 入选香港科技园 Ideation 计划，2027 年 1 月开始，资助上限为 10 万港元。作品集列出的是计划资助上限。",
+      "es": "Handsel fue seleccionado para HKSTP Ideation, con inicio en enero de 2027. El apoyo puede llegar a 100.000 HKD, que es el importe máximo del programa."
+    },
+    "inventoryResults": {
+      "topic": "fyp_project",
+      "source": "index.html#inventory-project",
+      "en": "In the controlled inventory evaluation, operating costs were HK$380,534 versus HK$458,040 for the EOQ / ROP baseline. That’s HK$77,506 saved in the evaluation, or 16.9% lower. The fill rate was 94.8%, just under the 95% target.",
+      "zh-TW": "喺庫存受控評估入面，營運成本係 HK$380,534，EOQ／ROP 基準係 HK$458,040，相差 HK$77,506，低 16.9%。需求滿足率係 94.8%，略低於 95% 目標。",
+      "zh-CN": "在库存受控评估中，运营成本为 HK$380,534，EOQ／ROP 基线为 HK$458,040，相差 HK$77,506，低 16.9%。需求满足率为 94.8%，略低于 95% 的目标。",
+      "es": "En la evaluación controlada de inventarios, el coste operativo fue de 380.534 HKD frente a 458.040 HKD con EOQ / ROP. La diferencia fue de 77.506 HKD, un 16,9 % menos. La tasa de servicio fue del 94,8 %, ligeramente por debajo del objetivo del 95 %."
+    },
+    "haecoTechathon": {
+      "topic": "haeco",
+      "source": "coop.html",
+      "en": "During his HAECO co-op, Jason prepared the framework and materials for the company’s first internal Techathon.",
+      "zh-TW": "Jason 喺 HAECO 實習期間，為公司首個內部 Techathon 準備框架同材料。",
+      "zh-CN": "Jason 在 HAECO 实习期间，为公司的首届内部 Techathon 准备了框架和材料。",
+      "es": "Durante sus prácticas en HAECO, Jason preparó el marco y los materiales del primer Techathon interno de la empresa."
+    },
+    "bayAllocation": {
+      "topic": "aws_hackathon",
+      "source": "hackathon.html#features",
+      "en": "The HAECO team built a prototype for 23 aircraft maintenance bays. It proposed allocations using aircraft model constraints, bay dependencies and task urgency, with dashboards and cost reports to support planners.",
+      "zh-TW": "HAECO 團隊為 23 個飛機維修機位開發咗原型。系統按機型限制、機位之間嘅依賴同任務緊急程度提出分配，再用儀表板同成本報告協助規劃。",
+      "zh-CN": "HAECO 团队为 23 个飞机维修机位开发了原型。系统按机型约束、机位依赖关系和任务紧急程度给出分配建议，并通过看板与成本报告辅助规划。",
+      "es": "El equipo de HAECO creó un prototipo para 23 puestos de mantenimiento. Propuso asignaciones según las restricciones de cada modelo de aeronave, las dependencias entre puestos y la urgencia, con paneles e informes de costes."
+    },
+    "awsAward": {
+      "topic": "aws_hackathon",
+      "source": "hackathon.html",
+      "en": "Jason’s HAECO team won the Grand Prize at AWS AI Hackathon Hong Kong 2025, which drew 130+ teams. Their entry was a prototype for planning aircraft maintenance bays.",
+      "zh-TW": "Jason 所屬嘅 HAECO 團隊喺 2025 年 AWS AI Hackathon 香港賽事獲得總冠軍，當時有 130 多支隊伍參賽。得獎作品係飛機維修機位規劃原型。",
+      "zh-CN": "Jason 所在的 HAECO 团队在 2025 年 AWS AI Hackathon 香港赛事中获总冠军，当时有 130 多支队伍参赛。获奖作品是飞机维修机位规划原型。",
+      "es": "El equipo de HAECO de Jason ganó el Gran Premio del AWS AI Hackathon Hong Kong 2025, con más de 130 equipos participantes. Presentó un prototipo de planificación de puestos de mantenimiento."
+    },
+    "higherDiploma": {
+      "topic": "education_hkust",
+      "source": "index.html#education",
+      "en": "Jason completed his Higher Diploma in Data Science at HKU SPACE Community College before his engineering degree at HKUST.",
+      "zh-TW": "Jason 先喺 HKU SPACE Community College 完成數據科學高級文憑，之後去香港科技大學修讀工程學位。",
+      "zh-CN": "Jason 先在 HKU SPACE Community College 完成数据科学高级文凭，再到香港科技大学修读工程学位。",
+      "es": "Jason cursó el Diploma Superior en Ciencia de Datos en HKU SPACE Community College antes de estudiar Ingeniería en HKUST."
+    },
+    "availability": {
+      "topic": "",
+      "source": "index.html#contact",
+      "en": "Jason expects to graduate in January 2027. His availability and start date aren’t listed here, so the contact form is the best way to check.",
+      "zh-TW": "Jason 預計 2027 年 1 月畢業。作品集暫時冇列明到職日期，你可以用聯絡表格問佢。",
+      "zh-CN": "Jason 预计 2027 年 1 月毕业。作品集没有公布到岗日期，你可以通过联系表单向他确认。",
+      "es": "Jason prevé graduarse en enero de 2027. Su disponibilidad y fecha de incorporación no figuran en el portafolio. Puedes consultarlas por el formulario de contacto."
+    }
+  },
+  "careerFollowups": {
+    "sf_supply_chain": {
+      "en": [
+        "How many managers did Jason train?",
+        "How did the procurement agent work?"
+      ],
+      "zh-TW": [
+        "Jason 培訓咗幾多位經理？",
+        "採購智能體點樣運作？"
+      ],
+      "zh-CN": [
+        "Jason 培训了多少名经理？",
+        "采购智能体怎么运作？"
+      ],
+      "es": [
+        "¿A cuántos gerentes formó Jason?",
+        "¿Cómo funciona el agente de compras?"
+      ]
+    },
+    "handsel_project": {
+      "en": [
+        "What did Jason build for Handsel?",
+        "How much funding can Handsel receive?"
+      ],
+      "zh-TW": [
+        "Jason 喺 Handsel 做咗邊部分？",
+        "Handsel 有幾多資助？"
+      ],
+      "zh-CN": [
+        "Jason 为 Handsel 开发了哪些功能？",
+        "Handsel 有多少资助？"
+      ],
+      "es": [
+        "¿Qué desarrolló Jason para Handsel?",
+        "¿Cuál es el apoyo máximo para Handsel?"
+      ]
+    },
+    "fyp_project": {
+      "en": [
+        "What were the inventory trial results?"
+      ],
+      "zh-TW": [
+        "庫存評估有咩結果？"
+      ],
+      "zh-CN": [
+        "库存评估结果怎样？"
+      ],
+      "es": [
+        "¿Cuáles fueron los resultados de la evaluación de inventarios?"
+      ]
+    },
+    "aws_hackathon": {
+      "en": [
+        "How were the 23 bays allocated?"
+      ],
+      "zh-TW": [
+        "23 個機位點樣分配？"
+      ],
+      "zh-CN": [
+        "23 个机位怎样分配？"
+      ],
+      "es": [
+        "¿Cómo se asignaron los 23 puestos de mantenimiento?"
+      ]
+    }
+  },
   "suggestedQueries": {
     "en": [
       "Tell me about Jason",
@@ -62,7 +226,7 @@ window.JASON_ASSISTANT_KNOWLEDGE = {
       "fyp_project": "Jason’s HKUST team completed a Docker-deployed multi-agent inventory decision support system in May 2026 using AutoGen, RAG and traceable decision logs. In a controlled evaluation against EOQ/ROP baselines using 34,207 sales records across 50 products and 10 demand scenarios, operating cost was 16.9% lower and the fill rate was 94.8% against a 95% target.",
       "hkust_itso": "Jason has been a student intern at HKUST’s Information Technology Services Office (ITSO) since February 2026. He supports campus Wi-Fi, computer facilities, printing and Duo multi-factor authentication.",
       "speedy_group": "Jason was a part-time IT technician at Speedy Group from July 2021 to June 2026. He provided IT support to schools and contributed to digital media production.",
-      "experience_summary": "Jason continues part-time with SF Supply Chain’s Digital Intelligence team after his Jun–Aug 2026 internship. His HKUST ITSO student internship began in February 2026, his HAECO co-op ran from September 2025 to January 2026, and his part-time IT role at Speedy Group ran from July 2021 to June 2026.",
+      "experience_summary": "Jason has been a Solutions Engineer at C4T Labs since November 2026. He also continues part-time with SF Supply Chain’s Digital Intelligence team after his June–August 2026 internship. His HKUST ITSO student internship began in February 2026, his HAECO co-op ran from September 2025 to January 2026, and his part-time IT role at Speedy Group ran from July 2021 to June 2026.",
       "education_hkust": "Jason is pursuing a BEng in Industrial Engineering and Engineering Management at HKUST, with expected graduation in January 2027.",
       "resume_cv": "Jason’s current CV is available on the portfolio. It follows the site’s language setting.",
       "openCv": "View CV",
@@ -78,7 +242,7 @@ window.JASON_ASSISTANT_KNOWLEDGE = {
       "fyp_project": "Jason 嘅科大團隊喺 2026 年 5 月完成多智能體庫存決策支援系統，用 Docker 部署，並採用 AutoGen、RAG 同可追溯決策記錄。受控評估用咗 34,207 筆銷售記錄，涵蓋 50 種產品同 10 個需求情境。相比 EOQ／ROP 基準，營運成本低 16.9%，需求滿足率係 94.8%，目標係 95%。",
       "hkust_itso": "Jason 由 2026 年 2 月起喺香港科技大學資訊科技服務處（ITSO）擔任學生實習生，支援校園 Wi-Fi、電腦設施、列印服務同 Duo 多重認證。",
       "speedy_group": "Jason 由 2021 年 7 月至 2026 年 6 月喺環速集團擔任兼職 IT 技術員，為學校提供 IT 支援，亦參與數碼媒體製作。",
-      "experience_summary": "Jason 喺 2026 年 6 至 8 月完成順豐供應鏈數碼智能實習，其後留任兼職。佢由 2026 年 2 月起喺科大 ITSO 擔任學生實習生，曾於 2025 年 9 月至 2026 年 1 月在港機實習，亦於 2021 年 7 月至 2026 年 6 月喺環速集團做兼職 IT 技術員。",
+      "experience_summary": "Jason 由 2026 年 11 月起喺 C4T Labs 做 Solutions Engineer。佢喺 2026 年 6 至 8 月完成順豐供應鏈數碼智能實習，其後留任兼職。佢由 2026 年 2 月起喺科大 ITSO 擔任學生實習生，曾於 2025 年 9 月至 2026 年 1 月在港機實習，亦於 2021 年 7 月至 2026 年 6 月喺環速集團做兼職 IT 技術員。",
       "education_hkust": "Jason 喺香港科技大學修讀工業工程及工程管理工學士，預計 2027 年 1 月畢業。",
       "resume_cv": "你可以喺作品集查閱 Jason 嘅最新履歷。履歷會按網站語言設定顯示。",
       "openCv": "查看履歷",
@@ -94,7 +258,7 @@ window.JASON_ASSISTANT_KNOWLEDGE = {
       "fyp_project": "Jason 的港科大团队于 2026 年 5 月完成了多智能体库存决策支持系统，采用 Docker 部署，并使用 AutoGen、RAG 和可追溯决策日志。受控评估使用了 34,207 条销售记录，覆盖 50 种产品和 10 种需求情景。相比 EOQ／ROP 基准，运营成本降低 16.9%，需求满足率达到 94.8%，目标为 95%。",
       "hkust_itso": "Jason 自 2026 年 2 月起在香港科技大学资讯科技服务处（ITSO）担任学生实习生，支持校园 Wi-Fi、计算机设施、打印服务和 Duo 多因素认证。",
       "speedy_group": "Jason 于 2021 年 7 月至 2026 年 6 月担任环速集团兼职 IT 技术员，为学校提供 IT 支持，并参与数字媒体制作。",
-      "experience_summary": "Jason 在 2026 年 6 至 8 月完成顺丰供应链数字智能实习，随后继续兼职。他自 2026 年 2 月起在港科大 ITSO 担任学生实习生，曾于 2025 年 9 月至 2026 年 1 月在港机实习，并于 2021 年 7 月至 2026 年 6 月在环速集团兼职担任 IT 技术员。",
+      "experience_summary": "Jason 自 2026 年 11 月起担任 C4T Labs 的解决方案工程师。他在 2026 年 6 至 8 月完成顺丰供应链数字智能实习，随后继续兼职。他自 2026 年 2 月起在港科大 ITSO 担任学生实习生，曾于 2025 年 9 月至 2026 年 1 月在港机实习，并于 2021 年 7 月至 2026 年 6 月在环速集团兼职担任 IT 技术员。",
       "education_hkust": "Jason 在香港科技大学攻读工业工程及工程管理工学士，预计 2027 年 1 月毕业。",
       "resume_cv": "你可以在作品集查看 Jason 的最新简历。简历会按网站语言设置显示。",
       "openCv": "查看简历",
@@ -110,7 +274,7 @@ window.JASON_ASSISTANT_KNOWLEDGE = {
       "fyp_project": "En mayo de 2026, el equipo de Jason en HKUST completó un sistema multiagente de apoyo a decisiones de inventario, desplegado con Docker y basado en AutoGen, RAG y registros de decisión trazables. La evaluación controlada frente a las referencias EOQ/ROP usó 34.207 registros de ventas de 50 productos en 10 escenarios de demanda. El coste operativo fue un 16,9 % menor y la tasa de satisfacción de la demanda fue del 94,8 %, con un objetivo del 95 %.",
       "hkust_itso": "Jason es practicante en la Oficina de Servicios de Tecnología de la Información de HKUST (ITSO) desde febrero de 2026. Da soporte al Wi-Fi del campus, las salas de informática, la impresión y la autenticación multifactor con Duo.",
       "speedy_group": "Jason fue técnico de TI a tiempo parcial en Speedy Group de julio de 2021 a junio de 2026. Prestó soporte informático a escuelas y contribuyó a la producción de medios digitales.",
-      "experience_summary": "Jason sigue a tiempo parcial en Inteligencia Digital de SF Supply Chain tras sus prácticas de junio a agosto de 2026. Empezó sus prácticas en HKUST ITSO en febrero de 2026, pasó por HAECO de septiembre de 2025 a enero de 2026 y trabajó en TI a tiempo parcial en Speedy Group de julio de 2021 a junio de 2026.",
+      "experience_summary": "Jason trabaja como Solutions Engineer en C4T Labs desde noviembre de 2026. También sigue a tiempo parcial en Inteligencia Digital de SF Supply Chain tras sus prácticas de junio a agosto de 2026. Empezó sus prácticas en HKUST ITSO en febrero de 2026, pasó por HAECO de septiembre de 2025 a enero de 2026 y trabajó en TI a tiempo parcial en Speedy Group de julio de 2021 a junio de 2026.",
       "education_hkust": "Jason estudia Ingeniería Industrial y Gestión de Ingeniería en HKUST y prevé graduarse en enero de 2027.",
       "resume_cv": "El CV actualizado de Jason está disponible en el portafolio. Se muestra en el idioma seleccionado en el sitio.",
       "openCv": "Ver CV",
@@ -212,7 +376,7 @@ window.JASON_ASSISTANT_KNOWLEDGE = {
       "topic": "experience",
       "title": "Professional Experience",
       "summary_short": "Jason’s experience covers SF Supply Chain, HAECO, HKUST ITSO and Speedy Group.",
-      "summary_long": "Jason continues part-time with SF Supply Chain’s Digital Intelligence team after his Jun–Aug 2026 internship. His HKUST ITSO student internship began in February 2026, his HAECO co-op ran from September 2025 to January 2026, and his part-time IT role at Speedy Group ran from July 2021 to June 2026.",
+      "summary_long": "Jason has been a Solutions Engineer at C4T Labs since November 2026. He also continues part-time with SF Supply Chain’s Digital Intelligence team after his June–August 2026 internship. His HKUST ITSO student internship began in February 2026, his HAECO co-op ran from September 2025 to January 2026, and his part-time IT role at Speedy Group ran from July 2021 to June 2026.",
       "facts": [
         "SF Supply Chain Digital Intelligence: June 2026 to present, internship June to August then part-time",
         "HAECO Transformation and Technology Co-op: September 2025 to January 2026",
