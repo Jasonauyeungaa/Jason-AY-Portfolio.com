@@ -463,9 +463,9 @@
   // Single source of truth for the Apps Script /exec URL. Contact, analytics,
   // browser error logging, the assistant, and the policy map all use this value.
   const GAS_URL = 'https://script.google.com/macros/s/AKfycbwZt-UOjOYpOa2hzcxBI-rYsVwOzFqYylUy4MIPwvhnd7yJpebKxPdSsg95bBK0afVs/exec';
-  // Public widget keys are safe to expose. Keep this empty until the matching
-  // secret has been saved in Apps Script Properties (see tools/google/SETUP.md).
-  const TURNSTILE_SITE_KEY = '';
+  // The matching private key lives in Apps Script Properties.
+  const TURNSTILE_SITE_KEY = '0x4AAAAAAGcLRHhghxeM_9yZ';
+  const TURNSTILE_ORIGIN = 'https://jasonauyeungaa.github.io';
   const contactChallenges = new WeakMap();
   let challengeLoader;
 
@@ -501,7 +501,8 @@
 
   function prepareContactChallenge(form) {
     const container = form.querySelector('.contact-turnstile');
-    const sitekey = container?.dataset.sitekey?.trim() || TURNSTILE_SITE_KEY;
+    const sitekey = container?.dataset.sitekey?.trim() ||
+      (window.location.origin === TURNSTILE_ORIGIN ? TURNSTILE_SITE_KEY : '');
     if (!sitekey) return Promise.resolve(null);
     if (!container) return Promise.reject(contactError('CHALLENGE_UNAVAILABLE'));
     let ready = contactChallenges.get(form);
