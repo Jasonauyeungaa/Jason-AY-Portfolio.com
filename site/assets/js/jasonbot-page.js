@@ -420,14 +420,18 @@
 
   // Unified response — delegates to the same assistant.js pipeline the float chat uses
   function getBotResponse(userMessage, sessionId) {
+    const lang = window.JasonRuntimePrefs?.language || 'en';
+    const unavailable = () => ({
+      text: window.JasonI18n?.translate?.('jb.replyUnavailable') || 'Something went wrong. Please try again.',
+      suggestions: [],
+      reaction: 'sad',
+      lang
+    });
     const ai = window.jasonAI;
     if (!ai?.generateResponse) {
-      return { text: "I'm having trouble accessing my knowledge. Please try again later.", suggestions: [], reaction: 'sad' };
+      return unavailable();
     }
     try {
-      // Sync language so bot replies in the same language the user typed
-      const lang = detectLang(userMessage);
-      if (ai.currentLang !== undefined) ai.currentLang = lang;
       const comparisonResponse = getVerifiedComparisonResponse(userMessage, lang);
       if (comparisonResponse) return comparisonResponse;
       const engine = getSessionEngine(sessionId);
@@ -467,15 +471,15 @@
       if (knowledgeResponse?.handled && knowledgeResponse.text) {
         return asChatReply(knowledgeResponse, lang);
       }
-      const response = ai.generateResponse(userMessage, '', engine);
+      const response = ai.generateResponse(userMessage, '', engine) || ai.buildClarificationResponse();
       return {
-        text: response?.text || "I'm not sure how to answer that. Try asking about Jason's experience, projects, or skills.",
+        text: response.text,
         suggestions: asChatReply(response, lang)?.suggestions || [],
         unanswered: response?.unanswered === true,
         lang
       };
     } catch (e) {
-      return { text: "Something went wrong. Please try again.", suggestions: [], reaction: 'sad' };
+      return unavailable();
     }
   }
 
@@ -563,22 +567,6 @@
     message.text = candidate;
     saveSessions(sessionId);
     if (activeId === sessionId) renderMessages();
-  }
-
-  function detectLang(text) {
-    const lower = String(text || '').toLowerCase();
-    if (/[一-鿿]/.test(text)) {
-      const preferred = window.JasonRuntimePrefs?.language;
-      return window.JasonAssistantEngine?.detectCjkLanguage(text, preferred) || (preferred === 'zh-CN' ? 'zh-CN' : 'zh-TW');
-    }
-    if (/[áéíóúñ¿¡]/.test(text)) return 'es';
-    if (/\b(?:que|quien|como|proyecto|practicas|experiencia|habilidades|significa|liderazgo|educacion)\b/.test(lower)) return 'es';
-    // Latin-script questions are English after the Spanish checks above.
-    // Do not require pure ASCII: normal English punctuation such as Jason’s
-    // otherwise makes the detector fall back to the current UI language.
-    if (/[a-z]/i.test(text) && !/^(?:cv|fyp|itso|haeco|sf|jase)$/i.test(lower.trim())) return 'en';
-    // No clear signal in the text — fall back to the site language
-    return window.JasonRuntimePrefs?.language || document.documentElement.lang || 'en';
   }
 
   function inferAgentReaction(response = {}) {
@@ -801,7 +789,7 @@
         pendingReplies.delete(sessionId);
       }
       const reply = addMessageToSession(response.text, 'assistant', {
-        comparison: response.comparison || null, lang: response.lang || detectLang(question), topic: response.topic || '', privateTurn
+        comparison: response.comparison || null, lang: response.lang, topic: response.topic || '', privateTurn
       }, sessionId);
       if (!reply) return;
       if (activeId === sessionId) {
@@ -811,7 +799,7 @@
         setAgentReaction(inferAgentReaction(response), 1200);
       }
       if (detailed && !privateTurn && !response.verified && !response.comparison && !response.unanswered && !response.assisted) {
-        enhanceWithAlive(question, reply.text, response.lang || detectLang(question))
+        enhanceWithAlive(question, reply.text, response.lang)
           .then(enhanced => replaceAssistantMessage(sessionId, reply, enhanced))
           .catch(() => { /* The verified answer remains visible. */ });
       }

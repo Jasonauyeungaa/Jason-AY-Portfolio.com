@@ -1,0 +1,168 @@
+/* One navigation row across the public portfolio. */
+.site-header .site-header-nav.portfolio-header {
+  padding: 0.4rem 0;
+}
+
+body .portfolio-header .site-header-bar {
+  display: grid;
+  grid-template: "leading shortcuts tools" minmax(44px, auto) / auto minmax(0, 1fr) auto;
+  gap: 0 clamp(0.55rem, 1.4vw, 1.15rem);
+  align-items: center;
+  padding-inline: clamp(0.45rem, 1.5vw, 1.15rem);
+}
+
+body .portfolio-header .site-header-leading {
+  display: flex;
+  grid-area: leading;
+  gap: clamp(0.28rem, 0.75vw, 0.6rem);
+  align-items: center;
+  min-width: 0;
+}
+
+.portfolio-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  min-width: 0;
+  color: var(--glass-chrome-ink, var(--text-primary));
+  text-decoration: none;
+  font-size: 0.89rem;
+  font-weight: 700;
+}
+
+.portfolio-brand-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 12rem;
+}
+
+.portfolio-brand-mark {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 42px;
+  height: 34px;
+  padding: 3px;
+  border: 1px solid #7f9aaa50;
+  border-radius: 8px;
+  background: #f8fafb;
+  color: #233d55;
+}
+
+.portfolio-brand-mark--personal { background: #253342; }
+.portfolio-brand-mark img { display: block; width: 100%; height: 26px; object-fit: contain; }
+.portfolio-brand-mark .ui-icon { width: 18px; height: 18px; }
+
+body .portfolio-header .site-header-shortcuts,
+body .portfolio-header > .site-header-bar > .site-header-links {
+  grid-area: shortcuts;
+  justify-self: stretch;
+  max-width: none;
+  min-width: 0;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  mask-image: none;
+  transform: none;
+}
+
+body .portfolio-header .site-header-links {
+  display: flex;
+  justify-content: safe center;
+  flex-wrap: nowrap;
+  gap: 0.18rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0;
+  padding: 0;
+  mask-image: none;
+}
+
+body .portfolio-header .site-header-links li { flex: 0 0 auto; }
+
+body .portfolio-header .site-header-links a {
+  min-height: 44px;
+  padding: 0.45rem 0.68rem;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background-color: transparent;
+  box-shadow: none;
+  font-size: 0.83rem;
+  white-space: nowrap;
+}
+
+body .portfolio-header .site-header-links a:is(:hover, :focus-visible, .active, [aria-current]) {
+  border-color: var(--glass-chrome-line, var(--border));
+  background-color: color-mix(in srgb, var(--glass-chrome-fill, var(--surface-bg)) 78%, #91b6d3);
+  color: var(--glass-chrome-ink, var(--text-primary));
+}
+
+body .portfolio-header .site-header-controls {
+  display: flex;
+  grid-area: tools;
+  justify-self: end;
+  gap: 0.16rem;
+  margin: 0;
+}
+
+body .portfolio-header .site-header-controls :is(.control-btn, .lang-toggle),
+body .portfolio-header .side-menu-toggle {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.portfolio-header :is(.portfolio-brand, .site-header-links a):focus-visible {
+  outline: 2px solid var(--accent-secondary);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+
+body .side-menu-panel .side-menu-primary-list { gap: 0; }
+
+body .side-menu-panel .side-menu-primary-link {
+  min-height: 54px;
+  margin: 0;
+  padding-block: 0.56rem;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--glass-chrome-line, var(--border));
+  text-transform: none;
+}
+
+body .side-menu-panel .side-menu-primary-label {
+  font-size: clamp(1.1rem, 2.6vw, 1.7rem);
+  font-weight: 700;
+  letter-spacing: -0.028em;
+  text-transform: none;
+}
+
+body .side-menu-panel .side-menu-primary-meta { font-size: 0.81rem; }
+
+body[data-page="jarvis-lab"] .portfolio-lab-header {
+  left: max(0.5rem, env(safe-area-inset-left));
+  right: max(0.5rem, env(safe-area-inset-right));
+  top: max(0.5rem, env(safe-area-inset-top));
+  min-height: 54px;
+  padding: 0.32rem clamp(0.5rem, 1.6vw, 1.25rem);
+  border: 1px solid var(--lab-line);
+  border-radius: 16px;
+  background: #0b1728c2;
+}
+
+.portfolio-lab-header > .glass-optical-layer { border-radius: inherit; }
+.lab-portfolio-mark { width: 28px; height: 28px; object-fit: contain; }
+
+@media (max-width: 900px) {
+  body .portfolio-header .site-header-shortcuts,
+  body .portfolio-header > .site-header-bar > .site-header-links { display: none; }
+}
+
+@media (max-width: 440px) {
+  body .portfolio-header .site-header-bar { grid-template-columns: minmax(0, 1fr) 0 auto; gap: 0; }
+  .portfolio-brand-mark { width: 33px; height: 30px; }
+  .portfolio-brand-mark img { height: 23px; }
+  .portfolio-brand-label { font-size: 0.81rem; }
+  .portfolio-brand { gap: 0.3rem; }
+}

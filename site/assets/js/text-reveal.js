@@ -9,10 +9,10 @@
   const reduceMotion = window.matchMedia
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduceMotion) return;
-  const arrivalOnly = document.currentScript?.hasAttribute('data-arrival-only');
 
   const CJK = /[⺀-鿿豈-﫿぀-ヿ]/;
-  const wordTargets = () => Array.from(document.querySelectorAll('.section-title'));
+  const wordTargets = () => Array.from(document.querySelectorAll('main .section-title, main [data-reveal="scroll-type"]'))
+    .filter(element => !element.closest('.glass-dock-copy'));
   const scrubTargets = () => Array.from(document.querySelectorAll('[data-reveal="scrub"]'));
 
   const managed = new Set();
@@ -192,7 +192,6 @@
 
   const init = () => {
     initArrival();
-    if (arrivalOnly) return;
     initWords();
     initScrub();
     scheduleInsurance();
@@ -204,7 +203,6 @@
   } else {
     setTimeout(init, 0);
   }
-  if (arrivalOnly) return;
 
   // Language switch rewrites the text — re-split with the new language's tokens
   window.addEventListener('site:languagechange', () => {

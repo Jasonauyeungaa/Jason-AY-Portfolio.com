@@ -31,11 +31,12 @@
     <link rel="stylesheet" href="assets/css/styles.css?v=20261202startup">
     <link rel="stylesheet" href="assets/css/m3-nav.css?v=20261202check">
     <link rel="stylesheet" href="assets/css/coop.css?v=20261201portraits">
-    <link rel="stylesheet" href="assets/css/chat.css?v=20261202check">
+    <link rel="stylesheet" href="assets/css/chat.css?v=20261203lens">
     <link rel="stylesheet" href="assets/css/spectral.css?v=20261201navfix">
-    <link rel="stylesheet" href="assets/css/case-story.css?v=20261203branded">
-    <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261202coverage">
-    <script src="assets/js/translations.js?v=20261203branded"></script>
+    <link rel="stylesheet" href="assets/css/case-story.css?v=20261203lens">
+    <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261203lens">
+    <link rel="stylesheet" href="assets/css/portfolio-header.css?v=20261203nav">
+    <script src="assets/js/translations.js?v=20261203lens"></script>
 </head>
 <body data-page="coop">
     <a class="skip-link" href="#main-content" data-i18n="a11y.skipLink">Skip to main content</a>
@@ -49,14 +50,13 @@
         <div class="backdrop-noise"></div>
     </div>
     <header class="site-header">
-    <nav class="glass-nav site-header-nav">
+    <nav class="glass-nav site-header-nav portfolio-header">
         <div class="nav-container site-header-bar">
-            <a href="index.html" class="nav-brand-logo site-header-back" title="Back to Portfolio">
-                <img src="assets/images/logos/back-button.png" alt="Back" class="back-arrow">
-            </a>
-            <div class="site-header-title site-header-title--logo">
-                <img src="assets/images/logos/haeco-logo.png" alt="HAECO" class="title-logo">
-                <h2 data-i18n="coop.nav.title" data-mobile-label="HAECO">HAECO Co-op Experience</h2>
+            <div class="site-header-leading">
+                <a class="portfolio-brand" href="index.html" data-i18n-aria="header.home" aria-label="Back to portfolio">
+                    <span class="portfolio-brand-mark"><img src="assets/images/logos/haeco-logo.png" alt="" decoding="async"></span>
+                    <span class="portfolio-brand-label" data-i18n="header.haeco">HAECO</span>
+                </a>
             </div>
             <div class="site-header-shortcuts" aria-label="Co-op section shortcuts">
                 <ul class="nav-links site-header-links site-header-shortcut-list">
@@ -110,21 +110,21 @@
                         <li>
                             <a class="case-story-link" href="#timeline">
                                 <span class="case-story-label" data-i18n="case.label.context">The context</span>
-                                <strong data-i18n="case.coop.context.title">Technology Innovation co-op</strong>
+                                <strong data-reveal="scroll-type" data-i18n="case.coop.context.title">Technology Innovation co-op</strong>
                                 <span class="case-story-detail" data-i18n="case.coop.context.detail">Five-month placement in engineering and innovation.</span>
                             </a>
                         </li>
                         <li>
                             <a class="case-story-link" href="#techathon">
                                 <span class="case-story-label" data-i18n="case.label.contribution">My contribution</span>
-                                <strong data-i18n="case.coop.contribution.title">Techathon &amp; bay planning</strong>
+                                <strong data-reveal="scroll-type" data-i18n="case.coop.contribution.title">Techathon &amp; bay planning</strong>
                                 <span class="case-story-detail" data-i18n="case.coop.contribution.detail">Prepared the first internal Techathon framework. Co-built the bay planning prototype.</span>
                             </a>
                         </li>
                         <li>
                             <a class="case-story-link" href="hackathon.html">
                                 <span class="case-story-label" data-i18n="case.label.result">The result</span>
-                                <strong data-i18n="case.coop.result.title">AWS Grand Prize</strong>
+                                <strong data-reveal="scroll-type" data-i18n="case.coop.result.title">AWS Grand Prize</strong>
                                 <span class="case-story-detail" data-i18n="case.coop.result.detail">Our bay prototype won at AWS AI Hackathon Hong Kong 2025.</span>
                             </a>
                         </li>
@@ -173,7 +173,7 @@
         </section>
 
         <!-- Co-op KPI Stats Band -->
-        <div class="coop-kpi-band">
+        <section id="coop-results" class="coop-kpi-band">
             <div class="container">
                 <div class="kpi-grid">
                     <div class="kpi-item">
@@ -194,7 +194,7 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
 
         <!-- Monthly Timeline -->
         <section id="timeline" class="section">
@@ -799,18 +799,18 @@
     <script defer src="assets/js/site-core.js?v=20261202conversation"></script>
     <script defer src="assets/js/media-data.js?v=20261203branded"></script>
     <script defer src="assets/js/search.js?v=20261130phase1"></script>
-    <script defer src="assets/js/main.js?v=20261202stories"></script>
-    <script defer src="assets/js/animate.js"></script>
-    <script defer src="assets/js/text-reveal.js?v=20261202cinema"></script>
+    <script defer src="assets/js/main.js?v=20261203lens"></script>
+    <script defer src="assets/js/animate.js?v=20261203lens"></script>
+    <script defer src="assets/js/text-reveal.js?v=20261203lens"></script>
     <script defer src="assets/js/gallery-coverflow.js"></script>
     <script defer src="assets/js/coop.js"></script>
     <script defer src="assets/js/ai-fallback.js?v=20261202fallback"></script>
     <script defer src="assets/js/assistant-knowledge.js?v=20261202stories"></script>
     <script defer src="assets/js/assistant-engine.js?v=20261202conversation"></script>
-    <script defer src="assets/js/assistant.js?v=20261202conversation"></script>
+    <script defer src="assets/js/assistant.js?v=20261203lens"></script>
     <script defer src="assets/js/highlight-ask.js"></script>
     <script defer src="assets/js/context-menu.js?v=20261130phase1"></script>
-    <script defer src="assets/js/optical-glass.js?v=20261202coverage"></script>
+    <script defer src="assets/js/optical-glass.js?v=20261203lens"></script>
     <script defer src="assets/js/m3-nav.js?v=20261201glasschrome"></script>
 </body>
 </html>

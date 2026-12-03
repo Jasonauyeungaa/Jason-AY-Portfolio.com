@@ -10,7 +10,6 @@
   const savedTheme = runtimePrefs.theme || root.getAttribute('data-theme') || 'dark';
   const prefersReducedMotion = Boolean(site.prefersReducedMotion);
   const currentPage = body?.dataset.page || 'home';
-  const hasExpandableHeader = ['coop', 'hackathon'].includes(currentPage);
   const sideMenuState = {
     toggle: null,
     shell: null,
@@ -89,11 +88,8 @@
   const isCurrentPageLink = (pageId) => currentPage === pageId || (pageId === 'home' && currentPage === 'index');
 
   const getCurrentPageTitle = () => {
-    const headerTitle = document.querySelector('.site-header-title h1')?.textContent?.trim();
-    const brandTitle = document.querySelector('.nav-brand')?.textContent?.trim();
-
-    if (headerTitle) return headerTitle;
-    if (currentPage === 'home' && brandTitle) return brandTitle;
+    const title = document.querySelector('.portfolio-brand-label')?.textContent?.trim();
+    if (title) return title;
     return document.title.split('|')[0]?.trim() || 'Navigation';
   };
 
@@ -197,21 +193,15 @@
 
     const anchor = options.anchor || null;
     const isHeaderLink = Boolean(anchor?.closest('.site-header'));
-    const usesExpandableHeader = typeof options.usesExpandableHeader === 'boolean'
-      ? options.usesExpandableHeader
-      : (isHeaderLink && hasExpandableHeader);
     const shouldLockHeader = options.lockHeader ?? isHeaderLink;
-    const extraOffset = Number(options.extraOffset ?? (usesExpandableHeader ? 14 : (isHeaderLink ? 14 : 16)));
+    const extraOffset = options.extraOffset ?? 16;
 
     if (shouldLockHeader && typeof site.lockHeaderVisibility === 'function') {
       site.lockHeaderVisibility('.site-header');
     }
 
     if (typeof site.scrollToElement === 'function') {
-      site.scrollToElement(resolveScrollTarget(target), {
-        extraOffset,
-        stateClass: usesExpandableHeader ? 'header-title-visible' : undefined
-      });
+      site.scrollToElement(resolveScrollTarget(target), { extraOffset });
       return;
     }
 
@@ -333,10 +323,10 @@
     }
   };
 
-  const openSideMenu = () => {
+  const openSideMenu = (trigger) => {
     if (!sideMenuState.shell || sideMenuState.isOpen) return;
 
-    sideMenuState.lastActiveElement = document.activeElement;
+    sideMenuState.lastActiveElement = trigger || document.activeElement;
     sideMenuState.isOpen = true;
     closeLanguageDropdown();
     body.classList.add('side-menu-open');
@@ -382,6 +372,10 @@
     body.classList.add('has-side-menu');
 
     const headerBar = document.querySelector('.site-header-bar');
+    const brand = headerBar?.querySelector('.portfolio-brand[data-i18n-aria]');
+    if (brand) {
+      brand.setAttribute('aria-label', window.JasonI18n?.translate?.(brand.dataset.i18nAria) || 'Back to portfolio');
+    }
     let leading = headerBar?.querySelector('.site-header-leading');
 
     if (headerBar && !leading) {
@@ -412,7 +406,7 @@
         if (sideMenuState.isOpen) {
           closeSideMenu({ restoreFocus: false });
         } else {
-          openSideMenu();
+          openSideMenu(toggle);
         }
       });
       leading.insertBefore(toggle, leading.firstChild);
@@ -552,9 +546,7 @@
       window.requestAnimationFrame(() => {
         navigateToTarget(target, {
           anchor: link,
-          lockHeader: true,
-          usesExpandableHeader: hasExpandableHeader,
-          extraOffset: hasExpandableHeader ? 14 : 16
+          lockHeader: true
         });
       });
     });
@@ -580,9 +572,7 @@
         window.requestAnimationFrame(() => {
           navigateToTarget(target, {
             anchor: link,
-            lockHeader: true,
-            usesExpandableHeader: hasExpandableHeader,
-            extraOffset: hasExpandableHeader ? 14 : 16
+            lockHeader: true
           });
         });
       });
@@ -598,9 +588,7 @@
         window.requestAnimationFrame(() => {
           navigateToTarget(target, {
             anchor: link,
-            lockHeader: true,
-            usesExpandableHeader: hasExpandableHeader,
-            extraOffset: hasExpandableHeader ? 14 : 16
+            lockHeader: true
           });
         });
       });
@@ -1211,27 +1199,6 @@
     });
 
     syncLanguageMenuState();
-  }
-
-  if (document.body.dataset.page === 'policy') {
-    const policyTitle = document.querySelector('.site-header-title');
-    if (policyTitle) {
-      policyTitle.setAttribute('tabindex', '0');
-      policyTitle.setAttribute('role', 'button');
-      policyTitle.setAttribute('aria-hidden', 'false');
-
-      const scrollToTop = () => {
-        window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
-      };
-
-      policyTitle.addEventListener('click', scrollToTop);
-      policyTitle.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          scrollToTop();
-        }
-      });
-    }
   }
 
   window.addEventListener('site:languagechange', () => {

@@ -503,7 +503,7 @@ body[data-page="jasonbot"] .site-header {
   );
 }
 
-.jb-empty-state h2 {
+.jb-empty-state h1 {
   font-size: 1.8rem;
   font-weight: 700;
   margin-bottom: 0.6rem;
@@ -861,7 +861,7 @@ body[data-page="jasonbot"] .site-header {
     padding: 0.7rem 0.8rem 0.9rem;
   }
 
-  .jb-empty-state h2 {
+  .jb-empty-state h1 {
     font-size: 1.4rem;
   }
 
@@ -1031,7 +1031,7 @@ body[data-page="jasonbot"] #chatWindow {
   letter-spacing: 0.14em;
 }
 
-.jb-empty-state h2 {
+.jb-empty-state h1 {
   margin-bottom: 0.45rem;
   font-size: clamp(1.7rem, 3vw, 2.25rem);
   letter-spacing: -0.035em;
@@ -1337,7 +1337,7 @@ body.jb-contact-open {
     height: 72px;
   }
 
-  .jb-empty-state h2 {
+  .jb-empty-state h1 {
     font-size: 1.55rem;
   }
 

@@ -39,6 +39,33 @@
   transition: transform 250ms cubic-bezier(.2,.8,.3,1.25), box-shadow 180ms ease;
 }
 
+.glass-card-position { position: relative; }
+
+/* Refract a narrow light field on public cards without repainting the card's
+   text, art or controls. The navigation uses its separate page-scene lens. */
+.glass-card-optics {
+  position: absolute;
+  inset: 0 0 auto;
+  block-size: 12px;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.85;
+  mask-image: linear-gradient(#000 0 2px, #000b 4px, transparent 11px);
+}
+
+.glass-card-light {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 24% 10%, #edfaffbd, transparent 28%),
+    radial-gradient(ellipse at 81% 10%, #e8d7bd91, transparent 19%);
+}
+
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .glass-card-optics { display: none; }
+}
+
 .glass-optical-scene,
 .glass-optical-rim {
   position: absolute;

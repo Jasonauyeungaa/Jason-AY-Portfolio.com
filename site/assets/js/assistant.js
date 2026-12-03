@@ -2169,6 +2169,7 @@ class JasonAssistant {
   createChatUI() {
     const chatHTML = `
       <form id="chatQuickBar" class="chat-quickbar" aria-label="${this.t('chatTitle')}">
+        <span class="chat-quickbar-light" aria-hidden="true"></span>
         <span class="chat-quickbar-mark" data-ui-icon="chat" aria-hidden="true"></span>
         <input type="text" id="chatQuickInput" class="chat-quickbar-input"
           placeholder="${this.t('quickAsk')}" aria-label="${this.t('quickAsk')}" autocomplete="off" enterkeyhint="send" />
@@ -2543,19 +2544,6 @@ class JasonAssistant {
     return window.JasonAssistantEngine?.containsPrivateChatText(text) === true;
   }
 
-  detectMessageLanguage(message) {
-    const text = String(message || '').trim();
-    const chinese = window.JasonAssistantEngine?.detectCjkLanguage(text, this.runtimePrefs.language);
-    if (chinese) return chinese;
-    if (/[áéíóúñ¿¡]/iu.test(text) || /\b(hola|gracias|quiero|puedes|proyecto|experiencia|contactar|cuéntame|dime)\b/iu.test(text)) {
-      return 'es';
-    }
-    if (/\b(what|who|how|tell|about|jason|project|experience|contact|hello|thanks)\b/i.test(text)) {
-      return 'en';
-    }
-    return this.currentLang || this.runtimePrefs.language || 'en';
-  }
-
   getDefaultSuggestions() {
     return this.engine?.getDefaultSuggestions?.(this.currentLang)
       || ['Tell me about Jason', 'AWS Hackathon', 'HAECO experience'];
@@ -2616,10 +2604,6 @@ class JasonAssistant {
     document.getElementById('chatSuggestions').style.display = 'none';
     this.hideAutocomplete();
 
-    // The welcome follows the website language; after the first meaningful
-    // input, answers follow the language used in that message.
-    this.currentLang = this.detectMessageLanguage(responseMessage);
-
     if (contactRequest) {
       const reply = this.getReplyCopy();
       this.addMessage(reply.contactText, 'assistant', [{ text: reply.sendEmail, action: 'nav:contact' }], [], { privateTurn: true });
@@ -2627,7 +2611,6 @@ class JasonAssistant {
     }
 
     const epoch = this.chatEpoch;
-    const lang = this.currentLang;
     const delay = this.getAssistantResponseDelay(responseMessage);
     this.replyQueue = this.replyQueue.then(async () => {
       if (epoch !== this.chatEpoch) return;
@@ -2636,7 +2619,7 @@ class JasonAssistant {
       try {
         await new Promise(resolve => setTimeout(resolve, delay));
         if (epoch !== this.chatEpoch) return;
-        this.currentLang = lang;
+        const lang = this.currentLang;
         response = this.generateResponse(responseMessage, contextSectionId || null);
         if (response.unanswered && !privateTurn) {
           const fallback = window.JasonAiFallback;
@@ -3178,7 +3161,7 @@ class JasonAssistant {
   }
 
   generateResponse(message, contextSectionId = null, engine = this.engine) {
-    const lang = this.detectMessageLanguage(message);
+    const lang = this.currentLang;
     const floatChat = engine === this.engine;
     const verified = engine?.verifiedPortfolioReply(message, lang, floatChat ? this.lastPortfolioTopic : '');
     if (floatChat) this.lastPortfolioTopic = verified?.topic || '';

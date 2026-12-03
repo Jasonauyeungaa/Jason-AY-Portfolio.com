@@ -18,6 +18,7 @@
 
       const duration = 900;
       let start = null;
+      el.dataset.glassAnimating = '';
       const tick = (now) => {
         if (start === null) start = now;
         const progress = Math.min((now - start) / duration, 1);
@@ -26,6 +27,7 @@
           window.requestAnimationFrame(tick);
         } else {
           el.textContent = finalText;
+          delete el.dataset.glassAnimating;
         }
       };
       el.textContent = '0';

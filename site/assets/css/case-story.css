@@ -12,12 +12,13 @@
 }
 
 .case-heading {
+  --case-gutter: clamp(0.85rem, 2.15vw, 1.65rem);
   display: grid;
   grid-template:
     "copy photo" 1fr
     "actions photo" auto / minmax(0, 1fr) minmax(0, 0.96fr);
   gap: 0.75rem clamp(1.1rem, 3vw, 2.75rem);
-  padding: clamp(0.85rem, 2.15vw, 1.65rem);
+  padding: var(--case-gutter);
   border: 1px solid transparent;
   border-radius: clamp(0.8rem, 1.65vw, 1.35rem);
   background:
@@ -61,10 +62,10 @@
 .case-media {
   position: relative;
   grid-area: photo;
-  min-height: clamp(230px, 24vw, 335px);
+  min-height: clamp(260px, 27vw, 390px);
+  margin: calc(-1 * var(--case-gutter)) calc(-1 * var(--case-gutter)) calc(-1 * var(--case-gutter)) 0;
   overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: clamp(0.55rem, 1.5vw, 1.05rem);
+  border-radius: 0 clamp(0.8rem, 1.65vw, 1.35rem) clamp(0.8rem, 1.65vw, 1.35rem) 0;
   background: var(--case-paper);
 }
 
@@ -90,7 +91,7 @@
   position: absolute;
   z-index: 1;
   left: clamp(0.45rem, 1.4vw, 1rem);
-  bottom: clamp(0.45rem, 1.4vw, 1rem);
+  top: clamp(0.45rem, 1.4vw, 1rem);
   display: grid;
   place-items: center;
   width: clamp(104px, 12vw, 174px);
@@ -144,6 +145,22 @@
     animation-delay: var(--tr-d, 0ms);
   }
 
+  main > .case-hero [data-reveal="scroll-type"].tr-words .tr-w {
+    display: inline;
+    opacity: 0.42;
+    transform: none;
+  }
+
+  main > .case-hero [data-reveal="scroll-type"].tr-in .tr-w {
+    animation: case-story-word 170ms ease-out both;
+    animation-delay: var(--tr-d, 0ms);
+  }
+
+  main > .case-hero [data-reveal="scroll-type"].tr-instant .tr-w {
+    animation: none;
+    opacity: 1;
+  }
+
   @keyframes case-photo-in {
     from { opacity: 0.76; transform: scale(1.045); }
     to { opacity: 1; transform: scale(1); }
@@ -153,10 +170,15 @@
     from { opacity: 0; }
     to { opacity: 1; }
   }
+
+  @keyframes case-story-word {
+    from { opacity: 0.42; }
+    to { opacity: 1; }
+  }
 }
 
 .case-story {
-  margin: clamp(0.72rem, 2vw, 1.45rem) 0 0;
+  margin: clamp(0.9rem, 2.5vw, 1.75rem) 0 0;
   padding: clamp(0.78rem, 2.1vw, 1.45rem);
   border: 1px solid var(--border);
   border-radius: clamp(0.75rem, 1.5vw, 1rem);
@@ -243,16 +265,23 @@
   line-height: 1.36;
 }
 
-@media (max-width: 620px) {
+@media (max-width: 700px) {
   .case-heading {
+    --case-gutter: 0.85rem;
     grid-template:
-      "copy photo" auto
-      "actions actions" auto / minmax(0, 1fr) clamp(104px, 34vw, 180px);
-    gap: 0.6rem;
+      "photo" auto
+      "copy" auto
+      "actions" auto / minmax(0, 1fr);
+    gap: 0.78rem;
   }
 
   .case-heading h1 { font-size: clamp(1.5rem, 6.5vw, 2.15rem); text-wrap: wrap; }
-  .case-media { min-height: 116px; }
+  .case-media {
+    min-height: clamp(152px, 44vw, 245px);
+    margin: calc(-1 * var(--case-gutter)) calc(-1 * var(--case-gutter)) 0;
+    border-radius: 0.85rem 0.85rem 0 0;
+  }
+  .coop-hero .case-photo { --case-photo-y: 39%; }
   .case-brand { width: clamp(82px, 21vw, 125px); height: clamp(42px, 11vw, 65px); padding: 0.17rem 0.36rem; }
   .hackathon-hero .case-brand { width: clamp(60px, 15vw, 82px); }
   .case-context, .case-date { line-height: 1.25; }
@@ -270,33 +299,14 @@
   }
 }
 
-@media (max-width: 620px) and (min-height: 920px) {
-  .case-heading { grid-template: "photo" "copy" "actions" / minmax(0, 1fr); }
-  .case-media { min-height: clamp(147px, 20dvh, 220px); }
-}
-
-@media (max-width: 620px) and (max-height: 740px) {
+@media (max-width: 700px) and (max-height: 740px) {
   .case-hero { padding-top: 0.45rem; }
-  .case-heading {
-    grid-template-columns: minmax(0, 1fr) clamp(102px, 30vw, 155px);
-    gap: 0.5rem;
-    padding: 0.62rem;
-  }
+  .case-heading { gap: 0.62rem; }
   .case-heading h1 { font-size: clamp(1.37rem, 6vw, 2rem); }
   .case-tagline { margin-bottom: 0.24rem; }
   .case-story { margin-top: 0.58rem; padding: 0.65rem 0.75rem; }
   .case-story li { padding-bottom: 0.48rem; }
   .case-story-link { gap: 0.06rem; }
-}
-
-@media (max-width: 620px) and (max-height: 700px) {
-  .case-story-detail {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
 }
 
 @media (forced-colors: active) {

@@ -14,8 +14,8 @@
   const publicSections = {
     home: ['home', 'awards', 'experience', 'projects', 'education', 'skills', 'contact'],
     sf: ['overview', 'workstreams', 'context', 'training', 'agents', 'cohort', 'gallery', 'skills'],
-    coop: ['overview', 'highlights', 'timeline', 'gallery', 'learnings', 'links'],
-    hackathon: ['award', 'challenge', 'solution', 'demo', 'gallery', 'features', 'tech', 'development', 'team', 'details', 'media', 'reflection', 'links'],
+    coop: ['overview', 'highlights', 'coop-results', 'timeline', 'gallery', 'learnings', 'links'],
+    hackathon: ['award', 'hackathon-results', 'challenge', 'solution', 'demo', 'gallery', 'features', 'tech', 'development', 'team', 'details', 'media', 'reflection', 'links'],
     policy: ['policy-overview', 'policy-details']
   }[page] || [];
   const pageSources = [...document.querySelectorAll('main > section')].filter(section => publicSections.includes(section.id));
@@ -24,6 +24,8 @@
   const footer = publicSections.length ? document.querySelector('body > footer.site-footer') : null;
   if (footer) pageSources.push(footer);
   pageSources.forEach(source => source.classList.add('glass-dock-source'));
+  const sourceRevisions = new WeakMap();
+  const sourceSubscribers = new WeakMap();
   const profiles = {
     dock: { map: 'dock', scale: 0.25 },
     'dock-bar': { map: 'rail', scale: 0.14 },
@@ -32,6 +34,7 @@
     composer: { map: 'rail', scale: 0.18 },
     form: { map: 'dock', scale: 0.055 },
     footer: { map: 'rail', scale: 0.085 },
+    card: { map: 'rail', scale: 0.23 },
     control: { map: 'rail', scale: 0.17 },
     rail: { map: 'rail', scale: 0.21 }
   };
@@ -67,6 +70,59 @@
     return id;
   }
 
+  const cardSelector = [
+    '.glass-card', '.rail-card', '.award-card', '.skill-category', '.contact-card',
+    '.deboxed-card', '.case-story', '.case-heading', '.sf-workstream-card',
+    '.sf-gallery-photo', '.sf-route-step', '.sf-evidence-card', '.sf-training-card',
+    '.team-bio', '.team-spotlight-card', '.kpi-item', '.policy-hero-card'
+  ].join(', ');
+  const observedCards = new WeakSet();
+  const mountCard = card => {
+    if (getComputedStyle(card).position === 'static') card.classList.add('glass-card-position');
+    const edge = document.createElement('span');
+    edge.className = 'glass-card-optics';
+    edge.setAttribute('aria-hidden', 'true');
+    const light = document.createElement('span');
+    light.className = 'glass-card-light';
+    light.style.filter = `url(#${refractionFilter('card')})`;
+    edge.append(light);
+    card.append(edge);
+  };
+  const cardObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    entries.forEach(({ target, isIntersecting }) => {
+      if (!isIntersecting) return;
+      cardObserver.unobserve(target);
+      mountCard(target);
+    });
+  }, { rootMargin: '80px 0px' }) : null;
+  const privateSurface = 'form, [contenteditable], [data-glass-exclude], .glass-optical-layer, .glass-card-optics, .glass-dock-copy';
+  const registerCard = card => {
+    if (observedCards.has(card) || card.closest(privateSurface)) return;
+    observedCards.add(card);
+    if (cardObserver) cardObserver.observe(card);
+    else mountCard(card);
+  };
+  const registerPublicCards = source => source.querySelectorAll(cardSelector).forEach(registerCard);
+
+  // Refresh cached mirrors when public content is hydrated or expanded.
+  // Reveal animations and private form updates do not change the source.
+  const watchPublicSource = source => {
+    registerPublicCards(source);
+    const observer = new MutationObserver(records => {
+      const changed = records.some(record => {
+        if (record.target.closest(privateSurface) || record.target.matches('.glass-dock-refractor, [data-glass-animating]')) return false;
+        if (record.type === 'attributes') return true;
+        return [...record.addedNodes, ...record.removedNodes].some(node =>
+          node.nodeType !== Node.ELEMENT_NODE || !node.matches('.glass-optical-layer, .glass-card-optics'));
+      });
+      if (!changed) return;
+      registerPublicCards(source);
+      sourceRevisions.set(source, (sourceRevisions.get(source) || 0) + 1);
+      sourceSubscribers.get(source)?.forEach(schedule => schedule());
+    });
+    observer.observe(source, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'aria-expanded', 'open', 'data-glass-animating'] });
+  };
+
   function formGeometry(clone) {
     const outline = document.createElement('div');
     outline.className = 'contact-form-shell glass-form-geometry';
@@ -92,7 +148,7 @@
     }
     const formClone = copy.querySelector('form.contact-form-shell');
     const updateForm = formClone ? formGeometry(formClone) : null;
-    copy.querySelectorAll('form, input, textarea, select, iframe, object, embed, script, video, audio, canvas, .glass-optical-layer, [contenteditable], [data-glass-exclude]').forEach(element => element.remove());
+    copy.querySelectorAll('form, input, textarea, select, iframe, object, embed, script, video, audio, canvas, .glass-optical-layer, .glass-card-optics, [contenteditable], [data-glass-exclude]').forEach(element => element.remove());
     if (source.id === 'demo') {
       const player = copy.querySelector('.video-container[data-demo-poster]');
       if (player) {
@@ -120,7 +176,7 @@
       element.getAttributeNames().filter(name => name.startsWith('on')).forEach(name => element.removeAttribute(name));
     });
     slice.append(copy);
-    return { slice, copy, updateForm };
+    return { slice, copy, updateForm, revision: sourceRevisions.get(source) || 0 };
   }
 
   function scheduleSceneUpdate(measure) {
@@ -167,12 +223,6 @@
       if (spareScenes.size > 2) spareScenes.delete(spareScenes.keys().next().value);
     }
 
-    function refreshScene(source) {
-      if (scenes.has(source)) removeScene(source);
-      spareScenes.delete(source);
-      schedule();
-    }
-
     function measure(boundsOf, readFormHeight) {
       const menuOpen = document.body.classList.contains('side-menu-open');
       if (!visible || menuOpen !== (kind === 'menu') || solid.matches) {
@@ -199,6 +249,9 @@
         if (!matches.some(match => match.source === source)) removeScene(source, true);
       }
       for (const { source, bounds, formHeight } of matches) {
+        const revision = sourceRevisions.get(source) || 0;
+        if (scenes.has(source) && scenes.get(source).revision !== revision) removeScene(source);
+        if (spareScenes.get(source)?.revision !== revision) spareScenes.delete(source);
         if (!scenes.has(source)) {
           const scene = spareScenes.get(source) || publicSceneCopy(source, kind);
           spareScenes.delete(source);
@@ -242,6 +295,11 @@
       scheduleSceneUpdate(measure);
     }
 
+    sources.forEach(source => {
+      if (!sourceSubscribers.has(source)) sourceSubscribers.set(source, new Set());
+      sourceSubscribers.get(source).add(schedule);
+    });
+
     solid.addEventListener('change', schedule);
     if (visibilityObserver) {
       surfaceVisibility.set(surface, inView => {
@@ -271,16 +329,6 @@
       spareScenes.clear();
       schedule();
     });
-    document.addEventListener('toggle', event => {
-      if (event.target.tagName !== 'DETAILS') return;
-      const source = sources.find(section => section.contains(event.target));
-      if (source) refreshScene(source);
-    }, true);
-    const gallerySection = sources.find(source => source.id === 'gallery');
-    const galleryGrid = gallerySection?.querySelector('.media-gallery');
-    if (galleryGrid) {
-      new MutationObserver(() => refreshScene(gallerySection)).observe(galleryGrid, { childList: true });
-    }
     schedule();
   }
 
@@ -354,4 +402,6 @@
   document.querySelectorAll('#chatQuickBar').forEach(surface => attach(surface, { kind: 'composer' }));
   document.querySelectorAll('main #contact form.contact-form-shell').forEach(surface => attach(surface, { kind: 'form' }));
   if (footer) attach(footer, { kind: 'footer', sources: [footer] });
+  pageSources.filter(source => publicSections.includes(source.id)).forEach(watchPublicSource);
+  document.querySelectorAll('body[data-page="jarvis-lab"] :is(#evidenceCard, #aliveModelCard)').forEach(registerCard);
 })();

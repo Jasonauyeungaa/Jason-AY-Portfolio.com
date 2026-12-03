@@ -31,11 +31,12 @@
     <link rel="stylesheet" href="assets/css/styles.css?v=20261202startup">
     <link rel="stylesheet" href="assets/css/m3-nav.css?v=20261202check">
     <link rel="stylesheet" href="assets/css/hackathon.css?v=20261203branded">
-    <link rel="stylesheet" href="assets/css/chat.css?v=20261202check">
+    <link rel="stylesheet" href="assets/css/chat.css?v=20261203lens">
     <link rel="stylesheet" href="assets/css/spectral.css?v=20261201navfix">
-    <link rel="stylesheet" href="assets/css/case-story.css?v=20261203branded">
-    <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261202coverage">
-    <script src="assets/js/translations.js?v=20261203branded"></script>
+    <link rel="stylesheet" href="assets/css/case-story.css?v=20261203lens">
+    <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261203lens">
+    <link rel="stylesheet" href="assets/css/portfolio-header.css?v=20261203nav">
+    <script src="assets/js/translations.js?v=20261203lens"></script>
 </head>
 <body data-page="hackathon">
     <a class="skip-link" href="#main-content" data-i18n="a11y.skipLink">Skip to main content</a>
@@ -49,14 +50,13 @@
         <div class="backdrop-noise"></div>
     </div>
     <header class="site-header">
-    <nav class="glass-nav site-header-nav">
+    <nav class="glass-nav site-header-nav portfolio-header">
         <div class="nav-container site-header-bar">
-            <a href="index.html" class="nav-brand-logo site-header-back" title="Back to Portfolio">
-                <img src="assets/images/logos/back-button.png" alt="Back" class="back-arrow">
-            </a>
-            <div class="site-header-title site-header-title--logo">
-                <img src="assets/images/logos/aws-logo.png" alt="AWS" class="title-logo">
-                <h2 data-i18n="hack.nav.title" data-mobile-label="Hackathon">AWS AI Hackathon Hong Kong 2025</h2>
+            <div class="site-header-leading">
+                <a class="portfolio-brand" href="index.html" data-i18n-aria="header.home" aria-label="Back to portfolio">
+                    <span class="portfolio-brand-mark"><img src="assets/images/logos/aws-logo.png" alt="" decoding="async"></span>
+                    <span class="portfolio-brand-label" data-i18n="header.aws">AWS Hackathon</span>
+                </a>
             </div>
             <div class="site-header-shortcuts" aria-label="Hackathon section shortcuts">
                 <ul class="nav-links site-header-links site-header-shortcut-list">
@@ -112,21 +112,21 @@
                         <li>
                             <a class="case-story-link" href="#challenge">
                                 <span class="case-story-label" data-i18n="case.label.context">The context</span>
-                                <strong data-i18n="case.hack.context.title">Plan aircraft maintenance across 23 bays</strong>
+                                <strong data-reveal="scroll-type" data-i18n="case.hack.context.title">Plan aircraft maintenance across 23 bays</strong>
                                 <span class="case-story-detail" data-i18n="case.hack.context.detail">Assignments had to account for aircraft dimensions, job requirements and bay dependencies.</span>
                             </a>
                         </li>
                         <li>
                             <a class="case-story-link" href="#team-bio-jason">
                                 <span class="case-story-label" data-i18n="case.label.contribution">My contribution</span>
-                                <strong data-i18n="case.hack.contribution.title">Co-developed and presented the prototype</strong>
+                                <strong data-reveal="scroll-type" data-i18n="case.hack.contribution.title">Co-developed and presented the prototype</strong>
                                 <span class="case-story-detail" data-i18n="case.hack.contribution.detail">Helped build allocation rules, dashboards and cost reports. Presented the demo.</span>
                             </a>
                         </li>
                         <li>
                             <a class="case-story-link" href="#details">
                                 <span class="case-story-label" data-i18n="case.label.result">The result</span>
-                                <strong data-i18n="case.hack.result.title">Grand Prize among 130+ teams</strong>
+                                <strong data-reveal="scroll-type" data-i18n="case.hack.result.title">Grand Prize among 130+ teams</strong>
                                 <span class="case-story-detail" data-i18n="case.hack.result.detail">The HAECO team won and I represented it at AWS re:Invent 2025.</span>
                             </a>
                         </li>
@@ -136,7 +136,7 @@
         </section>
 
         <!-- Hackathon KPI Stats Band -->
-        <div class="hackathon-kpi-band">
+        <section id="hackathon-results" class="hackathon-kpi-band">
             <div class="container">
                 <div class="kpi-grid">
                     <div class="kpi-item">
@@ -157,7 +157,7 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
 
         <!-- Problem Statement -->
         <section id="challenge" class="section">
@@ -715,18 +715,18 @@
     <script defer src="assets/js/site-core.js?v=20261202conversation"></script>
     <script defer src="assets/js/media-data.js?v=20261203branded"></script>
     <script defer src="assets/js/search.js?v=20261130phase1"></script>
-    <script defer src="assets/js/main.js?v=20261202stories"></script>
-    <script defer src="assets/js/animate.js"></script>
-    <script defer src="assets/js/text-reveal.js?v=20261202cinema"></script>
+    <script defer src="assets/js/main.js?v=20261203lens"></script>
+    <script defer src="assets/js/animate.js?v=20261203lens"></script>
+    <script defer src="assets/js/text-reveal.js?v=20261203lens"></script>
     <script defer src="assets/js/gallery-coverflow.js"></script>
     <script defer src="assets/js/hackathon.js?v=20261202stories"></script>
     <script defer src="assets/js/ai-fallback.js?v=20261202fallback"></script>
     <script defer src="assets/js/assistant-knowledge.js?v=20261202stories"></script>
     <script defer src="assets/js/assistant-engine.js?v=20261202conversation"></script>
-    <script defer src="assets/js/assistant.js?v=20261202conversation"></script>
+    <script defer src="assets/js/assistant.js?v=20261203lens"></script>
     <script defer src="assets/js/highlight-ask.js"></script>
     <script defer src="assets/js/context-menu.js?v=20261130phase1"></script>
-    <script defer src="assets/js/optical-glass.js?v=20261202coverage"></script>
+    <script defer src="assets/js/optical-glass.js?v=20261203lens"></script>
     <script defer src="assets/js/m3-nav.js?v=20261201glasschrome"></script>
 </body>
 </html>
