@@ -1,6 +1,13 @@
 (function () {
   const en = (text) => text;
   const zh = (text) => text;
+  const localized = (en, traditional, simplified, es) => ({ en, 'zh-TW': traditional, 'zh-CN': simplified, es });
+  const c4tScope = localized(
+    'Solution design and development across company projects, alongside day-to-day work with the startup team.',
+    '參與公司唔同項目嘅方案設計同開發，亦同團隊一齊處理日常營運。',
+    '参与公司不同项目的方案设计和开发，并与团队一起支持日常运营。',
+    'Diseño y desarrollo de soluciones para distintos proyectos y colaboración en la gestión diaria de la startup.'
+  );
 
   window.JASE_STORY = {
     version: 2,
@@ -52,20 +59,22 @@
         noWebgl: '呢部裝置用唔到 WebGL，已經轉去輕量視覺模式。'
       }
     },
-    overview: ['profile', 'aws-project', 'sf', 'contact'],
-    relatedChapters: {
-      aws: ['aws-project', 'haeco'],
-      'aws-project': ['aws-impact', 'haeco'],
-      'aws-team': ['aws-project', 'leadership'],
-      haeco: ['aws-project', 'leadership'],
-      sf: ['operations', 'handsel'],
-      handsel: ['sf', 'skills'],
-      inventory: ['skills', 'sf'],
-      profile: ['aws-project', 'sf'],
-      operations: ['haeco', 'sf'],
-      leadership: ['haeco', 'sf'],
-      skills: ['inventory', 'aws-project'],
-      itso: ['skills', 'profile']
+    // Pick evidence by subject and visitor intent. Group related cards so a
+    // broad tour can cover different work, while a focused tour can go deeper.
+    tourCards: {
+      'aws-project': { group: 'haeco', topics: ['engineering', 'operations'], hiring: 12, explore: 8 },
+      sf: { group: 'sf', topics: ['engineering', 'operations'], hiring: 11, explore: 8 },
+      c4t: { group: 'c4t', topics: ['startup', 'engineering'], hiring: 11, explore: 10 },
+      handsel: { group: 'handsel', topics: ['startup', 'engineering'], hiring: 9, explore: 12 },
+      inventory: { group: 'inventory', topics: ['engineering', 'operations'], hiring: 10, explore: 9 },
+      procurement: { group: 'sf', topics: ['operations'], hiring: 12, explore: 13 },
+      ideation: { group: 'handsel', topics: ['startup'], hiring: 8, explore: 11 },
+      energy: { group: 'energy', topics: ['engineering'], hiring: 7, explore: 13 },
+      haeco: { group: 'haeco', topics: ['operations'], hiring: 8, explore: 12 },
+      leadership: { group: 'team', topics: ['operations'], hiring: 9, explore: 11 },
+      operations: { group: 'working-style', topics: ['operations'], hiring: 7, explore: 10 },
+      skills: { group: 'skills', topics: ['engineering'], hiring: 8, explore: 7 },
+      itso: { group: 'support', topics: ['operations'], hiring: 6, explore: 6 }
     },
     tones: {
       welcome: ['#78dcff', '#3277ae', '#c7e4f4', '#d5ad6d', '#56d6c5'],
@@ -281,27 +290,102 @@
           link: 'sf-supply-chain.html#portal'
         }, tone: 'sf'
       },
-      handsel: {
-        chapter: { en: 'PRODUCT DEVELOPMENT', 'zh-TW': '產品開發' },
-        title: { en: 'Handsel at C4T Labs', 'zh-TW': 'C4T Labs 嘅 Handsel 信約' },
-        narration: {
-          en: 'At C4T Labs, Jason built account settings and the deals list for Handsel and improved its mobile interface. Handsel gives creators and brands a shared record of agreements, milestones, sales and payments.',
-          'zh-TW': 'Jason 喺 C4T Labs 為 Handsel 信約開發帳戶設定同合作項目列表，亦改善咗手機介面。Handsel 畀創作者同品牌共用一份記錄，追蹤合約、里程碑、銷售同款項。'
-        },
+      c4t: {
+        chapter: 'C4T LABS',
+        title: localized('Solutions Engineer at C4T Labs', 'C4T Labs 解決方案工程師', 'C4T Labs 解决方案工程师', 'Ingeniero de soluciones en C4T Labs'),
+        narration: window.JASON_ASSISTANT_KNOWLEDGE?.focusedReplies?.c4tRole || c4tScope,
         card: {
           media: { logo: 'assets/images/logos/c4t-mark.svg', logoAlt: { en: 'C4T Labs', 'zh-TW': 'C4T Labs' } },
-          eyebrow: { en: 'HKSTP IDEATION', 'zh-TW': '香港科技園 IDEATION' },
-          title: { en: 'Handsel', 'zh-TW': 'Handsel 信約' },
-          body: {
-            en: 'Handsel was selected for HKSTP Ideation, starting in January 2027.',
-            'zh-TW': 'Handsel 獲選加入香港科技園 Ideation，2027 年 1 月開始。'
-          },
+          eyebrow: 'C4T LABS',
+          title: localized('Solutions Engineer', '解決方案工程師', '解决方案工程师', 'Ingeniero de soluciones'),
+          body: c4tScope,
           metrics: [[
-            { en: 'Up to HK$100,000', 'zh-TW': '最高 HK$100,000', 'zh-CN': '最高 HK$100,000', es: 'Hasta 100.000 HKD' },
-            { en: 'Programme funding cap', 'zh-TW': '計劃資助上限', 'zh-CN': '计划资助上限', es: 'Límite de financiación del programa' }
+            localized('Nov 2026', '2026 年 11 月', '2026 年 11 月', 'Nov. 2026'),
+            localized('Joined C4T Labs', '加入 C4T Labs', '加入 C4T Labs', 'Incorporación a C4T Labs')
           ]],
+          link: 'index.html#c4t-labs'
+        }, tone: 'human'
+      },
+      handsel: {
+        chapter: localized('PRODUCT DEVELOPMENT', '產品開發', '产品开发', 'DESARROLLO DE PRODUCTO'),
+        title: localized('Handsel at C4T Labs', 'C4T Labs 嘅 Handsel 信約', 'C4T Labs 的 Handsel 信约', 'Handsel en C4T Labs'),
+        narration: localized(
+          'Jason built account settings and the deals list for Handsel and improved its mobile interface. The platform gives creators and brands a shared record of agreements, milestones, sales and payouts.',
+          'Jason 為 Handsel 信約開發咗帳戶設定同合作項目列表，亦改善咗手機介面。創作者同品牌可以喺同一份記錄追蹤合約、里程碑、銷售同款項。',
+          'Jason 为 Handsel 信约开发了账号设置和合作项目列表，并改善了移动界面。创作者和品牌可以用同一份记录跟踪协议、里程碑、销售和款项。',
+          'Jason desarrolló los ajustes de cuenta y la lista de acuerdos de Handsel y mejoró su interfaz móvil. La plataforma da a creadores y marcas un registro compartido de acuerdos, hitos, ventas y pagos.'
+        ),
+        card: {
+          media: { logo: 'assets/images/logos/c4t-mark.svg', logoAlt: { en: 'C4T Labs', 'zh-TW': 'C4T Labs' } },
+          eyebrow: 'C4T LABS',
+          title: localized('Handsel', 'Handsel 信約', 'Handsel 信约', 'Handsel'),
+          body: localized(
+            'A shared record for creator–brand contracts, milestones, sales reconciliation and payouts.',
+            '創作者同品牌共用嘅合作記錄，涵蓋合約、里程碑、銷售對帳同付款。',
+            '创作者和品牌共用的合作记录，涵盖协议、里程碑、销售对账和付款。',
+            'Un registro compartido para acuerdos, hitos, conciliación de ventas y pagos entre creadores y marcas.'
+          ),
+          metrics: [],
           link: 'index.html#handsel-project'
         }, tone: 'human'
+      },
+      ideation: {
+        chapter: localized('STARTUP PROGRAMME', '初創計劃', '初创计划', 'PROGRAMA PARA STARTUPS'),
+        title: localized('HKSTP Ideation and Handsel', '香港科技園 Ideation 與 Handsel', '香港科技园 Ideation 与 Handsel', 'HKSTP Ideation y Handsel'),
+        narration: localized(
+          'Handsel was selected for HKSTP Ideation, starting in January 2027. The one-year programme offers training and coaching. Participants can receive funding of up to HK$100,000, released against milestones.',
+          'Handsel 獲選加入香港科技園 Ideation，2027 年 1 月開始。計劃為期一年，有培訓同指導。資助上限係 10 萬港元，按里程碑分期發放。',
+          'Handsel 入选香港科技园 Ideation，2027 年 1 月开始。计划为期一年，提供培训与辅导。资助上限为 10 万港元，按里程碑分期发放。',
+          'Handsel fue seleccionado para HKSTP Ideation, que comienza en enero de 2027. El programa de un año ofrece formación, asesoramiento y financiación de hasta 100.000 HKD, abonada por hitos.'
+        ),
+        card: {
+          eyebrow: localized('HKSTP IDEATION', '香港科技園 IDEATION', '香港科技园 IDEATION', 'HKSTP IDEATION'),
+          title: localized('Handsel’s admission to Ideation', 'Handsel 獲選加入 Ideation', 'Handsel 入选 Ideation', 'Admisión de Handsel en Ideation'),
+          body: localized('One year of startup support, with training, coaching and funding tied to milestones.', '為期一年嘅初創支援，提供培訓同指導，資助按里程碑發放。', '为期一年的初创支持，提供培训和辅导，资助按里程碑发放。', 'Un año de apoyo a startups, con formación, asesoramiento y financiación vinculada a hitos.'),
+          metrics: [
+            [localized('Jan 2027', '2027 年 1 月', '2027 年 1 月', 'Ene. 2027'), localized('Programme start', '計劃開始', '计划开始', 'Inicio del programa')],
+            [localized('Up to HK$100,000', '最高 10 萬港元', '最高 10 万港元', 'Hasta 100.000 HKD'), localized('Programme funding cap', '計劃資助上限', '计划资助上限', 'Límite del programa')]
+          ],
+          link: 'index.html#handsel-project'
+        }, tone: 'human'
+      },
+      procurement: {
+        chapter: localized('PROCUREMENT', '採購', '采购', 'COMPRAS'),
+        title: localized('Procurement AI at SF Supply Chain', '順豐供應鏈採購 AI', '顺丰供应链采购 AI', 'IA para compras en SF Supply Chain'),
+        narration: localized(
+          'Jason built an agent that helps clarify purchasing requirements, research suppliers and products, compare options and draft requests for quotation.',
+          'Jason 開發咗採購智能體，幫團隊釐清要求、搜尋供應商同產品、比較選項，再草擬詢價。',
+          'Jason 开发了采购智能体，帮助团队厘清要求、查找供应商与产品、比较选项并起草询价。',
+          'Jason creó un agente que ayuda a precisar requisitos, buscar proveedores y productos, comparar opciones y preparar solicitudes de cotización.'
+        ),
+        card: {
+          media: { logo: 'assets/images/logos/sf-dhl-logo.png', logoAlt: 'SF Supply Chain' },
+          eyebrow: localized('SF SUPPLY CHAIN', '順豐供應鏈', '顺丰供应链', 'SF SUPPLY CHAIN'),
+          title: localized('Supplier research and draft RFQs', '供應商調研同詢價草稿', '供应商调研与询价草稿', 'Búsqueda de proveedores y borradores de cotización'),
+          body: localized('The workflow brings requirements, comparison and draft outputs together for review.', '流程將採購要求、方案比較同草稿放埋一齊，方便覆核。', '流程将采购要求、方案比较和草稿集中起来，方便审核。', 'El flujo reúne requisitos, comparaciones y borradores para su revisión.'),
+          metrics: [],
+          link: 'sf-supply-chain.html#procurement'
+        }, tone: 'sf'
+      },
+      energy: {
+        chapter: localized('FORECASTING AND OPTIMISATION', '預測及優化', '预测与优化', 'PREVISIÓN Y OPTIMIZACIÓN'),
+        title: localized('Electricity forecasts and GPU scheduling', '電價預測同 GPU 排程', '电价预测与 GPU 调度', 'Previsión de precios eléctricos y planificación de GPU'),
+        narration: localized(
+          'In a November 2026 HKUST project, Jason compared FNN, CNN and LSTM electricity-price forecasts. He then used CVXPY to schedule GPU workloads and built a reusable agent skill to check feasibility and cost.',
+          '喺 2026 年 11 月嘅科大項目，Jason 比較 FNN、CNN 同 LSTM 電價預測，再用 CVXPY 排程 GPU 工作，並做咗可重用嘅智能體技能去核對可行性同成本。',
+          '在 2026 年 11 月的港科大项目中，Jason 比较 FNN、CNN 和 LSTM 电价预测，再用 CVXPY 调度 GPU 工作负载，并开发了可复用的智能体技能来检查可行性与成本。',
+          'En un proyecto de HKUST de noviembre de 2026, Jason comparó previsiones de precios con FNN, CNN y LSTM. Usó CVXPY para programar cargas de GPU y creó una capacidad reutilizable para comprobar viabilidad y coste.'
+        ),
+        card: {
+          eyebrow: localized('HKUST PROJECT', '科大項目', '港科大项目', 'PROYECTO DE HKUST'),
+          title: localized('Forecasts used in a scheduling model', '將預測用喺排程模型', '把预测用于调度模型', 'Previsiones aplicadas a la planificación'),
+          body: localized('The project combined price modelling with feasibility and cost checks for GPU workloads.', '項目將電價模型同 GPU 工作嘅可行性及成本檢查結合。', '项目把电价模型与 GPU 工作负载的可行性及成本检查结合。', 'El proyecto combinó el modelo de precios con comprobaciones de viabilidad y coste para cargas de GPU.'),
+          metrics: [
+            ['FNN · CNN · LSTM', localized('Forecast models', '預測模型', '预测模型', 'Modelos de previsión')],
+            ['CVXPY', localized('Scheduling model', '排程模型', '调度模型', 'Modelo de planificación')]
+          ],
+          link: 'index.html#gpu-scheduling'
+        }, tone: 'profile'
       },
       inventory: {
         chapter: { en: 'INVENTORY ANALYTICS', 'zh-TW': '庫存分析' },
@@ -458,7 +542,11 @@
       { id: 'aws', keywords: ['aws', 'hackathon', 'grand prize', '冠軍', '黑客松', '比賽'] },
       { id: 'haeco', keywords: ['haeco', '港機', 'aviation', '航空', 'coop', 'co-op'] },
       { id: 'sf', keywords: ['sf', 'supply chain', '順豐', '供应链', 'training', '培訓'] },
-      { id: 'handsel', keywords: ['handsel', 'c4t', 'startup', 'hkstp', 'ideation', '初創', '初创', '信約', '信约', 'empresa emergente'] },
+      { id: 'ideation', keywords: ['hkstp', 'ideation', 'science park', '科技園', '科技园'] },
+      { id: 'procurement', keywords: ['procurement', 'rfq', '採購', '采购', 'agente de compras'] },
+      { id: 'energy', keywords: ['gpu', 'cvxpy', 'electricity forecasts', '電價預測', '电价预测', 'planificación de gpu'] },
+      { id: 'handsel', keywords: ['handsel', '信約', '信约'] },
+      { id: 'c4t', keywords: ['c4t', 'solutions engineer', 'startup', '解決方案工程師', '解决方案工程师', '初創', '初创', 'ingeniero de soluciones', 'empresa emergente'] },
       { id: 'operations', keywords: ['work style', 'working style', 'how does he work', 'how does jason work', 'approach to work', '工作方式', '點做嘢', '做嘢方式', 'cómo trabaja', 'forma de trabajar'] },
       { id: 'itso', keywords: ['itso', 'campus it', 'frontline it', 'it support', '校園 it', '電腦支援', 'duo'] },
       { id: 'inventory', keywords: ['inventory', 'final-year project', 'final year project', 'fyp', '庫存', '畢業專題'] },

@@ -1697,22 +1697,6 @@ a { color: inherit; }
 .form-status[data-state="error"] { color: #ff8d9d; }
 .contact-turnstile:empty { display: none; }
 
-.lab-loading {
-  position: fixed;
-  z-index: 500;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 16px;
-  background: #06080b;
-  transition: opacity 650ms ease, visibility 650ms ease;
-}
-
-.lab-loading.is-complete { opacity: 0; visibility: hidden; pointer-events: none; }
-.lab-loading__mark { width: 46px; height: 46px; border: 1px solid transparent; border-top-color: var(--tone-a); border-right-color: var(--tone-c); border-radius: 50%; animation: fallback-turn 1.4s linear infinite; }
-.lab-loading p { margin: 0; color: var(--lab-faint); font-size: 12px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; }
-
 .noscript-note { position: fixed; z-index: 1000; left: 20px; right: 20px; bottom: 20px; padding: 16px; border-radius: 12px; background: #fff; color: #111; text-align: center; }
 
 @media (max-width: 1080px) {
@@ -3019,9 +3003,25 @@ body[data-page="jarvis-lab"] #guideButton {
   box-shadow: none;
 }
 
-body[data-page="jarvis-lab"] #guideButton > :first-child {
+.visit-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.6rem;
+}
+
+.visit-choices[hidden] { display: none; }
+
+body[data-page="jarvis-lab"] .visit-choices button {
+  color: var(--tour-blue);
   text-decoration: underline;
   text-underline-offset: 0.25em;
+}
+
+body[data-page="jarvis-lab"] .visit-choices :is(#guideButton, [data-visit-back]) {
+  color: var(--lab-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
 body[data-page="jarvis-lab"] #guideButton:hover { transform: none; color: #fff; }

@@ -777,6 +777,24 @@ body[data-page="home"] .official-site-link:focus-visible {
   outline-offset: 3px;
 }
 
+.resume-pdf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1rem;
+  margin-top: 0.45rem;
+}
+
+.resume-pdf-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-underline-offset: 0.23em;
+}
+
+.resume-pdf-actions a[download] { font-weight: 750; }
+.resume-pdf-actions span { color: var(--text-secondary); font-size: 0.82rem; }
+
 .official-site-button {
   display: inline-flex;
   align-items: center;

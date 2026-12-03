@@ -13,7 +13,8 @@
     <link rel="icon" type="image/png" sizes="512x512" href="assets/images/logos/web-logo/favicon-512.png">
     <link rel="shortcut icon" href="assets/images/logos/web-logo/favicon.ico">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/images/logos/web-logo/apple-touch-icon.png">
-    <script src="assets/js/runtime-prefs.js"></script>
+    <link rel="stylesheet" href="assets/css/site-loader.css?v=20261204">
+    <script src="assets/js/runtime-prefs.js?v=20261204loading" data-site-loader></script>
     <title>Jason Au-Yeung | Portfolio 2027</title>
     <meta name="description" content="Final-year HKUST engineering student with experience in aircraft maintenance planning prototypes, internal automation and campus IT support.">
     <meta property="og:type" content="website">
@@ -51,13 +52,18 @@
     <link rel="stylesheet" href="assets/css/m3-nav.css?v=20261202check">
     <link rel="stylesheet" href="assets/css/chat.css?v=20261203flush">
     <link rel="stylesheet" href="assets/css/spectral.css?v=20261201navfix">
-    <link rel="stylesheet" href="assets/css/home.css?v=20261203plain">
+    <link rel="stylesheet" href="assets/css/home.css?v=20261203visit">
     <link rel="stylesheet" href="assets/css/landing-words.css?v=20261201">
     <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261203flush">
-    <link rel="stylesheet" href="assets/css/portfolio-header.css?v=20261203flush">
-    <script defer src="assets/js/translations.js?v=20261203lens"></script>
+    <link rel="stylesheet" href="assets/css/portfolio-header.css?v=20261203visit">
+    <script defer src="assets/js/translations.js?v=20261204portfolio"></script>
 </head>
 <body data-page="home">
+    <div class="site-loader" hidden aria-hidden="true">
+        <div class="site-loader__emblem">
+            <img src="assets/images/logos/web-logo/icon-transparent.png" width="88" height="88" alt="" decoding="async">
+        </div>
+    </div>
     <a class="skip-link" href="#main-content" data-i18n="a11y.skipLink">Skip to main content</a>
     <div class="scroll-progress" aria-hidden="true">
         <div class="scroll-progress-bar"></div>
@@ -143,7 +149,7 @@
                                     <a href="#contact" class="cta-btn cta-utility magnetic-btn" data-i18n="hero.btn.contact">Contact Jason</a>
                                 </div>
                                 <div class="hero-secondary-links">
-                                    <a href="#resume" class="hero-cv-link" data-resume-open data-i18n="hero.cv.link">View CV</a>
+                                    <a href="#resume" class="hero-cv-link" data-resume-open aria-haspopup="dialog" aria-controls="resumeExperience" data-i18n="hero.cv.link">Preview CV</a>
                                     <a href="jase.html" class="hero-jase-link">
                                         <span class="hero-jase-signal" aria-hidden="true"><i></i><i></i><i></i></span>
                                         <span class="hero-jase-copy">
@@ -165,9 +171,9 @@
                                     <strong data-i18n="hero.snapshot.sf.title">SF Supply Chain</strong>
                                     <span class="metric-label" data-i18n="hero.snapshot.sf.desc">Built the DI Galaxy Portal and delivered AI training to 70+ managers.</span>
                                 </a>
-                                <a class="home-snapshot-item" href="#handsel">
-                                    <strong data-i18n="hero.snapshot.handsel.title">C4T Labs · Handsel</strong>
-                                    <span class="metric-label" data-i18n="hero.snapshot.handsel.desc">Helped build Handsel for creator and brand agreements and payments. Handsel was accepted into HKSTP Ideation.</span>
+                                <a class="home-snapshot-item" href="#c4t-labs">
+                                    <strong>C4T Labs</strong>
+                                    <span class="metric-label" data-i18n="hero.snapshot.c4t.desc">Solutions Engineer working across the company’s projects.</span>
                                 </a>
                             </div>
                         </aside>
@@ -252,25 +258,24 @@
                         </div>
                     </div>
 
-                    <div class="timeline-item glass-card editorial-entry" id="handsel">
+                    <div class="timeline-item glass-card editorial-entry" id="c4t-labs">
                         <div class="timeline-badge">
                             <img src="assets/images/logos/c4t-mark.svg" width="985" height="440" alt="" class="company-logo" loading="lazy" decoding="async">
                         </div>
                         <div class="timeline-content">
                             <div class="timeline-header">
                                 <div>
-                                    <h3 data-i18n="exp.handsel.title">Solutions Engineer</h3>
+                                    <h3 id="handsel" data-i18n="exp.c4t.title">Solutions Engineer</h3>
                                     <h4>C4T Labs Limited</h4>
                                     <a class="official-site-button" href="https://www.c4tweb.com/" target="_blank" rel="noopener noreferrer"><span data-i18n="links.c4t">C4T Labs website</span><span data-ui-icon="external" aria-hidden="true"></span></a>
                                 </div>
-                                <span class="timeline-period" data-i18n="exp.handsel.period">Nov 2026 – Present</span>
+                                <span class="timeline-period" data-i18n="exp.c4t.period">Nov 2026 – Present</span>
                             </div>
                             <ul class="timeline-details">
-                                <li data-i18n="exp.handsel.companyWork">Work with the startup team on solution design and development.</li>
+                                <li data-i18n="exp.c4t.scope">I design and develop solutions across the company’s projects and help run the startup with the team.</li>
                             </ul>
                             <div class="timeline-tags">
-                                <a class="official-site-link" href="#handsel-project" data-i18n="exp.handsel.projectLink">View Handsel project</a>
-                                <a class="official-site-link" href="https://www.hkstp.org/en/programmes/ideation" target="_blank" rel="noopener noreferrer" data-i18n="exp.handsel.programmeLink">HKSTP Ideation Programme</a>
+                                <a class="official-site-link" href="#handsel-project" data-i18n="proj.handsel.view">View Handsel project</a>
                             </div>
                         </div>
                     </div>
@@ -399,15 +404,15 @@
                     <article class="project-card glass-card editorial-entry" id="handsel-project">
                         <div class="project-header">
                             <img src="assets/images/logos/c4t-mark.svg" alt="" class="project-logo" loading="lazy" decoding="async">
-                            <span class="project-badge" data-i18n="exp.handsel.programmeLink">HKSTP Ideation Programme</span>
+                            <span class="project-badge" data-i18n="proj.handsel.programme">HKSTP Ideation Programme</span>
                         </div>
                         <h3 data-i18n="proj.handsel.title">Handsel</h3>
                         <p class="project-role" data-i18n="proj.handsel.role">C4T Labs · Product development</p>
                         <p class="project-desc" data-i18n="proj.handsel.desc">Co-developed a platform for creator–brand contracts, milestone tracking, sales reconciliation and payouts.</p>
-                        <p class="project-desc" data-i18n="exp.handsel.work">Built account settings and the deals list, and improved the mobile interface.</p>
-                        <p class="project-desc" data-i18n="proj.handsel.funding">Selected for HKSTP Ideation, starting Jan 2027, with funding of up to HK$100,000.</p>
+                        <p class="project-desc" data-i18n="proj.handsel.work">Built account settings and the deals list, and improved the mobile interface.</p>
+                        <p class="project-desc" data-i18n="proj.handsel.funding">Handsel was selected for HKSTP Ideation, starting January 2027. The programme offers up to HK$100,000 in milestone-based funding.</p>
                         <div class="project-links">
-                            <a href="https://handseltrust.tech/" class="project-link" target="_blank" rel="noopener noreferrer" data-i18n="exp.handsel.productLink">Handsel product</a>
+                            <a href="https://handseltrust.tech/" class="project-link" target="_blank" rel="noopener noreferrer" data-i18n="proj.handsel.productLink">Handsel product</a>
                             <a href="https://devpost.com/software/handsel-14sweo" class="project-link" target="_blank" rel="noopener noreferrer" data-i18n="proj.link.devpost">Devpost</a>
                             <a href="https://www.hkstp.org/en/programmes/ideation" class="official-site-button" target="_blank" rel="noopener noreferrer">
                                 <span data-i18n="proj.handsel.programmeLink">Official HKSTP programme</span>
@@ -423,7 +428,7 @@
                         <h3 data-i18n="proj.fyp.title">Multi-Agent Inventory Decision Support</h3>
                         <p class="project-role" data-i18n="proj.fyp.role">HKUST Final-Year Project · Completed May 2026</p>
                         <p class="project-desc" data-i18n="proj.fyp.desc">Our three-person team built a Docker-deployed system with AutoGen, RAG-based event retrieval, guardrails and traceable decision logs.</p>
-                        <p class="project-desc" data-i18n="proj.fyp.result">In tests using 34,207 sales records, operating cost was 16.9% below the EOQ / ROP baseline. Fill rate was 94.8% against a 95% target.</p>
+                        <p class="project-desc" data-i18n="proj.fyp.result">In a controlled evaluation using 34,207 sales records, operating cost was HK$380,534 versus HK$458,040 for EOQ / ROP, 16.9% lower. Fill rate was 94.8% against a 95% target.</p>
                         <div class="project-tech">
                             <span class="tag" data-i18n="proj.tag.python">Python</span>
                             <span class="tag" data-i18n="proj.tag.multiagent">Multi-Agent AI</span>
@@ -548,7 +553,8 @@
                             <span class="tag">RAG</span>
                             <span class="tag">MCP</span>
                             <span class="tag" data-i18n="skills.ai.llm">LLM Applications</span>
-                            <span class="tag" data-i18n="skills.ai.prompt">Prompt Engineering</span>
+                            <span class="tag">PyTorch</span>
+                            <span class="tag">AutoGen</span>
                         </div>
                     </div>
 
@@ -557,7 +563,7 @@
                         <div class="skill-tags">
                             <span class="tag">Python</span>
                             <span class="tag">R</span>
-                            <span class="tag">SQL</span>
+                            <span class="tag">SQL / SQLite</span>
                             <span class="tag">HTML/CSS/JavaScript</span>
                             <span class="tag">Docker</span>
                             <span class="tag">Git/GitHub</span>
@@ -571,6 +577,7 @@
                             <span class="tag" data-i18n="skills.ops.inventory">Inventory Control</span>
                             <span class="tag" data-i18n="skills.ops.forecasting">Forecasting</span>
                             <span class="tag" data-i18n="skills.ops.optimization">Optimization</span>
+                            <span class="tag">CVXPY</span>
                             <span class="tag" data-i18n="skills.ops.simulation">Simulation</span>
                             <span class="tag" data-i18n="skills.ops.process">Process Improvement</span>
                             <span class="tag" data-i18n="skills.ops.decision">Decision Support</span>
@@ -769,6 +776,11 @@
                     <div class="resume-selector-header">
                         <h2 class="resume-selector-title" id="resumeModalTitle" tabindex="-1" data-i18n="resume.modal.title">Jason Au-Yeung · CV</h2>
                         <p class="resume-selector-note" data-i18n="resume.modal.note">AI and automation · IT and digital transformation</p>
+                        <div class="resume-pdf-actions">
+                            <a href="assets/documents/Jason-Au-Yeung-CV-2027.pdf" download="Jason-Au-Yeung-CV-2027.pdf" data-i18n="resume.downloadPdf">Download CV (PDF)</a>
+                            <a href="assets/documents/Jason-Au-Yeung-CV-2027.pdf" target="_blank" rel="noopener" data-i18n="resume.openPdf">Open PDF</a>
+                            <span data-i18n="resume.pdfInfo">English · 1 page</span>
+                        </div>
                     </div>
                     <div class="resume-cv-grid">
                         <article class="resume-cv-entry">
@@ -783,15 +795,9 @@
                         </article>
                         <article class="resume-cv-entry">
                             <h3>C4T Labs Limited</h3>
-                            <a class="official-site-button" href="https://c4tweb.com/" target="_blank" rel="noopener noreferrer"><span data-i18n="links.c4t">C4T Labs website</span><span data-ui-icon="external" aria-hidden="true"></span></a>
-                            <p><strong data-i18n="exp.handsel.title">Solutions Engineer</strong> · <span data-i18n="exp.handsel.period">Nov 2026 – Present</span></p>
-                            <p data-i18n="exp.handsel.companyWork">Work with the startup team on solution design and development.</p>
-                            <p data-i18n="proj.handsel.funding">Selected for HKSTP Ideation, starting Jan 2027, with funding of up to HK$100,000.</p>
-                            <p>
-                                <a class="official-site-link" href="https://handseltrust.tech/" target="_blank" rel="noopener noreferrer" data-i18n="exp.handsel.productLink">Handsel product</a>
-                                <span aria-hidden="true"> · </span>
-                                <a class="official-site-link" href="https://www.hkstp.org/en/programmes/ideation" target="_blank" rel="noopener noreferrer" data-i18n="exp.handsel.programmeLink">HKSTP Ideation Programme</a>
-                            </p>
+                            <a class="official-site-button" href="https://www.c4tweb.com/" target="_blank" rel="noopener noreferrer"><span data-i18n="links.c4t">C4T Labs website</span><span data-ui-icon="external" aria-hidden="true"></span></a>
+                            <p><strong data-i18n="exp.c4t.title">Solutions Engineer</strong> · <span data-i18n="exp.c4t.period">Nov 2026 – Present</span></p>
+                            <p data-i18n="exp.c4t.scope">I design and develop solutions across the company’s projects and help run the startup with the team.</p>
                         </article>
                         <article class="resume-cv-entry">
                             <h3>HAECO</h3>
@@ -815,7 +821,18 @@
                             <h3 data-i18n="proj.fyp.title">Multi-Agent Inventory Decision Support</h3>
                             <p><strong data-i18n="proj.fyp.role">HKUST Final-Year Project · Completed May 2026</strong></p>
                             <p data-i18n="proj.fyp.desc">Our three-person team built a Docker-deployed system with AutoGen, RAG-based event retrieval, guardrails and traceable decision logs.</p>
-                            <p data-i18n="proj.fyp.result">In tests using 34,207 sales records, operating cost was 16.9% below the EOQ / ROP baseline. Fill rate was 94.8% against a 95% target.</p>
+                            <p data-i18n="proj.fyp.result">In a controlled evaluation using 34,207 sales records, operating cost was HK$380,534 versus HK$458,040 for EOQ / ROP, 16.9% lower. Fill rate was 94.8% against a 95% target.</p>
+                        </article>
+                        <article class="resume-cv-entry">
+                            <h3 data-i18n="proj.handsel.title">Handsel</h3>
+                            <p data-i18n="proj.handsel.desc">Co-developed a platform for creator–brand contracts, milestone tracking, sales reconciliation and payouts.</p>
+                            <p data-i18n="proj.handsel.funding">Handsel was selected for HKSTP Ideation, starting January 2027. The programme offers up to HK$100,000 in milestone-based funding.</p>
+                            <a class="official-site-button" href="https://www.hkstp.org/en/programmes/ideation" target="_blank" rel="noopener noreferrer"><span data-i18n="proj.handsel.programmeLink">Official HKSTP programme</span><span data-ui-icon="external" aria-hidden="true"></span></a>
+                        </article>
+                        <article class="resume-cv-entry">
+                            <h3 data-i18n="proj.energy.title">Electricity Price Forecasting &amp; GPU Scheduling</h3>
+                            <p><strong data-i18n="proj.energy.role">HKUST · Nov 2026</strong></p>
+                            <p data-i18n="proj.energy.desc">Compared FNN, CNN and LSTM forecasts. Built a CVXPY scheduling model and a reusable agent skill to check feasibility and costs.</p>
                         </article>
                         <article class="resume-cv-entry">
                             <h3 data-i18n="edu.title">Education</h3>
@@ -832,7 +849,7 @@
                         </article>
                         <article class="resume-cv-entry">
                             <h3 data-i18n="skills.title">Technical Skills</h3>
-                            <p data-i18n="resume.skills">Python, SQL / SQLite, JavaScript, HTML / CSS and R. LLMs, AI agents, RAG, AutoGen and MCP. Docker, Git and GitHub.</p>
+                            <p data-i18n="resume.skills">Python, SQL / SQLite, R, PyTorch and CVXPY. LLMs, AI agents, RAG and AutoGen. Docker, Git / GitHub and JavaScript, HTML / CSS.</p>
                             <p data-i18n="resume.languages">Cantonese, English and Mandarin</p>
                         </article>
                     </div>
@@ -843,15 +860,15 @@
 
     <script defer src="assets/js/icons.js?v=20261202conversation"></script>
     <script defer src="assets/js/site-core.js?v=20261202conversation"></script>
-    <script defer src="assets/js/search.js?v=20261130phase1"></script>
+    <script defer src="assets/js/search.js?v=20261204portfolio"></script>
     <script defer src="assets/js/main.js?v=20261203lens"></script>
     <script defer src="assets/js/landing-words.js?v=20261201"></script>
     <script defer src="assets/js/animate.js?v=20261203lens"></script>
     <script defer src="assets/js/text-reveal.js?v=20261203lens"></script>
     <script defer src="assets/js/ai-fallback.js?v=20261202fallback"></script>
-    <script defer src="assets/js/assistant-knowledge.js?v=20261202stories"></script>
-    <script defer src="assets/js/assistant-engine.js?v=20261202conversation"></script>
-    <script defer src="assets/js/assistant.js?v=20261203lens"></script>
+    <script defer src="assets/js/assistant-knowledge.js?v=20261204portfolio"></script>
+    <script defer src="assets/js/assistant-engine.js?v=20261204portfolio"></script>
+    <script defer src="assets/js/assistant.js?v=20261204portfolio"></script>
     <script defer src="assets/js/highlight-ask.js"></script>
     <script defer src="assets/js/context-menu.js?v=20261130phase1"></script>
     <script defer src="assets/js/optical-glass.js?v=20261203overview"></script>

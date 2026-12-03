@@ -1,9 +1,9 @@
 {
   "_meta": {
-    "version": "2026-12-01",
-    "description": "Single source of truth for public portfolio content. Earlier education is published only as a compact Data Science disclosure; institution and credential details are intentionally excluded from the deployable website.",
+    "version": "2026-12-04",
+    "description": "Public portfolio content aligned to Jason’s 2027 CV.",
     "languages": ["en", "zh-TW", "zh-CN", "es"],
-    "last_updated": "2026-12-01T23:53:18+08:00"
+    "last_updated": "2026-12-04"
   },
 
   "profile": {
@@ -33,7 +33,7 @@
         "dates": "Nov 2026 – Present",
         "meta": "",
         "bullets": [
-          "Work with the startup team on solution design and development."
+          "I design and develop solutions across the company’s projects and help run the startup with the team."
         ],
         "tags": [
           "Solution design",
@@ -45,7 +45,7 @@
         "dates": "2026 年 11 月至今",
         "meta": "",
         "bullets": [
-          "同初創團隊一齊做方案設計同開發。"
+          "我負責公司唔同項目嘅方案設計同開發，亦同團隊一齊處理初創公司嘅日常營運。"
         ],
         "tags": [
           "Solution design",
@@ -57,7 +57,7 @@
         "dates": "2026 年 11 月至今",
         "meta": "",
         "bullets": [
-          "与初创团队一起进行方案设计和开发。"
+          "我负责公司不同项目的方案设计和开发，并与团队一起支持初创公司的日常运营。"
         ],
         "tags": [
           "Solution design",
@@ -69,7 +69,7 @@
         "dates": "Nov. 2026 – actualidad",
         "meta": "",
         "bullets": [
-          "Trabajo con el equipo de la startup en el diseño y desarrollo de soluciones."
+          "Diseño y desarrollo soluciones para distintos proyectos de la empresa y colaboro con el equipo en la gestión diaria de la startup."
         ],
         "tags": [
           "Solution design",
@@ -326,7 +326,7 @@
         "bullets": [
           "Co-developed a platform for creator–brand contracts, milestone tracking, sales reconciliation and payouts.",
           "Built account settings and the deals list, and improved the mobile interface.",
-          "Selected for HKSTP Ideation, starting Jan 2027, with funding of up to HK$100,000."
+          "Handsel was selected for HKSTP Ideation, starting January 2027. The programme offers up to HK$100,000 in milestone-based funding."
         ],
         "tags": [
           "Handsel",
@@ -340,7 +340,7 @@
         "bullets": [
           "共同開發創作者同品牌嘅合作平台，處理合約、里程碑、銷售對帳同付款。",
           "開發帳戶設定同合作項目列表，並改善手機介面。",
-          "入選香港科技園 Ideation 創業計劃，2027 年 1 月開始，資助上限為 10 萬港元。"
+          "Handsel 獲選加入香港科技園 Ideation，2027 年 1 月開始。計劃資助上限為 10 萬港元，按里程碑分期發放。"
         ],
         "tags": [
           "Handsel",
@@ -354,7 +354,7 @@
         "bullets": [
           "共同开发创作者与品牌的合作平台，处理合同、里程碑、销售对账和付款。",
           "开发账户设置和合作项目列表，并改善移动端界面。",
-          "入选香港科技园 Ideation 创业计划，2027 年 1 月开始，资助上限为 10 万港元。"
+          "Handsel 入选香港科技园 Ideation，2027 年 1 月开始。计划资助上限为 10 万港元，按里程碑分期发放。"
         ],
         "tags": [
           "Handsel",
@@ -368,7 +368,7 @@
         "bullets": [
           "Codesarrollé una plataforma para contratos, hitos, conciliación de ventas y pagos entre creadores y marcas.",
           "Desarrollé la configuración de cuentas y la lista de acuerdos, y mejoré la interfaz móvil.",
-          "Seleccionado para el programa Ideation de HKSTP, a partir de enero de 2027, con financiación de hasta 100.000 HKD."
+          "Handsel fue seleccionado para HKSTP Ideation, con inicio en enero de 2027. El programa ofrece hasta 100.000 HKD de financiación por hitos."
         ],
         "tags": [
           "Handsel",
@@ -526,30 +526,30 @@
 
   "skills": {
     "en": [
-      "AI Engineering: AI agents, multi-agent systems, RAG, AutoGen, MCP, LLM applications, prompt engineering",
+      "AI Engineering: AI agents, multi-agent systems, RAG, AutoGen, PyTorch, LLM applications",
       "Programming & Data: Python, R, SQL/SQLite, HTML/CSS/JavaScript",
-      "Operations & Analytics: inventory control, forecasting, optimization, simulation, process improvement, decision support",
+      "Operations & Analytics: inventory control, forecasting, optimisation with CVXPY, simulation, process improvement, decision support",
       "Tools: Docker, Git/GitHub, AWS Q Developer, Kiro AI, Adobe Creative Suite",
       "Languages: Cantonese (native), English, Mandarin"
     ],
     "zh-TW": [
-      "AI 工程：AI 智能體、多智能體系統、RAG、AutoGen、MCP、大型語言模型應用、提示工程",
+      "AI 工程：AI 智能體、多智能體系統、RAG、AutoGen、PyTorch、大型語言模型應用",
       "編程及數據：Python、R、SQL/SQLite、HTML/CSS/JavaScript",
-      "營運及分析：庫存控制、預測、優化、模擬、流程改善、決策支援",
+      "營運及分析：庫存控制、預測、CVXPY 優化、模擬、流程改善、決策支援",
       "工具：Docker、Git/GitHub、AWS Q Developer、Kiro AI、Adobe Creative Suite",
       "語言：廣東話（母語）、英語、普通話"
     ],
     "zh-CN": [
-      "AI 工程：AI 智能体、多智能体系统、RAG、AutoGen、MCP、大型语言模型应用、提示工程",
+      "AI 工程：AI 智能体、多智能体系统、RAG、AutoGen、PyTorch、大型语言模型应用",
       "编程及数据：Python、R、SQL/SQLite、HTML/CSS/JavaScript",
-      "运营及分析：库存控制、预测、优化、模拟、流程改进、决策支持",
+      "运营及分析：库存控制、预测、CVXPY 优化、模拟、流程改进、决策支持",
       "工具：Docker、Git/GitHub、AWS Q Developer、Kiro AI、Adobe Creative Suite",
       "语言：粤语（母语）、英语、普通话"
     ],
     "es": [
-      "Ingeniería de IA: agentes de IA, sistemas multi-agente, RAG, AutoGen, MCP, aplicaciones LLM, ingeniería de prompts",
+      "Ingeniería de IA: agentes de IA, sistemas multi-agente, RAG, AutoGen, PyTorch, aplicaciones LLM",
       "Programación y Datos: Python, R, SQL/SQLite, HTML/CSS/JavaScript",
-      "Operaciones y Analítica: control de inventario, pronósticos, optimización, simulación, mejora de procesos, soporte de decisiones",
+      "Operaciones y Analítica: control de inventario, pronósticos, optimización con CVXPY, simulación, mejora de procesos, soporte de decisiones",
       "Herramientas: Docker, Git/GitHub, AWS Q Developer, Kiro AI, Adobe Creative Suite",
       "Idiomas: Cantonés (nativo), Inglés, Mandarín"
     ]

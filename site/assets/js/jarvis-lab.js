@@ -29,6 +29,8 @@ const elements = {
   glitterCanvas: $('#glitterCanvas'),
   caption: $('#captionText'),
   entryActions: $('#entryActions'),
+  visitPurposePanel: $('#visitPurpose'),
+  visitFocusPanel: $('#visitFocus'),
   guideButton: $('#guideButton'),
   backLink: $('.lab-back'),
   purposePanel: $('#purposePanel'),
@@ -134,6 +136,8 @@ const state = {
   language: supportedLanguages.includes(savedPrefs.language) ? savedPrefs.language : normalizeLanguage(runtimeLanguage),
   voice: savedPrefs.voice === true,
   voiceProfile: ['auto', 'feminine', 'masculine'].includes(savedPrefs.voiceProfile) ? savedPrefs.voiceProfile : 'auto',
+  visitPurpose: '',
+  visitFocus: '',
   tailored: false,
   questionLed: false,
   route: [],
@@ -284,6 +288,7 @@ const localized = (value, fallback = '') => {
 };
 
 const ui = (key) => story.ui[state.language]?.[key] || story.ui.en[key] || key;
+const visitPromptText = () => ui(state.visitPurpose ? 'visitPrompt' : 'welcome');
 
 const syncRouteLabels = () => {
   elements.routeMeta.hidden = !state.route.length;
@@ -418,6 +423,7 @@ const scheduleIdleNudge = () => {
     const stillAtEntry = !state.route.length
       && !state.nodeId
       && !state.branch
+      && !state.visitPurpose
       && document.activeElement !== elements.interruptInput
       && elements.purposePanel.hidden
       && !elements.entryActions.hidden
@@ -1380,6 +1386,8 @@ class ParticleOrb {
   }
 
   showTopicWord(text, followShape = 'sphere', options = {}) {
+    window.clearTimeout(this.openingTimer);
+    this.openingTimer = null;
     window.clearTimeout(this.topicWordTimer);
     this.topicWordTimer = null;
     if (reducedMotion || !text) {
@@ -1455,9 +1463,9 @@ class ParticleOrb {
       onComplete?.();
       return 180;
     }
-    const assembleMs = 1100;
-    const holdMs = 2400;
-    const morphMs = 1050;
+    const assembleMs = 760;
+    const holdMs = 720;
+    const morphMs = 720;
     const wordTarget = this.createWordTarget(text);
     this.wordMode = true;
     this.interactionReady = false;
@@ -1475,7 +1483,7 @@ class ParticleOrb {
     }
     this.assembleFromField();
     this.topicWordTimer = window.setTimeout(() => {
-      this.setShape('sphere', morphMs / 1000);
+      this.setShape('hand', morphMs / 1000);
       this.topicWordTimer = null;
     }, assembleMs + holdMs);
     const total = assembleMs + holdMs + morphMs;
@@ -1483,7 +1491,7 @@ class ParticleOrb {
       this.wordMode = false;
       this.interactionReady = true;
       delete document.body.dataset.jaseWord;
-      document.body.dataset.jaseShape = 'sphere';
+      this.setNarrativeShape('sphere');
       this.openingTimer = null;
       onComplete?.();
     }, total);
@@ -1874,11 +1882,10 @@ const playEntryTransition = () => {
   document.body.dataset.jaseEntry = reducedMotion ? 'reduced' : 'energy-core';
   document.body.classList.add('is-jase-entering');
   glitter.setCaptureEnabled(false);
-  const duration = orb.playOpeningSequence('JASE', () => {
+  const duration = orb.playOpeningSequence(ui('orbHello'));
+  window.setTimeout(() => {
     glitter.setCaptureEnabled(true);
     glitter.boost(1800);
-  });
-  window.setTimeout(() => {
     document.body.classList.remove('is-jase-entering');
     document.body.dataset.jaseEntry = 'ready';
   }, duration);
@@ -1933,8 +1940,6 @@ const updateLanguage = () => {
     elements.chapter.textContent = ui('stageKicker');
     elements.stageTitle.textContent = ui('stageTitle');
     elements.stageLead.textContent = ui('stageLead');
-    const loadingLabel = $('.lab-loading p');
-    if (loadingLabel) loadingLabel.textContent = ui('loading');
   }
   syncRouteLabels();
   if (!elements.purposePanel.hidden && story.nodes[state.nodeId]?.contact) renderContactChoices();
@@ -1968,7 +1973,7 @@ const applyLanguageSelection = (language) => {
     showNode(state.nodeId, { branch: state.branch });
   } else {
     state.nodeToken += 1;
-    typeCaption(ui('welcome'), state.nodeToken, 'welcome');
+    typeCaption(visitPromptText(), state.nodeToken, 'welcome', { immediate: true });
     elements.stageTitle.textContent = ui('stageTitle');
     elements.stageLead.textContent = ui('stageLead');
   }
@@ -2347,7 +2352,7 @@ const renderContactChoices = () => {
   setHidden(elements.purposePanel, false);
 };
 
-const showNode = async (nodeId, { branch = false } = {}) => {
+const showNode = async (nodeId, { branch = false, focusChapter = false } = {}) => {
   const node = story.nodes[nodeId];
   if (!node) return;
   clearStoryTimer();
@@ -2384,6 +2389,7 @@ const showNode = async (nodeId, { branch = false } = {}) => {
   setHidden(elements.returnButton, !branch);
   if (!node.contact) setHidden(elements.purposePanel, true);
   syncStoryControls();
+  if (focusChapter) elements.cardTitle.focus({ preventScroll: true });
 
   await typeCaption(localized(node.narration), token, node.tone, { syncEvidence: true });
   if (token !== state.nodeToken) return;
@@ -2410,24 +2416,60 @@ const previousChapter = () => {
   showNode(state.route[state.index]);
 };
 
-const startGuide = () => {
-  state.route = [...story.overview];
+const buildTour = ({ purpose, focus, anchor } = {}) => {
+  const mode = purpose === 'explore' ? 'explore' : 'hiring';
+  const anchorCard = story.tourCards[anchor];
+  const ranked = Object.entries(story.tourCards)
+    .filter(([, card]) => anchor || !focus || card.topics.includes(focus))
+    .map(([id, card]) => {
+      const sameGroup = anchorCard?.group === card.group;
+      const related = anchorCard?.topics.some(topic => card.topics.includes(topic));
+      const score = card[mode] + (sameGroup ? 30 : related ? 16 : 0) + (card.topics.includes(focus) ? 8 : 0);
+      return { id, group: card.group, score };
+    })
+    .sort((a, b) => b.score - a.score);
+
+  const route = anchor ? [anchor] : mode === 'hiring' ? ['profile'] : [];
+  for (const { id, group } of ranked) {
+    if (route.length >= 4) break;
+    if (route.includes(id)) continue;
+    const seats = route.filter(chapter => story.tourCards[chapter]?.group === group).length;
+    const capacity = (focus === 'startup' && group === 'handsel') || anchorCard?.group === group ? 2 : 1;
+    if (seats < capacity) route.push(id);
+  }
+  return [...route, 'contact'];
+};
+
+const showVisitPrompt = ({ focus = false } = {}) => {
+  const choosingTopic = Boolean(state.visitPurpose);
+  setHidden(elements.visitPurposePanel, choosingTopic);
+  setHidden(elements.visitFocusPanel, !choosingTopic);
+  if (focus) {
+    const panel = choosingTopic ? elements.visitFocusPanel : elements.visitPurposePanel;
+    panel.querySelector('button').focus({ preventScroll: true });
+  }
+  typeCaption(visitPromptText(), ++state.nodeToken, 'welcome', { immediate: true });
+  if (choosingTopic) orb.showTopicWord(ui('orbFocus'), 'ring', { assembleMs: 540, holdMs: 760 });
+};
+
+const startGuide = (focus = '') => {
+  state.visitFocus = focus;
+  state.route = buildTour({ purpose: state.visitPurpose, focus });
   state.index = 0;
   state.resumeIndex = null;
-  state.tailored = false;
+  state.tailored = Boolean(focus);
   state.questionLed = false;
   state.visitedChapters.clear();
   state.paused = reducedMotion;
   setHidden(elements.entryActions, true);
-  showNode(state.route[0]);
-  elements.interruptInput.focus({ preventScroll: true });
+  showNode(state.route[0], { focusChapter: true });
 };
 
 const adaptRoute = (target) => {
   if (!story.nodes[target] || target === 'contact') return;
-  const preferred = [target, ...(story.relatedChapters[target] || [])];
+  const proposed = buildTour({ purpose: state.visitPurpose, focus: state.visitFocus, anchor: target });
   if (!state.route.length || state.questionLed || state.route[state.index] === 'contact') {
-    state.route = [...new Set([...preferred, 'contact'])];
+    state.route = proposed;
     state.index = 0;
     state.resumeIndex = 1;
     state.questionLed = true;
@@ -2437,7 +2479,9 @@ const adaptRoute = (target) => {
     // requested topic and its related chapters before the remaining stops.
     const earlier = state.route.slice(0, state.index + 1);
     const remaining = state.route.slice(state.index + 1).filter(id => id !== 'contact');
-    state.route = [...new Set([...earlier, ...preferred, ...remaining, 'contact'])];
+    const preferred = proposed.slice(0, 2);
+    const upcoming = [...new Set([...preferred, ...remaining])].filter(id => !earlier.includes(id));
+    state.route = [...earlier, ...upcoming.slice(0, Math.max(3, remaining.length)), 'contact'];
     state.resumeIndex = state.index;
   }
   state.tailored = true;
@@ -2632,7 +2676,8 @@ const assistantEntriesTarget = (entries = []) => {
     ...(entry?.keywords || []),
     ...(entry?.aliases || [])
   ]).filter(Boolean).join(' ').toLowerCase();
-  if (/handsel|c4t/.test(evidenceText)) return 'handsel';
+  if (/handsel/.test(evidenceText)) return 'handsel';
+  if (/c4t/.test(evidenceText)) return 'c4t';
   if (/sf_supply|dhl|supply chain/.test(evidenceText)) return 'sf';
   if (/hackathon|bay_system|grand prize|aws/.test(evidenceText)) return 'aws';
   if (/haeco|coop|aviation/.test(evidenceText)) return 'haeco';
@@ -2650,8 +2695,9 @@ const cleanAssistantText = (text) => String(text || '')
   .replace(/\s{2,}/g, ' ')
   .trim();
 
-const chapterTopics = { aws: 'aws_hackathon', 'aws-project': 'aws_hackathon', sf: 'sf_supply_chain', inventory: 'fyp_project', haeco: 'haeco', handsel: 'handsel_project' };
-const topicChapters = { aws_hackathon: 'aws-project', sf_supply_chain: 'sf', fyp_project: 'inventory', haeco: 'haeco', handsel_project: 'handsel', education_hkust: 'profile', availability: 'contact' };
+const chapterTopics = { aws: 'aws_hackathon', 'aws-project': 'aws_hackathon', sf: 'sf_supply_chain', inventory: 'fyp_project', haeco: 'haeco', c4t: 'c4t_labs', handsel: 'handsel_project', ideation: 'handsel_project', procurement: 'sf_supply_chain', energy: 'energy_project' };
+const topicChapters = { aws_hackathon: 'aws-project', sf_supply_chain: 'sf', fyp_project: 'inventory', haeco: 'haeco', c4t_labs: 'c4t', handsel_project: 'handsel', education_hkust: 'profile', availability: 'contact', energy_project: 'energy', skills_summary: 'skills' };
+const detailChapters = { handselFunding: 'ideation', sfProcurement: 'procurement' };
 
 const setQuestionEvidence = (reply) => {
   const link = reply?.source;
@@ -2671,7 +2717,7 @@ const getBasicAssistantResponse = (question) => {
   const verified = basicAssistant.engine?.verifiedPortfolioReply(question, state.language, previousTopic);
   if (verified) return {
     answer: verified.text,
-    target: topicChapters[verified.topic] || findIntent(question),
+    target: detailChapters[verified.detail] || topicChapters[verified.topic] || findIntent(question),
     topic: verified.topic,
     source: verified.actions[0]?.link,
     verified: true
@@ -2878,10 +2924,10 @@ const returnToStory = () => {
   const targetIndex = Number.isInteger(state.resumeIndex) ? state.resumeIndex : state.index;
   state.index = clamp(targetIndex, 0, state.route.length - 1);
   state.resumeIndex = null;
-  if (document.activeElement === elements.returnButton) elements.interruptInput.focus({ preventScroll: true });
+  const focusChapter = document.activeElement === elements.returnButton;
   setHidden(elements.returnButton, true);
   setHidden(elements.storyControls, false);
-  showNode(state.route[state.index]);
+  showNode(state.route[state.index], { focusChapter });
 };
 
 const restartGuide = () => {
@@ -2894,6 +2940,8 @@ const restartGuide = () => {
     elements.interruptInput.disabled = false;
   }
   state.nodeToken += 1;
+  state.visitPurpose = '';
+  state.visitFocus = '';
   state.route = [];
   state.index = -1;
   state.nodeId = null;
@@ -2916,8 +2964,7 @@ const restartGuide = () => {
   elements.counterTotal.textContent = '00';
   applyTone('welcome', { showLabel: false });
   updateLanguage();
-  typeCaption(ui('welcome'), state.nodeToken, 'welcome');
-  elements.guideButton.focus({ preventScroll: true });
+  showVisitPrompt({ focus: true });
 };
 
 const updateAliveProgress = (progress = {}) => {
@@ -3322,7 +3369,17 @@ const bindEvents = () => {
       browsePortfolio(link.href);
     });
   };
-  elements.guideButton.addEventListener('click', startGuide);
+  elements.guideButton.addEventListener('click', () => startGuide());
+  elements.entryActions.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.dataset.visitPurpose || button.hasAttribute('data-visit-back')) {
+      state.visitPurpose = button.dataset.visitPurpose || '';
+      showVisitPrompt({ focus: true });
+    } else if (button.dataset.visitFocus) {
+      startGuide(button.dataset.visitFocus);
+    }
+  });
   bindEnergyExit(elements.backLink);
   bindEnergyExit(elements.cardLink);
   elements.purposeOptions.addEventListener('click', (event) => {

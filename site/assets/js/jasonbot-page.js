@@ -411,7 +411,7 @@
     if (!reply) return null;
     const sources = (reply.actions || [])
       .filter(action => action?.link)
-      .map(action => ({ display: action.text, action: 'open-url', url: action.link }));
+      .map(action => ({ display: action.text, action: 'open-url', url: action.link, external: action.external === true }));
     return {
       text: reply.text, suggestions: [...sources, ...(reply.suggestions || [])].slice(0, 5),
       lang, topic: reply.topic || '', verified: reply.verified === true, unanswered: reply.unanswered === true
@@ -620,8 +620,25 @@
     const wrap = document.createElement('div');
     wrap.className = 'jb-msg-suggestions';
     suggestions.forEach(q => {
+      if (q?.action === 'open-url') {
+        const url = String(q.url || '');
+        const local = /^(?:[a-z0-9-]+\.html)(?:#[\w-]+)?$/i.test(url);
+        const programme = q.external && url === 'https://www.hkstp.org/en/programmes/ideation';
+        if (!local && !programme) return;
+        const link = document.createElement('a');
+        link.className = 'jb-msg-suggest-btn';
+        link.href = url;
+        link.textContent = q.display;
+        if (programme) {
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+        }
+        wrap.appendChild(link);
+        return;
+      }
       const btn = document.createElement('button');
       btn.className = 'jb-msg-suggest-btn';
+      btn.type = 'button';
       btn.textContent = typeof q === 'string' ? q : (q.display || q.response || q);
       btn.addEventListener('click', () => {
         if (q && typeof q === 'object' && q.action === 'open-contact') {
@@ -630,11 +647,6 @@
         }
         if (q && typeof q === 'object' && q.action === 'open-search') {
           document.getElementById('siteSearchToggle')?.click();
-          return;
-        }
-        if (q && typeof q === 'object' && q.action === 'open-url') {
-          const url = String(q.url || '');
-          if (/^(?:[a-z0-9-]+\.html)(?:#[\w-]+)?$/i.test(url)) window.location.href = url;
           return;
         }
         sendMessage(btn.textContent);

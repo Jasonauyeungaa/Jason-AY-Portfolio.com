@@ -206,3 +206,15 @@ body[data-page="home"] .home-snapshot-item:hover strong {
   .portfolio-brand-label { font-size: 0.81rem; }
   .portfolio-brand { gap: 0.3rem; }
 }
+
+@media (pointer: coarse) {
+  html,
+  body[data-page],
+  :is(.coverflow-track, .side-menu-panel, .resume-modal-shell, .chat-window, .jb-chat-messages, .story-map__panel) {
+    touch-action: manipulation;
+  }
+
+  body[data-page] :is(input:not([type]), input[type="text"], input[type="search"], input[type="email"], input[type="tel"], textarea, select) {
+    font-size: max(16px, 1em);
+  }
+}

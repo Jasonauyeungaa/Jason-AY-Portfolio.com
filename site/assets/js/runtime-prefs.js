@@ -156,4 +156,32 @@
   runtimePrefs.language = root.lang;
   runtimePrefs.theme = root.getAttribute('data-theme');
   runtimePrefs.botMode = supportedBotModes.has(storedPrefs.botMode) ? storedPrefs.botMode : 'instant';
+
+  // Keep a first-visit cover only while the initial page is being prepared.
+  const navigation = performance.getEntriesByType('navigation')[0];
+  if (!document.currentScript?.hasAttribute('data-site-loader') || location.hash || (navigation && navigation.type !== 'navigate')) return;
+
+  root.dataset.siteLoading = '';
+  const listeners = new AbortController();
+  const once = { once: true, signal: listeners.signal };
+  const finishLoading = () => {
+    delete root.dataset.siteLoading;
+    clearTimeout(deadline);
+    listeners.abort();
+  };
+  const deadline = setTimeout(finishLoading, 1400);
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const hero = document.querySelector('main img[fetchpriority="high"]');
+    if (!hero || hero.complete) {
+      finishLoading();
+      return;
+    }
+    hero.addEventListener('load', finishLoading, once);
+    hero.addEventListener('error', finishLoading, once);
+  }, once);
+
+  document.addEventListener('focusin', finishLoading, once);
+  window.addEventListener('pointerdown', finishLoading, once);
+  window.addEventListener('pagehide', finishLoading, once);
 })();

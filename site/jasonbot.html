@@ -13,7 +13,8 @@
     <link rel="icon" type="image/png" sizes="512x512" href="assets/images/logos/web-logo/favicon-512.png">
     <link rel="shortcut icon" href="assets/images/logos/web-logo/favicon.ico">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/images/logos/web-logo/apple-touch-icon.png">
-    <script src="assets/js/runtime-prefs.js"></script>
+    <link rel="stylesheet" href="assets/css/site-loader.css?v=20261204">
+    <script src="assets/js/runtime-prefs.js?v=20261204loading" data-site-loader></script>
     <title>Jason Bot — Portfolio Agent</title>
     <meta name="description" content="Ask Jason Bot to find verified portfolio evidence, compare projects, prepare a recruiter brief or help you contact Jason Au-Yeung.">
     <meta property="og:type" content="website">
@@ -34,9 +35,14 @@
     <link rel="stylesheet" href="assets/css/spectral.css?v=20261201navfix">
     <link rel="stylesheet" href="assets/css/jasonbot.css?v=20261203lens">
     <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261203flush">
-    <link rel="stylesheet" href="assets/css/portfolio-header.css?v=20261203flush">
+    <link rel="stylesheet" href="assets/css/portfolio-header.css?v=20261203visit">
 </head>
 <body data-page="jasonbot">
+    <div class="site-loader" hidden aria-hidden="true">
+        <div class="site-loader__emblem">
+            <img src="assets/images/logos/web-logo/icon-transparent.png" width="88" height="88" alt="" decoding="async">
+        </div>
+    </div>
     <span class="glass-public-backdrop" id="jbChromeGlassBackdrop" data-glass-backdrop data-glass-chrome-backdrop aria-hidden="true"></span>
     <a class="skip-link" href="#jbMain" data-i18n="a11y.skipLink">Skip to main content</a>
     <header class="site-header">
@@ -232,16 +238,16 @@
         </div>
     </section>
 
-    <script src="assets/js/translations.js?v=20261203lens"></script>
+    <script src="assets/js/translations.js?v=20261204portfolio"></script>
     <script defer src="assets/js/icons.js?v=20261202conversation"></script>
     <script defer src="assets/js/site-core.js?v=20261202conversation"></script>
-    <script defer src="assets/js/search.js?v=20261130phase1"></script>
+    <script defer src="assets/js/search.js?v=20261204portfolio"></script>
     <script defer src="assets/js/main.js?v=20261203lens"></script>
     <script defer src="assets/js/ai-fallback.js?v=20261202fallback"></script>
-    <script defer src="assets/js/assistant-knowledge.js?v=20261202stories"></script>
-    <script defer src="assets/js/assistant-engine.js?v=20261202conversation"></script>
-    <script defer src="assets/js/assistant.js?v=20261203lens"></script>
-    <script defer src="assets/js/jasonbot-page.js?v=20261203lens"></script>
+    <script defer src="assets/js/assistant-knowledge.js?v=20261204portfolio"></script>
+    <script defer src="assets/js/assistant-engine.js?v=20261204portfolio"></script>
+    <script defer src="assets/js/assistant.js?v=20261204portfolio"></script>
+    <script defer src="assets/js/jasonbot-page.js?v=20261203visit"></script>
     <script defer src="assets/js/highlight-ask.js"></script>
     <script defer src="assets/js/context-menu.js?v=20261130phase1"></script>
     <script defer src="assets/js/optical-glass.js?v=20261203overview"></script>

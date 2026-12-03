@@ -240,6 +240,26 @@
       suggestionKeywords: ['HAECO', 'Co-op', 'ITSO', 'Speedy Group', 'Asset Management']
     });
 
+    addEntry(entries, {
+      lang,
+      pageId: 'home',
+      href: 'index.html#c4t-labs',
+      heading: 'C4T Labs',
+      textParts: [t('exp.c4t.title', 'Solutions Engineer'), t('exp.c4t.period', ''), t('exp.c4t.scope', '')],
+      suggestionKeywords: ['C4T Labs', t('exp.c4t.title', 'Solutions Engineer')],
+      aliases: ['C4T', 'Solutions Engineer', '解決方案工程師', '解决方案工程师', 'Ingeniero de soluciones']
+    });
+
+    addEntry(entries, {
+      lang,
+      pageId: 'home',
+      href: 'index.html#handsel-project',
+      heading: t('proj.handsel.title', 'Handsel'),
+      textParts: [t('proj.handsel.desc', ''), t('proj.handsel.work', ''), t('proj.handsel.funding', '')],
+      suggestionKeywords: ['Handsel', t('proj.handsel.programme', 'HKSTP Ideation Programme')],
+      aliases: ['HKSTP', 'Ideation', '科技園', '科技园', '信約', '信约']
+    });
+
     [
       ['#portal', 'sf.workstreams.portal', 'DI Galaxy Portal', ['DI Galaxy', 'AI agent platform', '智能體平台', '智能体平台']],
       ['#procurement', 'sf.workstreams.procurement', 'Procurement AI Agent', ['Procurement AI', 'RFQ', '採購智能體', '采购智能体']],

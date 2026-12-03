@@ -10,23 +10,29 @@
     <meta name="robots" content="noindex, nofollow">
     <link rel="icon" type="image/png" sizes="32x32" href="assets/images/logos/web-logo/favicon.png">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/images/logos/web-logo/apple-touch-icon.png">
-    <script src="assets/js/runtime-prefs.js?v=20261202conversation"></script>
+    <link rel="stylesheet" href="assets/css/site-loader.css?v=20261204">
+    <script src="assets/js/runtime-prefs.js?v=20261204loading" data-site-loader></script>
     <title>JASE | Jason Au-Yeung</title>
-    <link rel="stylesheet" href="assets/css/jarvis-lab.css?v=20261203plain">
+    <link rel="stylesheet" href="assets/css/jarvis-lab.css?v=20261204portfolio">
     <link rel="stylesheet" href="assets/css/spectral.css?v=20261201navfix">
     <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261203flush">
-    <link rel="stylesheet" href="assets/css/portfolio-header.css?v=20261203flush">
+    <link rel="stylesheet" href="assets/css/portfolio-header.css?v=20261203visit">
     <script src="assets/vendor/gsap-3.15.0.min.js" defer></script>
     <script src="assets/js/site-core.js?v=20261202conversation" defer></script>
     <script defer src="assets/js/ai-fallback.js?v=20261202fallback"></script>
-    <script src="assets/js/assistant-knowledge.js?v=20261202stories" defer></script>
-    <script src="assets/js/assistant-engine.js?v=20261202conversation" defer></script>
-    <script src="assets/js/jarvis-story-data.js?v=20261203tour" defer></script>
-    <script src="assets/js/jarvis-i18n.js?v=20261203tour" defer></script>
+    <script src="assets/js/assistant-knowledge.js?v=20261204portfolio" defer></script>
+    <script src="assets/js/assistant-engine.js?v=20261204portfolio" defer></script>
+    <script src="assets/js/jarvis-story-data.js?v=20261204portfolio" defer></script>
+    <script src="assets/js/jarvis-i18n.js?v=20261204portfolio" defer></script>
     <script defer src="assets/js/optical-glass.js?v=20261203overview"></script>
-    <script type="module" src="assets/js/jarvis-lab.js?v=20261203tour"></script>
+    <script type="module" src="assets/js/jarvis-lab.js?v=20261204portfolio"></script>
 </head>
 <body data-page="jarvis-lab">
+    <div class="site-loader site-loader--jase lab-loading" id="labLoading" hidden aria-hidden="true">
+        <div class="site-loader__emblem">
+            <img src="assets/images/logos/web-logo/icon-transparent.png" width="88" height="88" alt="" decoding="async">
+        </div>
+    </div>
     <a class="skip-link" href="#jarvisStage">Skip to JASE</a>
 
     <div class="lab-atmosphere" aria-hidden="true">
@@ -128,7 +134,7 @@
                         <span class="evidence-media__brand" id="cardMediaBrand" aria-hidden="true"></span>
                     </span>
                 </figure>
-                <h2 id="cardTitle">A practical bridge between AI and operations.</h2>
+                <h2 id="cardTitle" tabindex="-1">Jason Au-Yeung</h2>
                 <p id="cardBody"></p>
                 <dl class="evidence-metrics" id="cardMetrics"></dl>
                 <a class="evidence-link" id="cardLink" href="index.html">
@@ -143,15 +149,22 @@
         <section class="conversation-dock" id="conversationDock" aria-label="JASE conversation">
             <div class="caption-block" aria-live="polite" aria-atomic="true">
                 <span class="caption-speaker">JASE</span>
-                <p class="caption-text" id="captionText">Start with a short tour, or ask about something you’re interested in.</p>
+                <p class="caption-text" id="captionText">Hi, I’m JASE. What brings you here?</p>
                 <span class="caption-caret" aria-hidden="true"></span>
             </div>
 
             <div class="entry-actions" id="entryActions">
-                <button class="primary-action" id="guideButton" type="button">
-                    <span data-ui="guide">Start the tour</span>
-                    <span aria-hidden="true">&#8594;</span>
-                </button>
+                <div class="visit-choices" id="visitPurpose" role="group" aria-labelledby="captionText">
+                    <button type="button" class="text-action" data-visit-purpose="hiring" data-ui="visitHiring">I’m hiring</button>
+                    <button type="button" class="text-action" data-visit-purpose="explore" data-ui="visitExplore">I’m exploring</button>
+                    <button type="button" class="text-action" id="guideButton" data-ui="guide">Quick tour</button>
+                </div>
+                <div class="visit-choices" id="visitFocus" role="group" aria-labelledby="captionText" hidden>
+                    <button type="button" class="text-action" data-visit-focus="engineering" data-ui="visitEngineering">AI and engineering</button>
+                    <button type="button" class="text-action" data-visit-focus="operations" data-ui="visitOperations">Operations</button>
+                    <button type="button" class="text-action" data-visit-focus="startup" data-ui="visitStartup">Startup work</button>
+                    <button type="button" class="text-action" data-visit-back data-ui="previous">Back</button>
+                </div>
             </div>
 
             <div class="purpose-panel" id="purposePanel" hidden>
@@ -334,11 +347,6 @@
             </div>
         </div>
     </section>
-
-    <div class="lab-loading" id="labLoading" aria-live="polite">
-        <span class="lab-loading__mark" aria-hidden="true"></span>
-        <p>Forming JASE</p>
-    </div>
 
     <noscript><div class="noscript-note">JASE needs JavaScript. You can still <a href="index.html">browse Jason's portfolio</a>.</div></noscript>
 </body>

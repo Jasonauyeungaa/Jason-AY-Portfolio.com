@@ -1,6 +1,14 @@
 window.JASON_ASSISTANT_KNOWLEDGE = {
   "version": 5,
   "focusedReplies": {
+    "technicalSkills": {
+      "topic": "skills_summary",
+      "source": "index.html#skills",
+      "en": "Jason’s CV lists Python, SQL/SQLite and R for data work, PyTorch and CVXPY for modelling and optimisation, and AutoGen, RAG, Docker and Git for AI development. He used CVXPY in the GPU scheduling project.",
+      "zh-TW": "Jason 嘅履歷列出 Python、SQL／SQLite 同 R 作數據分析，PyTorch 同 CVXPY 作建模及優化，亦有 AutoGen、RAG、Docker 同 Git。佢喺 GPU 排程項目用咗 CVXPY。",
+      "zh-CN": "Jason 的简历列出 Python、SQL／SQLite 和 R 用于数据分析，PyTorch 和 CVXPY 用于建模与优化，以及 AutoGen、RAG、Docker 和 Git。他在 GPU 调度项目中使用了 CVXPY。",
+      "es": "Su CV incluye Python, SQL/SQLite y R para análisis de datos, PyTorch y CVXPY para modelado y optimización, y AutoGen, RAG, Docker y Git para desarrollo. Usó CVXPY en el proyecto de planificación de GPU."
+    },
     "sfTraining": {
       "topic": "sf_supply_chain",
       "source": "sf-supply-chain.html#training",
@@ -34,20 +42,21 @@ window.JASON_ASSISTANT_KNOWLEDGE = {
       "es": "Jason trabajó con tres equipos para definir necesidades operativas, probar soluciones de IA y documentar el trabajo."
     },
     "c4tRole": {
-      "topic": "handsel_project",
-      "source": "index.html#handsel",
-      "en": "Jason has been a Solutions Engineer at the startup C4T Labs Limited since November 2026. For Handsel, he developed account settings and the deals list and improved the mobile interface.",
-      "zh-TW": "Jason 由 2026 年 11 月起喺初創公司 C4T Labs Limited 做 Solutions Engineer。佢為 Handsel 開發帳戶設定同合作項目列表，亦改善咗手機介面。",
-      "zh-CN": "Jason 自 2026 年 11 月起在初创公司 C4T Labs Limited 担任解决方案工程师。他为 Handsel 开发了账号设置及交易列表，并改善了移动界面。",
-      "es": "Jason trabaja como Solutions Engineer en la startup C4T Labs Limited desde noviembre de 2026. En Handsel desarrolló los ajustes de cuenta y la lista de acuerdos, y mejoró la interfaz móvil."
+      "topic": "c4t_labs",
+      "source": "index.html#c4t-labs",
+      "en": "Jason has been a Solutions Engineer at C4T Labs Limited since November 2026. He designs and develops solutions across the company’s projects and helps run the startup with the team.",
+      "zh-TW": "Jason 由 2026 年 11 月起喺 C4T Labs Limited 做解決方案工程師。佢參與公司唔同項目嘅方案設計同開發，亦同團隊一齊處理初創公司嘅日常營運。",
+      "zh-CN": "Jason 自 2026 年 11 月起在 C4T Labs Limited 担任解决方案工程师。他参与公司不同项目的方案设计和开发，并与团队一起支持初创公司的日常运营。",
+      "es": "Jason trabaja como ingeniero de soluciones en C4T Labs Limited desde noviembre de 2026. Diseña y desarrolla soluciones para distintos proyectos de la empresa y colabora con el equipo en la gestión diaria de la startup."
     },
     "handselFunding": {
       "topic": "handsel_project",
       "source": "index.html#handsel-project",
-      "en": "Handsel was selected for HKSTP Ideation, starting in January 2027. The funding support is up to HK$100,000. The portfolio lists the programme’s funding cap.",
-      "zh-TW": "Handsel 獲選加入香港科技園 Ideation，2027 年 1 月開始，資助上限係 10 萬港元。作品集列出嘅係計劃資助上限。",
-      "zh-CN": "Handsel 入选香港科技园 Ideation 计划，2027 年 1 月开始，资助上限为 10 万港元。作品集列出的是计划资助上限。",
-      "es": "Handsel fue seleccionado para HKSTP Ideation, con inicio en enero de 2027. El apoyo puede llegar a 100.000 HKD, que es el importe máximo del programa."
+      "programme": "https://www.hkstp.org/en/programmes/ideation",
+      "en": "Handsel was selected for HKSTP Ideation, starting in January 2027. It is a one-year startup programme with coaching and training. Funding is capped at HK$100,000 and released against milestones. The amount Handsel has actually received is unpublished.",
+      "zh-TW": "Handsel 獲選加入香港科技園 Ideation，2027 年 1 月開始。呢個係為期一年嘅初創計劃，提供指導同培訓，資助上限係 10 萬港元，按里程碑分期發放。Handsel 實際收到嘅金額未有公開。",
+      "zh-CN": "Handsel 入选香港科技园 Ideation 计划，2027 年 1 月开始。该计划为期一年，提供辅导与培训，资助上限为 10 万港元，按里程碑分期发放。Handsel 实际收到的金额尚未公开。",
+      "es": "Handsel fue seleccionado para HKSTP Ideation, que comienza en enero de 2027. El programa dura un año e incluye formación y asesoramiento. El apoyo de hasta 100.000 HKD se abona por hitos. El importe que recibió Handsel no se ha publicado."
     },
     "inventoryResults": {
       "topic": "fyp_project",
@@ -116,6 +125,12 @@ window.JASON_ASSISTANT_KNOWLEDGE = {
         "¿A cuántos gerentes formó Jason?",
         "¿Cómo funciona el agente de compras?"
       ]
+    },
+    "c4t_labs": {
+      "en": ["What did Jason build for Handsel?"],
+      "zh-TW": ["Jason 喺 Handsel 做咗邊部分？"],
+      "zh-CN": ["Jason 为 Handsel 开发了哪些功能？"],
+      "es": ["¿Qué desarrolló Jason para Handsel?"]
     },
     "handsel_project": {
       "en": [
@@ -221,14 +236,14 @@ window.JASON_ASSISTANT_KNOWLEDGE = {
   "careerReplies": {
     "en": {
       "sf_supply_chain": "Jason joined SF Supply Chain’s Digital Intelligence team in June 2026, interned through August and continues part-time. He developed and deployed the internal DI Galaxy Portal, built a Procurement AI Agent that clarifies requirements, researches suppliers and products, compares options and drafts RFQs and emails, worked with three teams on operational AI solutions, and delivered AI training to 70+ managers.",
-      "handsel_project": "At C4T Labs, Jason developed account settings and the deals list for Handsel, and refined the mobile interface. Handsel gives creators and brands a shared record of agreements, milestones, sales and payouts. It was selected for HKSTP Ideation, starting January 2027, with funding of up to HK$100,000.",
+      "handsel_project": "Handsel gives creators and brands one place to manage agreements, milestones, sales reconciliation and payouts. Jason built the account settings and deals list and improved the mobile interface. Handsel was selected for HKSTP Ideation.",
       "energy_project": "In the November 2026 HKUST project, Jason compared FNN, CNN and LSTM electricity price forecasts, built a CVXPY GPU scheduling model, and developed a reusable agent skill for feasibility and cost checks.",
       "fyp_project": "Jason’s HKUST team completed a Docker-deployed multi-agent inventory decision support system in May 2026 using AutoGen, RAG and traceable decision logs. In a controlled evaluation against EOQ/ROP baselines using 34,207 sales records across 50 products and 10 demand scenarios, operating cost was 16.9% lower and the fill rate was 94.8% against a 95% target.",
       "hkust_itso": "Jason has been a student intern at HKUST’s Information Technology Services Office (ITSO) since February 2026. He supports campus Wi-Fi, computer facilities, printing and Duo multi-factor authentication.",
       "speedy_group": "Jason was a part-time IT technician at Speedy Group from July 2021 to June 2026. He provided IT support to schools and contributed to digital media production.",
       "experience_summary": "Jason has been a Solutions Engineer at C4T Labs since November 2026. He also continues part-time with SF Supply Chain’s Digital Intelligence team after his June–August 2026 internship. His HKUST ITSO student internship began in February 2026, his HAECO co-op ran from September 2025 to January 2026, and his part-time IT role at Speedy Group ran from July 2021 to June 2026.",
       "education_hkust": "Jason is pursuing a BEng in Industrial Engineering and Engineering Management at HKUST, with expected graduation in January 2027.",
-      "resume_cv": "Jason’s current CV is available on the portfolio. It follows the site’s language setting.",
+      "resume_cv": "You can preview Jason’s CV on the portfolio and download it as a PDF in English.",
       "openCv": "View CV",
       "openExperience": "View experience",
       "openEducation": "View education",
@@ -237,14 +252,14 @@ window.JASON_ASSISTANT_KNOWLEDGE = {
     },
     "zh-TW": {
       "sf_supply_chain": "Jason 喺 2026 年 6 月加入順豐供應鏈數碼智能團隊，實習至 8 月，其後繼續兼職。佢開發並喺公司內部部署 DI Galaxy Portal，亦建立採購 AI 智能體，協助釐清需求、搜尋供應商同產品、比較選項，以及草擬詢價同電郵。佢同三個團隊設計同測試營運 AI 方案，亦為 70 多位經理提供 AI 培訓。",
-      "handsel_project": "Jason 喺 C4T Labs 開發 Handsel 信約嘅帳戶設定同合作項目列表，並改善手機介面。Handsel 畀創作者同品牌共用一份記錄，追蹤合約、里程碑、銷售同款項。 項目獲選加入香港科技園 Ideation，2027 年 1 月開始，資助上限為 10 萬港元。",
+      "handsel_project": "Handsel 信約畀創作者同品牌喺同一平台管理合約、里程碑、銷售對帳同付款。Jason 開發咗帳戶設定同合作項目列表，亦改善咗手機介面。Handsel 獲選加入香港科技園 Ideation。",
       "energy_project": "喺 2026 年 11 月嘅科大項目，Jason 比較 FNN、CNN 同 LSTM 電價預測，用 CVXPY 建立 GPU 排程模型，亦開發咗可重用嘅智能體技能去檢查可行性同成本。",
       "fyp_project": "Jason 嘅科大團隊喺 2026 年 5 月完成多智能體庫存決策支援系統，用 Docker 部署，並採用 AutoGen、RAG 同可追溯決策記錄。受控評估用咗 34,207 筆銷售記錄，涵蓋 50 種產品同 10 個需求情境。相比 EOQ／ROP 基準，營運成本低 16.9%，需求滿足率係 94.8%，目標係 95%。",
       "hkust_itso": "Jason 由 2026 年 2 月起喺香港科技大學資訊科技服務處（ITSO）擔任學生實習生，支援校園 Wi-Fi、電腦設施、列印服務同 Duo 多重認證。",
       "speedy_group": "Jason 由 2021 年 7 月至 2026 年 6 月喺環速集團擔任兼職 IT 技術員，為學校提供 IT 支援，亦參與數碼媒體製作。",
       "experience_summary": "Jason 由 2026 年 11 月起喺 C4T Labs 做 Solutions Engineer。佢喺 2026 年 6 至 8 月完成順豐供應鏈數碼智能實習，其後留任兼職。佢由 2026 年 2 月起喺科大 ITSO 擔任學生實習生，曾於 2025 年 9 月至 2026 年 1 月在港機實習，亦於 2021 年 7 月至 2026 年 6 月喺環速集團做兼職 IT 技術員。",
       "education_hkust": "Jason 喺香港科技大學修讀工業工程及工程管理工學士，預計 2027 年 1 月畢業。",
-      "resume_cv": "你可以喺作品集查閱 Jason 嘅最新履歷。履歷會按網站語言設定顯示。",
+      "resume_cv": "你可以喺作品集預覽 Jason 嘅履歷，再下載英文 PDF。",
       "openCv": "查看履歷",
       "openExperience": "查看工作經驗",
       "openEducation": "查看學歷",
@@ -253,14 +268,14 @@ window.JASON_ASSISTANT_KNOWLEDGE = {
     },
     "zh-CN": {
       "sf_supply_chain": "Jason 于 2026 年 6 月加入顺丰供应链数字智能团队，实习至 8 月，随后继续兼职。他开发并在公司内部部署了 DI Galaxy Portal，还构建了采购 AI 智能体，用于澄清需求、调研供应商和产品、比较选项以及起草询价和邮件。他与三个团队设计和测试运营 AI 方案，并为 70 多名经理提供 AI 培训。",
-      "handsel_project": "Jason 在 C4T Labs 开发 Handsel 信约的账户设置和合作项目列表，并改善移动端界面。Handsel 为创作者和品牌提供共享记录，用于跟踪协议、里程碑、销售和款项。 项目获选加入香港科技园 Ideation，2027 年 1 月开始，资助上限为 10 万港元。",
+      "handsel_project": "Handsel 信约让创作者和品牌在同一平台管理协议、里程碑、销售对账和付款。Jason 开发了账户设置和合作项目列表，并改善了移动端界面。Handsel 入选香港科技园 Ideation。",
       "energy_project": "在 2026 年 11 月的港科大项目中，Jason 比较 FNN、CNN 和 LSTM 电价预测，用 CVXPY 构建 GPU 调度模型，并开发了可复用的智能体技能来检查可行性和成本。",
       "fyp_project": "Jason 的港科大团队于 2026 年 5 月完成了多智能体库存决策支持系统，采用 Docker 部署，并使用 AutoGen、RAG 和可追溯决策日志。受控评估使用了 34,207 条销售记录，覆盖 50 种产品和 10 种需求情景。相比 EOQ／ROP 基准，运营成本降低 16.9%，需求满足率达到 94.8%，目标为 95%。",
       "hkust_itso": "Jason 自 2026 年 2 月起在香港科技大学资讯科技服务处（ITSO）担任学生实习生，支持校园 Wi-Fi、计算机设施、打印服务和 Duo 多因素认证。",
       "speedy_group": "Jason 于 2021 年 7 月至 2026 年 6 月担任环速集团兼职 IT 技术员，为学校提供 IT 支持，并参与数字媒体制作。",
       "experience_summary": "Jason 自 2026 年 11 月起担任 C4T Labs 的解决方案工程师。他在 2026 年 6 至 8 月完成顺丰供应链数字智能实习，随后继续兼职。他自 2026 年 2 月起在港科大 ITSO 担任学生实习生，曾于 2025 年 9 月至 2026 年 1 月在港机实习，并于 2021 年 7 月至 2026 年 6 月在环速集团兼职担任 IT 技术员。",
       "education_hkust": "Jason 在香港科技大学攻读工业工程及工程管理工学士，预计 2027 年 1 月毕业。",
-      "resume_cv": "你可以在作品集查看 Jason 的最新简历。简历会按网站语言设置显示。",
+      "resume_cv": "你可以在作品集预览 Jason 的简历，再下载英文 PDF。",
       "openCv": "查看简历",
       "openExperience": "查看工作经历",
       "openEducation": "查看学历",
@@ -269,14 +284,14 @@ window.JASON_ASSISTANT_KNOWLEDGE = {
     },
     "es": {
       "sf_supply_chain": "Jason se incorporó al equipo de Inteligencia Digital de SF Supply Chain en junio de 2026. Terminó sus prácticas en agosto y continúa a tiempo parcial. Desarrolló y desplegó internamente DI Galaxy Portal y creó un agente de compras que aclara requisitos, investiga proveedores y productos, compara opciones y redacta solicitudes de cotización y correos. Compartió la responsabilidad de 2 de las 5 iniciativas departamentales de IA y formó a más de 70 gerentes.",
-      "handsel_project": "En C4T Labs, Jason desarrolló la configuración de cuentas y la lista de acuerdos de Handsel, y mejoró la interfaz móvil. Handsel da a creadores y marcas un registro compartido de acuerdos, hitos, ventas y pagos. Fue seleccionado para Ideation de HKSTP, a partir de enero de 2027, con financiación de hasta 100.000 HKD.",
+      "handsel_project": "Handsel permite a creadores y marcas gestionar acuerdos, hitos, conciliación de ventas y pagos en un solo lugar. Jason desarrolló los ajustes de cuenta y la lista de acuerdos y mejoró la interfaz móvil. Handsel fue seleccionado para el programa Ideation de HKSTP.",
       "energy_project": "En el proyecto de HKUST de noviembre de 2026, Jason comparó pronósticos FNN, CNN y LSTM de precios eléctricos, creó un modelo CVXPY de planificación de GPU y desarrolló una habilidad reutilizable para verificar viabilidad y costes.",
       "fyp_project": "En mayo de 2026, el equipo de Jason en HKUST completó un sistema multiagente de apoyo a decisiones de inventario, desplegado con Docker y basado en AutoGen, RAG y registros de decisión trazables. La evaluación controlada frente a las referencias EOQ/ROP usó 34.207 registros de ventas de 50 productos en 10 escenarios de demanda. El coste operativo fue un 16,9 % menor y la tasa de satisfacción de la demanda fue del 94,8 %, con un objetivo del 95 %.",
       "hkust_itso": "Jason es practicante en la Oficina de Servicios de Tecnología de la Información de HKUST (ITSO) desde febrero de 2026. Da soporte al Wi-Fi del campus, las salas de informática, la impresión y la autenticación multifactor con Duo.",
       "speedy_group": "Jason fue técnico de TI a tiempo parcial en Speedy Group de julio de 2021 a junio de 2026. Prestó soporte informático a escuelas y contribuyó a la producción de medios digitales.",
       "experience_summary": "Jason trabaja como Solutions Engineer en C4T Labs desde noviembre de 2026. También sigue a tiempo parcial en Inteligencia Digital de SF Supply Chain tras sus prácticas de junio a agosto de 2026. Empezó sus prácticas en HKUST ITSO en febrero de 2026, pasó por HAECO de septiembre de 2025 a enero de 2026 y trabajó en TI a tiempo parcial en Speedy Group de julio de 2021 a junio de 2026.",
       "education_hkust": "Jason estudia Ingeniería Industrial y Gestión de Ingeniería en HKUST y prevé graduarse en enero de 2027.",
-      "resume_cv": "El CV actualizado de Jason está disponible en el portafolio. Se muestra en el idioma seleccionado en el sitio.",
+      "resume_cv": "Puedes previsualizar el CV de Jason en el portafolio y descargarlo como PDF en inglés.",
       "openCv": "Ver CV",
       "openExperience": "Ver experiencia",
       "openEducation": "Ver formación",
@@ -375,9 +390,10 @@ window.JASON_ASSISTANT_KNOWLEDGE = {
       "type": "section_summary",
       "topic": "experience",
       "title": "Professional Experience",
-      "summary_short": "Jason’s experience covers SF Supply Chain, HAECO, HKUST ITSO and Speedy Group.",
+      "summary_short": "Jason’s experience covers C4T Labs, SF Supply Chain, HAECO, HKUST ITSO and Speedy Group.",
       "summary_long": "Jason has been a Solutions Engineer at C4T Labs since November 2026. He also continues part-time with SF Supply Chain’s Digital Intelligence team after his June–August 2026 internship. His HKUST ITSO student internship began in February 2026, his HAECO co-op ran from September 2025 to January 2026, and his part-time IT role at Speedy Group ran from July 2021 to June 2026.",
       "facts": [
+        "C4T Labs Solutions Engineer: November 2026 to present, with solution design and development across company projects",
         "SF Supply Chain Digital Intelligence: June 2026 to present, internship June to August then part-time",
         "HAECO Transformation and Technology Co-op: September 2025 to January 2026",
         "HKUST ITSO Student Intern: February 2026 to present",
@@ -439,12 +455,12 @@ window.JASON_ASSISTANT_KNOWLEDGE = {
       "type": "section_summary",
       "topic": "skills",
       "title": "Skills",
-      "summary_short": "Jason's skills section combines programming, AI tools, creative production, and multilingual communication.",
-      "summary_long": "The skills section groups Jason's technical tools, AI and development experience, creative production tools, soft skills, and language strengths.",
+      "summary_short": "Jason’s CV highlights data analysis, model development, AI applications, forecasting and optimisation.",
+      "summary_long": "Jason works with Python, SQL/SQLite, R, PyTorch, CVXPY, AI agents, RAG, AutoGen, Docker and Git, and communicates in Cantonese, English and Mandarin.",
       "facts": [
-        "Programming in Python, R, Octave, SQLite, and SQL",
-        "Experience with AWS Q Developer, Kiro, Codex, and AutoML",
-        "Creative production with Adobe Creative Suite and Canva",
+        "Programming and analytics in Python, SQL/SQLite and R",
+        "PyTorch and CVXPY for modelling and optimisation",
+        "AI development with AutoGen, RAG, Docker and Git",
         "Communication in English, Cantonese, and Mandarin"
       ],
       "keywords": ["skills", "technical skills", "tools", "languages"],
@@ -1006,18 +1022,33 @@ window.JASON_ASSISTANT_KNOWLEDGE = {
       "url": "index.html#gpu-scheduling"
     },
     {
+      "id": "c4t_labs",
+      "type": "fact",
+      "topic": "experience",
+      "title": "C4T Labs Limited · Solutions Engineer",
+      "summary_short": "Jason designs and develops solutions across C4T Labs’ projects and helps run the startup with the team.",
+      "summary_long": "Jason has been a Solutions Engineer at C4T Labs Limited since November 2026. His work spans solution design and development across company projects and supporting startup operations.",
+      "keywords": ["c4t", "c4t labs", "solutions engineer", "solution design", "解決方案工程師", "解决方案工程师", "ingeniero de soluciones"],
+      "aliases": ["what does jason do at c4t", "when did jason join c4t labs"],
+      "page": "index.html",
+      "section": "experience",
+      "priority": 9,
+      "related": ["experience_summary", "handsel_project"],
+      "url": "index.html#c4t-labs"
+    },
+    {
       "id": "handsel_project",
       "type": "project",
       "topic": "projects",
       "title": "Handsel",
       "summary_short": "Handsel gives creators and brands a shared record of agreements, milestones, sales and payouts.",
-      "summary_long": "Jason developed account settings and the deals list for Handsel at C4T Labs and refined the mobile interface. Handsel was selected for HKSTP Ideation from January 2027, with funding of up to HK$100,000.",
-      "keywords": ["handsel", "c4t labs", "信約", "信约"],
-      "aliases": ["what is handsel", "what did jason do at c4t", "handsel project"],
+      "summary_long": "Jason developed account settings and the deals list for Handsel and refined the mobile interface. The project was selected for HKSTP Ideation, starting January 2027. The programme offers funding of up to HK$100,000 against milestones.",
+      "keywords": ["handsel", "hkstp", "ideation", "信約", "信约", "科技園", "科技园"],
+      "aliases": ["what is handsel", "what did jason build for handsel", "handsel project"],
       "page": "index.html",
       "section": "projects",
       "priority": 9,
-      "related": ["projects_summary"],
+      "related": ["projects_summary", "c4t_labs"],
       "url": "index.html#handsel-project"
     },
     {
@@ -1047,12 +1078,11 @@ window.JASON_ASSISTANT_KNOWLEDGE = {
       "type": "fact",
       "topic": "skills",
       "title": "Programming Skills",
-      "summary_short": "Jason works with Python, R, Octave, SQLite, and SQL.",
-      "summary_long": "Jason's programming profile in the portfolio includes Python, R, Octave, SQLite, and SQL for data analysis, prototyping, and software-oriented problem solving.",
+      "summary_short": "Jason works with Python, SQL/SQLite, R and JavaScript.",
+      "summary_long": "Jason’s CV lists Python, SQL/SQLite and R for analytics and JavaScript, HTML and CSS for web development.",
       "facts": [
         "Python",
         "R",
-        "Octave",
         "SQLite",
         "SQL"
       ],
@@ -1155,10 +1185,10 @@ window.JASON_ASSISTANT_KNOWLEDGE = {
       "type": "fact",
       "topic": "contact",
       "title": "CV and Resume",
-      "summary_short": "Jason’s current CV is available on the portfolio. It follows the site’s language setting.",
-      "summary_long": "Jason’s current CV is available on the portfolio. It follows the site’s language setting.",
+      "summary_short": "You can preview Jason’s CV on the portfolio and download it as a PDF in English.",
+      "summary_long": "You can preview Jason’s CV on the portfolio and download it as a PDF in English.",
       "facts": [
-        "Current web CV available on the portfolio in the site’s selected language"
+        "CV preview and English PDF download"
       ],
       "keywords": ["cv", "resume", "english resume", "chinese resume", "formal details"],
       "aliases": ["download jason's cv", "download resume", "view jason's resume", "open english resume", "open chinese resume", "english resume", "chinese resume", "english cv", "chinese cv", "base version", "difference between resume versions", "cv", "履歷", "履历", "英文履歷", "中文履歷", "英文履历", "中文履历", "descargar cv"],

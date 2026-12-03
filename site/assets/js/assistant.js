@@ -2452,9 +2452,12 @@ class JasonAssistant {
   getCareerReply(topic, lang = this.currentLang) {
     const knowledge = window.JASON_ASSISTANT_KNOWLEDGE;
     const reply = knowledge?.careerReplies?.[lang] || knowledge?.careerReplies?.en;
+    const role = topic === 'c4t_labs' ? knowledge?.focusedReplies?.c4tRole : null;
+    const text = reply?.[topic] || role?.[lang] || role?.en;
     const evidenceLabels = {
       resume_cv: 'openCv',
       sf_supply_chain: 'openSf',
+      c4t_labs: 'openExperience',
       handsel_project: 'openProjects',
       energy_project: 'openProjects',
       fyp_project: 'openProjects',
@@ -2464,9 +2467,9 @@ class JasonAssistant {
       speedy_group: 'openExperience'
     };
     const entry = knowledge?.entries?.find(item => item.id === topic);
-    if (!reply?.[topic] || !entry?.url) return null;
+    if (!text || !entry?.url) return null;
     return {
-      text: reply[topic],
+      text,
       actions: [{ text: reply[evidenceLabels[topic]], link: entry.url }],
       suggestions: []
     };
@@ -2474,9 +2477,10 @@ class JasonAssistant {
 
   getDirectCareerReply(message, lang = this.currentLang) {
     const query = this.normalize(message);
-    if (/\bhandsel\b|\bc4t\b|信約|信约/.test(query)) {
+    if (/\bhandsel\b|信約|信约/.test(query)) {
       return this.getCareerReply('handsel_project', lang);
     }
+    if (/\bc4t\b/.test(query)) return this.getCareerReply('c4t_labs', lang);
     if (/gpu schedul|electricity price forecast|gpu.*(?:排程|调度)|電價預測|电价预测|planificacion.*gpu|precios electricos/.test(query)) {
       return this.getCareerReply('energy_project', lang);
     }

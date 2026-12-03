@@ -351,9 +351,18 @@
       const query = this.normalize(message);
       const knowledge = window.JASON_ASSISTANT_KNOWLEDGE;
       if (!query || !knowledge?.focusedReplies) return null;
+      const namesCompany = /\bc4t\b|\bsolutions engineer\b|ingenier[oa] de soluciones|解[決决]方案工程[師师]/u.test(query);
+      const namesHandsel = /\bhandsel\b|信[約约]/u.test(query);
+      const namesProgramme = /\b(?:hkstp|ideation|science (?:and technology )?parks?)\b|科技[園园]/u.test(query);
+      const asksFunding = /\b(?:fund(?:ing|ed|s)?|grant|financial support|receiv(?:e|ed)|disburse\w*|paid|100 000)\b|financia|apoyo|recib|資助|资助|撥款|拨款|收到/u.test(query);
+      const asksProgramme = namesProgramme || /\b(?:programme|program|cohort|mentorship)\b|plan de ideacion|計劃|计划|入選|入选|批次/u.test(query);
+      const contextualFunding = asksFunding && /^(?:and |what |how |did |was |is |has |幾多|有冇|收咗|多少|有没有|(?:y )?cuanto)/u.test(query);
+      const contextualProgramme = previousTopic === 'handsel_project' && (asksProgramme || contextualFunding);
+      const asksBroaderRole = namesCompany && /\b(?:beyond|besides|apart from|outside of|other than|mas alla|aparte de|ademas de)\b|除[咗了]|以外/u.test(query);
+      const startupTopic = namesProgramme || (namesHandsel && !asksBroaderRole) || (namesCompany && asksFunding)
+        ? 'handsel_project' : namesCompany ? 'c4t_labs' : '';
       const subjectPatterns = {
         sf_supply_chain: /\bsf(?: supply chain)?\b|sfdsc|di galaxy|procurement|agente de compras|順豐|顺丰|採購|采购/,
-        handsel_project: /\bhandsel\b|\bc4t(?: labs)?\b|hkstp ideation|信約|信约|科技[園园].*ideation/,
         fyp_project: /\binventory\b|\bfyp\b|final year|inventario|proyecto final|庫存|库存|畢業專題|毕业专题/,
         energy_project: /\bgpu\b|cvxpy|electricity price|precios electricos|電價預測|电价预测/,
         aws_hackathon: /hackathon|23 (?:maintenance )?bays?|bay (?:management|allocation|assignment)|機位(?:管理|安排|分配)|机位(?:管理|安排|分配)|黑客松|bahias/,
@@ -361,11 +370,12 @@
         education_hkust: /higher diploma|hku space|diploma superior|高級文憑|高级文凭/
       };
       const subjects = Object.keys(subjectPatterns).filter(id => subjectPatterns[id].test(query));
+      if (startupTopic) subjects.push(startupTopic);
       // HAECO is also the team behind the bay prototype, so prefer the project.
       const explicit = subjects.filter(id => id !== 'haeco' || !subjects.includes('aws_hackathon'));
       if (explicit.length > 1) return null;
       const followUp = /^(?:and\s+)?(?:tell me more|go deeper|explain (?:that|more)|(?:what (?:were|was) (?:the|its) )?results?|when did (?:he|they|it) start|how much (?:less|lower|was saved)|how (?:did|does) (?:that|it) work|more detail|what (?:did|was) (?:he|his)|what about (?:the|his)|講多啲|再講|詳細啲|結果|幾時開始|慳咗幾多|多一點|再說|结果|什么时候开始|讲详细点|cuentame mas|mas detalles|y el resultado|cuando empezo|cuanto ahorro)\b|^(?:講多啲|再講|詳細啲|結果|幾時開始|慳咗幾多|多一點|再說|结果|什么时候开始|讲详细点)/u.test(query);
-      const topic = explicit[0] || (followUp ? previousTopic : '');
+      const topic = explicit[0] || (contextualProgramme ? 'handsel_project' : followUp ? previousTopic : '');
       if (followUp && !topic) {
         const clarify = {
           en: 'Which part would you like to know more about? You can ask about SF Supply Chain, HAECO, Handsel or the inventory project.',
@@ -376,11 +386,11 @@
         return { text: clarify[lang] || clarify.en, topic: '', actions: [], verified: true };
       }
       const asksDate = /\b(?:when|start|started|date|fecha|empezo|incorporo)\b|幾時|何時|开始|開始|什么时候|何时/.test(query);
-      const asksFunding = /fund|grant|hkstp|ideation|financi|資助|资助|科技[園园]/.test(query);
       const asksCost = /result|cost|budget|saved|lower|fill rate|outcome|ahorro|resultado|coste|成本|慳|結果|结果|滿足率|满足率/.test(query);
       let detail = '';
       if (/\b(?:available|availability|start work|can (?:he|jason) start working|disponibilidad|disponible)\b|幾時可以返工|可以到職|可以到岗|求職安排|求职安排/.test(query)) detail = 'availability';
       else if (/higher diploma|hku space|diploma superior|高級文憑|高级文凭/.test(query)) detail = 'higherDiploma';
+      else if (!topic && /\b(?:technical skills|programming skills|pytorch|ai tools|habilidades tecnicas)\b|技術技能|技术技能|編程技能|编程技能|技術能力|技术能力/u.test(query)) detail = 'technicalSkills';
       else if (/\btechathon\b/.test(query)) detail = 'haecoTechathon';
       else if (/(?:how many|cuantos|幾多|多少).*(?:manager|gerente|經理|经理)|(?:managers?|gerentes?|經理|经理).*(?:trained|formacion|培訓|培训)/.test(query)
         || (topic === 'sf_supply_chain' && /\btraining\b|\bformacion\b|培訓|培训/.test(query))) detail = 'sfTraining';
@@ -388,9 +398,9 @@
       else if (topic === 'sf_supply_chain' && /procurement|agente de compras|採購|采购|\brfq\b/.test(query)) detail = 'sfProcurement';
       else if (topic === 'sf_supply_chain' && /initiative|co own|how many teams|iniciativa|項目.*負責|项目.*负责/.test(query)) detail = 'sfInitiatives';
       else if (topic === 'sf_supply_chain' && followUp && /tell me more|go deeper|more detail|講多啲|多一點|讲详细点|cuentame mas|mas detalles/.test(query)) detail = 'sfInitiatives';
-      else if (topic === 'handsel_project' && asksFunding) detail = 'handselFunding';
-      else if (topic === 'handsel_project' && (/\bc4t\b|\brole\b|puesto|職位|职位|職銜|职衔/.test(query) || asksDate)) detail = 'c4tRole';
-      else if (topic === 'fyp_project' && (asksCost || followUp)) detail = 'inventoryResults';
+      else if (topic === 'handsel_project' && (asksFunding || asksProgramme)) detail = 'handselFunding';
+      else if (topic === 'c4t_labs') detail = 'c4tRole';
+      else if (topic === 'fyp_project' && (asksCost || followUp || /\bsav(?:e|ed|ing|ings)\b|省咗|节省/u.test(query))) detail = 'inventoryResults';
       else if (topic === 'aws_hackathon' && /bay|allocat|constraint|bahia|機位|机位/.test(query)) detail = 'bayAllocation';
       else if (/\b(?:award|awards|grand prize|premio|premios)\b|總冠軍|总冠军|獎項|奖项/.test(query)) detail = 'awsAward';
       else if (followUp && topic === 'aws_hackathon') detail = 'bayAllocation';
@@ -405,9 +415,13 @@
       const subject = focused ? focused.topic : topic;
       const link = focused?.source || knowledge.entries.find(entry => entry.id === subject)?.url;
       const label = { en: 'See the source', 'zh-TW': '睇相關作品', 'zh-CN': '查看相关作品', es: 'Ver la fuente' };
+      const actions = link ? [{ text: label[lang] || label.en, link }] : [];
+      if (focused?.programme) {
+        const programmeLabel = { en: 'HKSTP programme', 'zh-TW': '香港科技園計劃', 'zh-CN': '香港科技园计划', es: 'Programa de HKSTP' };
+        actions.push({ text: programmeLabel[lang] || programmeLabel.en, link: focused.programme, external: true });
+      }
       return {
-        text, topic: subject, verified: true,
-        actions: link ? [{ text: label[lang] || label.en, link }] : [],
+        text, topic: subject, detail, verified: true, actions,
         suggestions: knowledge.careerFollowups?.[subject]?.[lang] || []
       };
     }
