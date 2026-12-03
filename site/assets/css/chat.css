@@ -20,7 +20,6 @@ html:has(body.has-chat-composer) {
   margin-inline: auto;
   padding: 4px 5px 4px 16px;
   border: 0;
-  border-bottom: 1px solid #8ba7b67a;
   background: #edf2f2;
   color: #253743;
   animation: chatComposerIn 360ms cubic-bezier(.23,.88,.28,1) both;

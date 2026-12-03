@@ -275,6 +275,7 @@ body .chat-quickbar[data-glass-surface="composer"] {
 .chat-quickbar[data-glass-surface="composer"] > .glass-optical-layer {
   background: var(--glass-composer-fill);
   box-shadow: none;
+  mask-image: linear-gradient(90deg, transparent, #000 6% 94%, transparent);
 }
 
 .chat-quickbar[data-glass-surface="composer"] .glass-optical-rim { display: none; }

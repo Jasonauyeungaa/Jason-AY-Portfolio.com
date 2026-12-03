@@ -4,13 +4,15 @@
 }
 
 .site-header .site-header-nav.portfolio-header[data-glass-surface="header"] {
+  width: 100%;
+  margin: 0;
   border: 0;
   border-bottom: 1px solid var(--glass-chrome-line);
   border-radius: 0;
   box-shadow: none;
 }
 
-.portfolio-header[data-glass-surface="header"] > .glass-optical-layer {
+body .site-header-nav.portfolio-header[data-glass-surface="header"] > .glass-optical-layer {
   box-shadow: none;
 }
 
