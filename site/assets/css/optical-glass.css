@@ -274,7 +274,10 @@ body .chat-quickbar[data-glass-surface="composer"] {
 
 .chat-quickbar[data-glass-surface="composer"] > .glass-optical-layer {
   background: var(--glass-composer-fill);
+  box-shadow: none;
 }
+
+.chat-quickbar[data-glass-surface="composer"] .glass-optical-rim { display: none; }
 
 .chat-quickbar[data-glass-surface="composer"] .glass-dock-refractor {
   mask-image: linear-gradient(to bottom, #000 0%, #0001 24% 76%, #000 100%);
@@ -360,12 +363,12 @@ body .site-header-nav[data-glass-surface="header"] .side-menu-toggle,
 body .side-menu-panel[data-glass-surface="menu"] .side-menu-close {
   min-height: 44px;
   color: var(--glass-chrome-ink);
-  border: 1px solid var(--glass-chrome-line);
-  background: var(--glass-chrome-control);
-  box-shadow: inset 0 1px 0 #ffffff44, 0 2px 6px #12243422;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
-/* Utility icons share the header's refraction and gain a fill on interaction. */
+/* The shared glass surface sits behind the icon row. */
 body .site-header-nav[data-glass-surface="header"] .site-header-controls :is(.control-btn, .lang-toggle) {
   border: 1px solid transparent;
   background: transparent;
@@ -374,7 +377,6 @@ body .site-header-nav[data-glass-surface="header"] .site-header-controls :is(.co
 }
 
 body .site-header-nav[data-glass-surface="header"] .site-header-controls :is(.control-btn, .lang-toggle):is(:hover, :active, [aria-expanded="true"]) {
-  border-color: var(--glass-chrome-line);
   background: var(--glass-chrome-control);
 }
 
@@ -389,7 +391,7 @@ body .site-header-nav[data-glass-surface="header"] .side-menu-toggle-line:nth-ch
 
 body .site-header-nav[data-glass-surface="header"] .side-menu-toggle:active,
 body .side-menu-panel[data-glass-surface="menu"] .side-menu-close:active {
-  box-shadow: inset 0 2px 5px #12243436, inset 0 -1px 0 #ffffff55;
+  background: var(--glass-chrome-control);
 }
 
 @media (max-width: 920px) {
@@ -398,47 +400,45 @@ body .side-menu-panel[data-glass-surface="menu"] .side-menu-close:active {
 
 @media (max-width: 768px) {
   .m3-bottom-nav[data-glass="optical"] {
-    --glass-dock-lens: #dce8eb;
-    --glass-dock-rim: #ffffffce;
     --glass-dock-text: #19282e;
     --glass-dock-label-scrim: #edf2f1bf;
+    bottom: 0;
+    width: 100%;
+    max-width: none;
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
     background: transparent;
-    border-color: #eff5f5e0;
-    box-shadow: 0 10px 26px #0c26362b, inset 0 1px 0 #ffffffa8;
+    border: 0;
+    border-top: 1px solid var(--glass-chrome-line);
+    border-radius: 0;
+    box-shadow: none;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
 
   [data-theme="dark"] .m3-bottom-nav[data-glass="optical"] {
-    --glass-dock-lens: #2c3b44;
-    --glass-dock-rim: #d4e2eab8;
     --glass-dock-text: #f4f7f8;
     --glass-dock-label-scrim: #22323dc4;
-    border-color: #edf4f433;
-    box-shadow: 0 10px 28px #0006, inset 0 1px 0 #ffffff26;
   }
+
+  body .m3-bottom-nav[data-glass="optical"] > .glass-optical-layer { box-shadow: none; }
 
   .m3-bottom-nav[data-glass="optical"]::before { content: none; }
 
   .m3-bottom-nav[data-glass="optical"] .m3-active-lens {
     border: 0;
     background: transparent;
-    box-shadow: 0 3px 10px #08182330;
-    border-radius: 20px;
+    box-shadow: none;
+    border-radius: 0;
   }
 
   .m3-bottom-nav[data-glass="optical"] .m3-active-lens > .glass-optical-layer {
-    --glass-scene-opacity: 0.78;
-    background: var(--glass-dock-lens);
+    --glass-scene-opacity: 0.5;
+    background: transparent;
     box-shadow: none;
+    mask-image: radial-gradient(ellipse, #000 28%, transparent 74%);
   }
 
-  .m3-bottom-nav[data-glass="optical"] .glass-optical-rim {
-    background:
-      radial-gradient(ellipse at var(--glass-light-position, 36%) 0, var(--glass-dock-rim), transparent 51%),
-      linear-gradient(153deg, #f2fcff80, transparent 44% 63%, #f2fcff52);
-    opacity: 0.86;
-  }
+  .m3-bottom-nav[data-glass="optical"] .glass-optical-rim { display: none; }
 
   /* Scroll reveals otherwise leave the live section and its mirror in different states. */
   :is(.glass-dock-source, .glass-dock-copy) :is([data-reveal-index], .section-title, .tr-w, .animate-on-scroll, .reveal) {
@@ -473,7 +473,8 @@ body .side-menu-panel[data-glass-surface="menu"] .side-menu-close:active {
   }
 
   .m3-bottom-nav[data-glass="optical"] .m3-nav-item.is-lens-target {
-    text-shadow: 0 1px 3px var(--glass-dock-lens);
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
   }
 
   .m3-active-lens.is-refracting-hero ~ .m3-nav-item.is-lens-target {
@@ -539,6 +540,13 @@ body :is(.chat-quickbar-expand, .jb-empty-send, .jb-chat-send, .interrupt-form b
   border-radius: 50%;
   box-shadow: none;
   transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+body #chatQuickBar .chat-quickbar-expand {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
 }
 
 body :is(.chat-quickbar-expand, .jb-empty-send, .jb-chat-send, .interrupt-form button):is(:hover, :active):enabled {

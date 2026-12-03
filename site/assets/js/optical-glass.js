@@ -72,7 +72,7 @@
 
   const cardSelector = [
     '.glass-card', '.rail-card', '.award-card', '.skill-category', '.contact-card',
-    '.deboxed-card', '.case-story', '.case-heading', '.sf-workstream-card',
+    '.deboxed-card', '.sf-workstream-card',
     '.sf-gallery-photo', '.sf-route-step', '.sf-evidence-card', '.sf-training-card',
     '.team-bio', '.team-spotlight-card', '.kpi-item', '.policy-hero-card'
   ].join(', ');
@@ -97,7 +97,7 @@
   }, { rootMargin: '80px 0px' }) : null;
   const privateSurface = 'form, [contenteditable], [data-glass-exclude], .glass-optical-layer, .glass-card-optics, .glass-dock-copy';
   const registerCard = card => {
-    if (observedCards.has(card) || card.closest(privateSurface)) return;
+    if (observedCards.has(card) || card.matches('.editorial-entry') || card.closest(privateSurface)) return;
     observedCards.add(card);
     if (cardObserver) cardObserver.observe(card);
     else mountCard(card);

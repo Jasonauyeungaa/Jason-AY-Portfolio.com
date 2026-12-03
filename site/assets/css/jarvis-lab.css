@@ -79,18 +79,6 @@ a { color: inherit; }
 
 .lab-atmosphere { z-index: 0; overflow: hidden; }
 
-.lab-glass-field {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(115deg, transparent 18%, #7198ad2e 21%, transparent 25% 42%, #c4e6f155 47%, #4f789333 49%, transparent 54% 72%, #bc986846 75%, transparent 80%) top right / clamp(228px, 37vw, 480px) 110px no-repeat,
-    linear-gradient(103deg, transparent 37%, #9fd2e326 44%, transparent 49% 58%, #b5d9e825 62%, transparent 67%) bottom center / min(100%, 720px) 160px no-repeat,
-    radial-gradient(ellipse at 82% 1%, #3f738d2b, transparent 46%),
-    radial-gradient(ellipse at 50% 99%, #36596830, transparent 45%);
-  mask-image: linear-gradient(#000 0 72px, transparent 110px calc(100% - 160px), #000 calc(100% - 110px));
-}
-
 .lab-atmosphere__aurora {
   filter: blur(120px);
   opacity: 0.14;
@@ -2960,7 +2948,26 @@ body[data-page="jarvis-lab"] {
   --tour-ink: #eff4f7;
   --tour-blue: #d3e8f0;
   --tour-line: #394858;
+  --glass-button-art: none;
 }
+
+body[data-page="jarvis-lab"] .lab-actions {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+body[data-page="jarvis-lab"] .lab-action:is(:hover, :focus-visible) {
+  border-color: transparent;
+  background-color: #e2edf414;
+  box-shadow: none;
+}
+
+body[data-page="jarvis-lab"] .lab-brand__signal { box-shadow: none; }
 
 body[data-page="jarvis-lab"] .conversation-dock {
   width: min(680px, calc(100% - 24px));
@@ -2978,8 +2985,9 @@ body[data-page="jarvis-lab"] .conversation-dock .caption-block {
   max-height: min(23dvh, 156px);
   overflow-y: auto;
   padding: 10px 14px;
-  border: 1px solid var(--tour-line);
-  border-radius: 12px;
+  border: 0;
+  border-top: 1px solid var(--tour-line);
+  border-radius: 0;
   background: var(--tour-surface);
   box-shadow: none;
   backdrop-filter: none;
@@ -3003,34 +3011,49 @@ body[data-page="jarvis-lab"]:not(.story-active) .entry-actions {
 
 body[data-page="jarvis-lab"] #guideButton {
   min-height: 46px;
-  padding: 0.6rem 1.05rem;
-  border-radius: 12px;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0;
+  background: none;
+  color: var(--tour-blue);
   letter-spacing: 0;
   box-shadow: none;
 }
+
+body[data-page="jarvis-lab"] #guideButton > :first-child {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+body[data-page="jarvis-lab"] #guideButton:hover { transform: none; color: #fff; }
 
 body[data-page="jarvis-lab"] .interrupt-form {
   gap: 0.45rem;
   margin-top: 0.45rem;
   padding: 3px 4px 3px 10px;
-  border: 1px solid var(--tour-line);
-  border-radius: 28px;
+  border: 0;
+  border-bottom: 1px solid var(--tour-line);
+  border-radius: 0;
+  background: var(--tour-surface);
 }
 
 body[data-page="jarvis-lab"] .interrupt-form input {
   min-width: 0;
   font-size: 16px;
   padding-inline: 0.45rem;
+  border: 0;
+  background: transparent;
 }
 
 body[data-page="jarvis-lab"] .interrupt-form button {
   flex: 0 0 44px;
-  background: var(--tour-blue);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   font-size: 20px;
-  color: #101820;
+  color: var(--tour-blue);
 }
-body[data-page="jarvis-lab"] .interrupt-form button:hover { transform: none; background: #fff; }
-.interrupt-form:focus-within { box-shadow: 0 0 0 1px #c9e5f5; }
+body[data-page="jarvis-lab"] .interrupt-form button:hover { transform: none; color: #fff; }
+.interrupt-form:focus-within { outline: 2px solid #c9e5f5; outline-offset: 2px; }
 
 body[data-page="jarvis-lab"] .story-controls { margin-top: 0.35rem; }
 body[data-page="jarvis-lab"] .story-controls__actions {
@@ -3039,8 +3062,10 @@ body[data-page="jarvis-lab"] .story-controls__actions {
   grid-template-columns: 1fr 1fr 1fr;
   gap: 4px;
   padding: 0 3px;
-  border-radius: 12px;
+  border-radius: 0;
 }
+
+body[data-page="jarvis-lab"] .story-progress span { background: var(--tour-blue); }
 
 body[data-page="jarvis-lab"] .text-action {
   min-height: 44px;
@@ -3048,7 +3073,8 @@ body[data-page="jarvis-lab"] .text-action {
   font: 650 13px/1.2 system-ui, sans-serif;
   letter-spacing: 0;
   text-transform: none;
-  border-radius: 9px;
+  border-radius: 7px;
+  box-shadow: none;
 }
 
 body[data-page="jarvis-lab"] .text-action:disabled { opacity: 0.45; }
@@ -3064,18 +3090,20 @@ body[data-page="jarvis-lab"] .text-action:not(:disabled):hover { background: #d7
 .question-actions:has(> :not([hidden])) { margin-top: 0.35rem; }
 .question-actions .return-action {
   margin: 0;
-  border: 1px solid var(--tour-line);
-  border-radius: 10px;
+  border: 0;
+  border-radius: 0;
   padding-inline: 11px;
   color: var(--tour-ink);
-  background: var(--tour-surface);
+  background: transparent;
   font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
 }
 
 body[data-page="jarvis-lab"].story-active .evidence-card {
-  background: var(--tour-surface);
-  border: 1px solid var(--tour-line);
-  border-radius: 15px;
+  background: #0d1722;
+  border: 0;
+  border-radius: 0;
   box-shadow: none;
   backdrop-filter: none;
   filter: none;

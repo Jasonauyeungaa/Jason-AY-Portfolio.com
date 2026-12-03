@@ -19,11 +19,10 @@ html:has(body.has-chat-composer) {
   min-height: 54px;
   margin-inline: auto;
   padding: 4px 5px 4px 16px;
-  border: 1px solid #8ba7b67a;
-  border-radius: 24px;
+  border: 0;
+  border-bottom: 1px solid #8ba7b67a;
   background: #edf2f2;
   color: #253743;
-  box-shadow: 0 9px 26px #101c3333;
   animation: chatComposerIn 360ms cubic-bezier(.23,.88,.28,1) both;
 }
 
@@ -45,22 +44,15 @@ body:has(.resume-modal.is-open, .lightbox.active) .chat-quickbar {
 
 .chat-quickbar-light {
   position: absolute;
-  inset: -1px;
-  padding: 1.5px;
-  border-radius: inherit;
+  inset: auto 0 0;
+  height: 1px;
   pointer-events: none;
-  background: linear-gradient(112deg, #79d7e9, #b7cbff 28%, #c5b7eb 63%, #f0c4a1);
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
+  background: linear-gradient(90deg, transparent, #91bdcf 35% 65%, transparent);
   opacity: 0.33;
   transition: opacity 180ms ease;
 }
 
 .chat-quickbar:focus-within .chat-quickbar-light { opacity: 1; }
-
-.chat-quickbar:focus-within {
-  box-shadow: 0 8px 30px #111f373f, 0 0 17px #8bb9ea46;
-}
 
 .chat-quickbar-mark {
   display: grid;

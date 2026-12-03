@@ -31,12 +31,12 @@
     <link rel="stylesheet" href="assets/css/styles.css?v=20261202startup">
     <link rel="stylesheet" href="assets/css/m3-nav.css?v=20261202check">
     <link rel="stylesheet" href="assets/css/hackathon.css?v=20261203branded">
-    <link rel="stylesheet" href="assets/css/chat.css?v=20261203lens">
+    <link rel="stylesheet" href="assets/css/chat.css?v=20261203plain">
     <link rel="stylesheet" href="assets/css/spectral.css?v=20261201navfix">
-    <link rel="stylesheet" href="assets/css/case-story.css?v=20261203portrait">
-    <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261203lens">
-    <link rel="stylesheet" href="assets/css/portfolio-header.css?v=20261203nav">
-    <script src="assets/js/translations.js?v=20261203lens"></script>
+    <link rel="stylesheet" href="assets/css/case-story.css?v=20261203plain">
+    <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261203plain">
+    <link rel="stylesheet" href="assets/css/portfolio-header.css?v=20261203plain">
+    <script src="assets/js/translations.js?v=20261203overview"></script>
 </head>
 <body data-page="hackathon">
     <a class="skip-link" href="#main-content" data-i18n="a11y.skipLink">Skip to main content</a>
@@ -54,7 +54,7 @@
         <div class="nav-container site-header-bar">
             <div class="site-header-leading">
                 <a class="portfolio-brand" href="index.html" data-i18n-aria="header.home" aria-label="Back to portfolio">
-                    <span class="portfolio-brand-mark"><img src="assets/images/logos/aws-logo.png" alt="" decoding="async"></span>
+                    <span class="portfolio-brand-mark portfolio-brand-mark--personal"><img src="assets/images/logos/web-logo/icon-transparent.png" alt="" decoding="async"></span>
                     <span class="portfolio-brand-label" data-i18n="header.aws">AWS Hackathon</span>
                 </a>
             </div>
@@ -91,47 +91,43 @@
         <section id="award" class="hackathon-hero case-hero" aria-labelledby="caseTitle">
             <div class="container">
                 <div class="case-heading">
-                    <div class="case-copy">
-                        <p class="case-context" data-i18n="hack.hero.title">AWS AI Hackathon Hong Kong 2025</p>
-                        <h1 id="caseTitle" data-i18n="hack.hero.subtitle">HAECO Bay Management System</h1>
-                        <p class="case-tagline" data-reveal="arrival" data-i18n="case.hack.tagline">Co-built a prototype for 23 maintenance bays.</p>
-                        <p class="case-date" data-i18n="case.hack.date">14-day build · Sep 2025</p>
-                    </div>
                     <div class="case-media">
-                        <img class="case-photo" src="assets/images/hackathon/JA.webp" width="620" height="620" alt="Jason Au-Yeung" fetchpriority="high" decoding="async">
-                        <span class="case-brand" aria-hidden="true"><img src="assets/images/logos/aws-logo.png" width="1024" height="1024" alt="" decoding="async"></span>
+                        <img class="case-photo" src="assets/images/hackathon/13.webp" width="1600" height="1200" alt="Team HAECO receiving its innovation certificates" data-i18n-alt="case.hack.photo" fetchpriority="high" decoding="async">
+                        <span class="case-brand" aria-hidden="true"><img src="assets/images/logos/aws-logo.png" width="1024" height="1024" alt="" decoding="async"><img class="case-brand-accent" src="assets/images/logos/aws-logo.png" width="1024" height="1024" alt="" decoding="async"></span>
+                    </div>
+                    <div class="case-copy">
+                        <p class="case-context" data-i18n="hack.hero.subtitle">HAECO Bay Management System</p>
+                        <h1 id="caseTitle" data-i18n="hack.hero.title">AWS AI Hackathon Hong Kong 2025</h1>
+                        <p class="case-tagline" data-reveal="arrival" data-i18n="case.hack.tagline">Co-developed and presented the aircraft maintenance planning prototype.</p>
                     </div>
                     <div class="case-actions">
                         <a class="cta-btn cta-primary" href="#demo" data-i18n="case.hack.watch">Watch demo</a>
                         <a class="cta-btn cta-secondary" href="#features" data-i18n="hack.nav.features">Features</a>
                     </div>
+                    <figure class="case-story" aria-labelledby="caseStoryTitle">
+                        <figcaption id="caseStoryTitle" class="sr-only" data-i18n="case.summary">Case study overview</figcaption>
+                        <ol role="list">
+                            <li>
+                                <a class="case-story-link" href="#details">
+                                    <strong data-i18n="case.hack.fact1.value">Grand Prize</strong>
+                                    <span class="case-story-label" data-i18n="case.hack.fact1.description">130+ teams</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="case-story-link" href="#development">
+                                    <strong data-i18n="case.hack.fact2.value">14 days</strong>
+                                    <span class="case-story-label" data-i18n="case.hack.fact2.description">Prototype build</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="case-story-link" href="#features">
+                                    <strong data-i18n="case.hack.fact3.value">23 bays</strong>
+                                    <span class="case-story-label" data-i18n="case.hack.fact3.description">Maintenance facility</span>
+                                </a>
+                            </li>
+                        </ol>
+                    </figure>
                 </div>
-                <figure class="case-story" aria-labelledby="caseStoryTitle">
-                    <figcaption id="caseStoryTitle" class="sr-only" data-i18n="case.summary">Case study overview</figcaption>
-                    <ol role="list">
-                        <li>
-                            <a class="case-story-link" href="#challenge">
-                                <span class="case-story-label" data-i18n="case.label.context">The context</span>
-                                <strong data-reveal="scroll-type" data-i18n="case.hack.context.title">Plan aircraft maintenance across 23 bays</strong>
-                                <span class="case-story-detail" data-i18n="case.hack.context.detail">Assignments had to account for aircraft dimensions, job requirements and bay dependencies.</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="case-story-link" href="#team-bio-jason">
-                                <span class="case-story-label" data-i18n="case.label.contribution">My contribution</span>
-                                <strong data-reveal="scroll-type" data-i18n="case.hack.contribution.title">Co-developed and presented the prototype</strong>
-                                <span class="case-story-detail" data-i18n="case.hack.contribution.detail">Helped build allocation rules, dashboards and cost reports. Presented the demo.</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="case-story-link" href="#details">
-                                <span class="case-story-label" data-i18n="case.label.result">The result</span>
-                                <strong data-reveal="scroll-type" data-i18n="case.hack.result.title">Grand Prize among 130+ teams</strong>
-                                <span class="case-story-detail" data-i18n="case.hack.result.detail">The HAECO team won and I represented it at AWS re:Invent 2025.</span>
-                            </a>
-                        </li>
-                    </ol>
-                </figure>
             </div>
         </section>
 
@@ -163,7 +159,7 @@
         <section id="challenge" class="section">
             <div class="container">
                 <h2 class="section-title" data-i18n="hack.challenge.title">The Challenge</h2>
-                <div class="problem-card glass-card">
+                <div class="problem-card glass-card editorial-entry">
                     <h3 data-i18n="hack.challenge.heading">Aircraft Bay Assignment at HAECO</h3>
                     <p data-i18n="hack.challenge.desc">HAECO operates in a large-scale aircraft base maintenance environment, delivering maintenance services under complex operational, regulatory, and resource constraints. Effective bay assignment requires balancing aircraft compatibility, task urgency, and dynamic operational changes.</p>
                     
@@ -199,22 +195,22 @@
             <div class="container">
                 <h2 class="section-title" data-i18n="hack.solution.title">Our Solution</h2>
                 <div class="solution-grid">
-                    <div class="solution-card glass-card">
+                    <div class="solution-card glass-card editorial-entry">
                         <div class="solution-icon">🤖</div>
                         <h3 data-i18n="hack.solution.item1.title">AI-Powered Optimization</h3>
                         <p data-i18n="hack.solution.item1.desc">Automated bay assignment using AI that considers work type compatibility, urgency, bay dependencies, and operational factors</p>
                     </div>
-                    <div class="solution-card glass-card">
+                    <div class="solution-card glass-card editorial-entry">
                         <div class="solution-icon">📊</div>
                         <h3 data-i18n="hack.solution.item2.title">Real-Time Visualization</h3>
                         <p data-i18n="hack.solution.item2.desc">Interactive dashboard showing bay utilization, aircraft schedules, and system statistics at a glance</p>
                     </div>
-                    <div class="solution-card glass-card">
+                    <div class="solution-card glass-card editorial-entry">
                         <div class="solution-icon">⚡</div>
                         <h3 data-i18n="hack.solution.item3.title">Zero Installation</h3>
                         <p data-i18n="hack.solution.item3.desc">Web-based system that opens directly in browser - fast, secure, and accessible anywhere</p>
                     </div>
-                    <div class="solution-card glass-card">
+                    <div class="solution-card glass-card editorial-entry">
                         <div class="solution-icon">💬</div>
                         <h3 data-i18n="hack.solution.item4.title">AI Assistant</h3>
                         <p data-i18n="hack.solution.item4.desc">Built-in chatbot for instant help, conflict detection, and operational insights</p>
@@ -576,7 +572,7 @@
             <div class="container">
                 <h2 class="section-title" data-i18n="hack.impact.title">Impact & Recognition</h2>
                 <div class="impact-grid">
-                    <div class="impact-card glass-card">
+                    <div class="impact-card glass-card editorial-entry">
                         <div class="impact-icon">🎙️</div>
                         <h3 data-i18n="hack.impact.media.title">4 Media Interviews</h3>
                         <ul>
@@ -586,7 +582,7 @@
                             <li data-i18n="hack.impact.media.item4"><strong>AWS Hong Kong</strong> - Official interview</li>
                         </ul>
                     </div>
-                    <div id="reinvent" class="impact-card glass-card">
+                    <div id="reinvent" class="impact-card glass-card editorial-entry">
                         <div class="impact-icon">🌍</div>
                         <h3 data-i18n="hack.impact.global.title">Global Exposure</h3>
                         <p data-i18n="hack.impact.global.desc1">
@@ -600,7 +596,7 @@
                         <a href="https://youtu.be/BDJEDqSPP8M?si=n8KmWvZS1GzSXCOI&t=539"
                         class="project-link" target="_blank" rel="noopener noreferrer" data-i18n="hack.impact.global.link">▶ YouTube Interview</a>
                     </div>
-                    <div class="impact-card glass-card">
+                    <div class="impact-card glass-card editorial-entry">
                         <div class="impact-icon">💼</div>
                         <h3 data-i18n="hack.impact.capability.title">Professional Capability</h3>
                         <ul>
@@ -610,7 +606,7 @@
                             <li data-i18n="hack.impact.capability.item4">Delivered a system suitable for enterprise-level discussion</li>
                         </ul>
                     </div>
-                    <div class="impact-card glass-card">
+                    <div class="impact-card glass-card editorial-entry">
                         <div class="impact-icon">🚀</div>
                         <h3 data-i18n="hack.impact.enterprise.title">From Hackathon to Enterprise Thinking</h3>
                         <p data-i18n="hack.impact.enterprise.desc">
@@ -628,15 +624,15 @@
                 <h2 class="section-title" data-i18n="hack.reflection.title">Reflection</h2>
                 <p class="reflection-intro" data-i18n="hack.reflection.intro">A short reflection on what this project taught me and how it shaped the way I approach building.</p>
                 <div class="reflection-grid">
-                    <div class="reflection-card glass-card">
+                    <div class="reflection-card glass-card editorial-entry">
                         <h3 data-i18n="hack.reflection.meaning.title">What This Experience Meant</h3>
                         <p data-i18n="hack.reflection.meaning.body">This hackathon was more than a competition for me. It was the first time I experienced how quickly an idea could move from concept to a working prototype when the goal was clear and the team was fully committed. Winning the project gave me confidence, but more importantly, it showed me that I enjoy building solutions that respond to real operational needs.</p>
                     </div>
-                    <div class="reflection-card glass-card">
+                    <div class="reflection-card glass-card editorial-entry">
                         <h3 data-i18n="hack.reflection.challenge.title">What Challenged Me</h3>
                         <p data-i18n="hack.reflection.challenge.body">The biggest challenge was working under a very short timeline while still trying to make the project practical, presentable, and meaningful. It was not only about building a system, but also about explaining the logic clearly, shaping the story of the project, and making the final output understandable to others.</p>
                     </div>
-                    <div class="reflection-card glass-card">
+                    <div class="reflection-card glass-card editorial-entry">
                         <h3 data-i18n="hack.reflection.future.title">What I Will Carry Forward</h3>
                         <p data-i18n="hack.reflection.future.body">After this experience, I want to keep developing projects that combine operations, data, and AI in a practical way. I also want to keep improving how I communicate ideas, present systems, and turn technical work into something that creates visible value for real users.</p>
                     </div>
@@ -726,7 +722,7 @@
     <script defer src="assets/js/assistant.js?v=20261203lens"></script>
     <script defer src="assets/js/highlight-ask.js"></script>
     <script defer src="assets/js/context-menu.js?v=20261130phase1"></script>
-    <script defer src="assets/js/optical-glass.js?v=20261203lens"></script>
+    <script defer src="assets/js/optical-glass.js?v=20261203overview"></script>
     <script defer src="assets/js/m3-nav.js?v=20261201glasschrome"></script>
 </body>
 </html>

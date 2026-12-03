@@ -1461,16 +1461,16 @@ body[data-page="sf"] .section {
 }
 .sf-coverflow .coverflow-dots { margin: 0; }
 .sf-coverflow .coverflow-arrow {
+  --glass-button-art: none;
   min-width: 44px;
   min-height: 44px;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: var(--surface-bg);
+  border: 0;
+  background: transparent;
   color: var(--text-primary);
   font: inherit;
   cursor: pointer;
 }
-.sf-coverflow .coverflow-arrow:hover { border-color: var(--accent-secondary); }
+.sf-coverflow .coverflow-arrow:hover { color: var(--accent-secondary); }
 @media (max-width: 620px) {
   .sf-gallery-grid { grid-template-columns: 1fr; }
   .sf-hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
