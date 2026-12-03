@@ -52,45 +52,20 @@
         noWebgl: '呢部裝置用唔到 WebGL，已經轉去輕量視覺模式。'
       }
     },
-    intro: {
-      en: en('I’m JASE. I can guide you through Jason’s projects and work experience.'),
-      'zh-TW': zh('我係 JASE，可以帶你睇 Jason 嘅項目同工作經驗。')
-    },
-    purposePrompt: {
-      en: en('What would you like to see first?'),
-      'zh-TW': zh('你想先了解邊一方面？')
-    },
-    depthPrompt: {
-      en: 'How much time would you like me to use for this route?',
-      'zh-TW': '明白。你想我用幾多時間，帶你睇最相關嘅實證？',
-      'zh-CN': '明白。你希望我用多长时间，带你看最相关的资料？',
-      es: 'Entendido. ¿Cuánto tiempo quieres dedicar a esta ruta?'
-    },
-    depths: [
-      { id: 'quick', label: { en: 'Quick scan · 2–3 min', 'zh-TW': '快速重點 · 2–3 分鐘', 'zh-CN': '快速重点 · 2–3 分钟', es: 'Resumen · 2–3 min' } },
-      { id: 'guided', label: { en: 'Guided story · 4–5 min', 'zh-TW': '完整導覽 · 4–5 分鐘', 'zh-CN': '完整导览 · 4–5 分钟', es: 'Historia guiada · 4–5 min' } },
-      { id: 'deep', label: { en: 'Deep dive · 6–8 min', 'zh-TW': '深入了解 · 6–8 分鐘', 'zh-CN': '深入了解 · 6–8 分钟', es: 'En profundidad · 6–8 min' } }
-    ],
-    purposes: [
-      { id: 'hiring', label: { en: 'Recruiter overview', 'zh-TW': '招聘概覽' }, purpose: 'job', visitor: 'recruiter' },
-      { id: 'technical', label: { en: 'Show me technical depth', 'zh-TW': '我想睇技術深度' }, purpose: 'projects', visitor: 'industry' },
-      { id: 'operations', label: { en: 'Show me business impact', 'zh-TW': '我想睇商業同營運影響' }, purpose: 'collaboration', visitor: 'industry' },
-      { id: 'personal', label: { en: 'I want to know Jason', 'zh-TW': '我想了解 Jason 呢個人' }, purpose: 'networking', visitor: '' },
-      { id: 'explore', label: { en: 'Surprise me', 'zh-TW': '畀我一條驚喜路線' }, purpose: 'discussion', visitor: '' }
-    ],
-    routes: {
-      hiring: ['aws-project', 'sf', 'inventory', 'itso', 'profile', 'contact'],
-      technical: ['aws', 'aws-project', 'aws-team', 'haeco-system', 'sf', 'skills', 'synthesis', 'contact'],
-      operations: ['profile', 'haeco', 'aws-project', 'aws-team', 'aws-impact', 'sf', 'operations', 'contact'],
-      personal: ['profile', 'origin', 'haeco', 'leadership', 'synthesis', 'contact'],
-      explore: ['profile', 'aws', 'aws-project', 'aws-team', 'haeco', 'sf', 'contact']
-    },
-    routeLabels: {
-      hiring: { en: 'Recruiter overview', 'zh-TW': '招聘概覽' },
-      technical: { en: 'Technical lens', 'zh-TW': '技術視角' },
-      operations: { en: 'Operations lens', 'zh-TW': '營運視角' },
-      personal: { en: 'Personal lens', 'zh-TW': '個人故事' },
-      explore: { en: 'Curated highlights', 'zh-TW': '精選亮點' }
+    overview: ['profile', 'aws-project', 'sf', 'contact'],
+    relatedChapters: {
+      aws: ['aws-project', 'haeco'],
+      'aws-project': ['aws-impact', 'haeco'],
+      'aws-team': ['aws-project', 'leadership'],
+      haeco: ['aws-project', 'leadership'],
+      sf: ['operations', 'handsel'],
+      handsel: ['sf', 'skills'],
+      inventory: ['skills', 'sf'],
+      profile: ['aws-project', 'sf'],
+      operations: ['haeco', 'sf'],
+      leadership: ['haeco', 'sf'],
+      skills: ['inventory', 'aws-project'],
+      itso: ['skills', 'profile']
     },
     tones: {
       welcome: ['#78dcff', '#3277ae', '#c7e4f4', '#d5ad6d', '#56d6c5'],
@@ -104,10 +79,10 @@
     nodes: {
       profile: {
         chapter: { en: 'PROFILE', 'zh-TW': '個人資料' },
-        title: { en: 'Education and CV', 'zh-TW': '學歷及履歷' },
+        title: { en: 'Jason Au-Yeung', 'zh-TW': 'Jason Au-Yeung' },
         narration: {
-          en: en('Jason is a final-year HKUST Industrial Engineering and Engineering Management student. He expects to graduate in January 2027 and has hands-on experience in AI development, automation and enterprise IT.'),
-          'zh-TW': zh('Jason 係香港科技大學工業工程及工程管理嘅應屆學生，預計 2027 年 1 月畢業。佢有 AI 開發、自動化同企業 IT 嘅實務經驗。')
+          en: en('Jason studies Industrial Engineering and Engineering Management at HKUST. At HAECO, he built features for an aircraft maintenance planning prototype. At SF Supply Chain, he developed tools that helped teams use AI in their daily work.'),
+          'zh-TW': zh('Jason 喺科大讀工業工程及工程管理。佢喺 HAECO 為飛機維修規劃原型開發功能，亦喺順豐供應鏈開發 AI 工具，供團隊日常使用。')
         },
         card: {
           media: {
@@ -290,9 +265,9 @@
         },
         card: {
           media: {
-            image: 'assets/images/CV/Me.webp',
+            image: 'assets/images/sf/di-committee-training-960.webp',
             logo: 'assets/images/logos/sf-dhl-logo.png',
-            alt: { en: 'Jason Au-Yeung', 'zh-TW': 'Jason Au-Yeung' },
+            alt: { en: 'SF Supply Chain Digital Intelligence Committee training', 'zh-TW': '順豐供應鏈數碼智能委員會培訓' },
             logoAlt: { en: 'SF Supply Chain in partnership with DHL', 'zh-TW': '順豐供應鏈與 DHL 合作' },
             position: '50% 38%'
           },
@@ -305,6 +280,28 @@
           ],
           link: 'sf-supply-chain.html#portal'
         }, tone: 'sf'
+      },
+      handsel: {
+        chapter: { en: 'PRODUCT DEVELOPMENT', 'zh-TW': '產品開發' },
+        title: { en: 'Handsel at C4T Labs', 'zh-TW': 'C4T Labs 嘅 Handsel 信約' },
+        narration: {
+          en: 'At C4T Labs, Jason built account settings and the deals list for Handsel and improved its mobile interface. Handsel gives creators and brands a shared record of agreements, milestones, sales and payments.',
+          'zh-TW': 'Jason 喺 C4T Labs 為 Handsel 信約開發帳戶設定同合作項目列表，亦改善咗手機介面。Handsel 畀創作者同品牌共用一份記錄，追蹤合約、里程碑、銷售同款項。'
+        },
+        card: {
+          media: { logo: 'assets/images/logos/c4t-mark.svg', logoAlt: { en: 'C4T Labs', 'zh-TW': 'C4T Labs' } },
+          eyebrow: { en: 'HKSTP IDEATION', 'zh-TW': '香港科技園 IDEATION' },
+          title: { en: 'Handsel', 'zh-TW': 'Handsel 信約' },
+          body: {
+            en: 'Handsel was selected for HKSTP Ideation, starting in January 2027.',
+            'zh-TW': 'Handsel 獲選加入香港科技園 Ideation，2027 年 1 月開始。'
+          },
+          metrics: [[
+            { en: 'Up to HK$100,000', 'zh-TW': '最高 HK$100,000', 'zh-CN': '最高 HK$100,000', es: 'Hasta 100.000 HKD' },
+            { en: 'Programme funding cap', 'zh-TW': '計劃資助上限', 'zh-CN': '计划资助上限', es: 'Límite de financiación del programa' }
+          ]],
+          link: 'index.html#handsel-project'
+        }, tone: 'human'
       },
       inventory: {
         chapter: { en: 'INVENTORY ANALYTICS', 'zh-TW': '庫存分析' },
@@ -367,11 +364,11 @@
         }, tone: 'profile'
       },
       operations: {
-        chapter: { en: '05 / REPEATABLE VALUE', 'zh-TW': '05 / 可重複的價值' },
-        title: { en: 'Translate between rooms.', 'zh-TW': '在不同專業之間翻譯。' },
+        chapter: { en: 'WORKING STYLE', 'zh-TW': '工作方式' },
+        title: { en: 'How Jason works', 'zh-TW': 'Jason 點樣做嘢' },
         narration: {
-          en: en("Across aviation and supply chain, Jason's role is often translation: turn an operational concern into a technical system, then turn that system back into something stakeholders can judge, trust and use."),
-          'zh-TW': zh('由航空到供應鏈，Jason 經常做緊「翻譯」角色：將營運問題變成技術系統，再將系統變返做持份者睇得明、信得過同用得到嘅形式。')
+          en: en("At SF Supply Chain, Jason worked with three teams to define their needs, test AI solutions and document the work. For the HAECO bay prototype, the team used aircraft and bay constraints to guide allocation."),
+          'zh-TW': zh('喺順豐供應鏈，Jason 同三個團隊釐清需求、測試 AI 方案同整理文件。做 HAECO 停機位原型時，團隊就按飛機同停機位嘅限制去設計分配。')
         },
         card: {
           media: {
@@ -381,9 +378,9 @@
             logoAlt: { en: 'HAECO', 'zh-TW': 'HAECO' },
             position: '50% 43%'
           },
-          eyebrow: { en: 'VALUE PATTERN', 'zh-TW': '價值模式' },
-          title: { en: 'Operations ↔ technology ↔ people.', 'zh-TW': '營運 ↔ 技術 ↔ 人。' },
-          body: { en: 'A cross-functional pattern visible across Jason’s strongest work.', 'zh-TW': '一個在 Jason 主要工作中反覆出現的跨職能模式。' },
+          eyebrow: { en: 'HAECO · SF SUPPLY CHAIN', 'zh-TW': 'HAECO · 順豐供應鏈' },
+          title: { en: 'From requirements to a prototype', 'zh-TW': '由釐清需求到做原型' },
+          body: { en: 'The portfolio shows how Jason worked with operations teams and built tools around their requirements.', 'zh-TW': '作品集記錄咗 Jason 點樣同營運團隊合作，按實際需求開發工具。' },
           metrics: [[{ en: '2 enterprises', 'zh-TW': '2 間企業' }, { en: 'Aviation + supply chain', 'zh-TW': '航空 + 供應鏈' }]],
           link: 'index.html#experience'
         }, tone: 'sf'
@@ -461,6 +458,8 @@
       { id: 'aws', keywords: ['aws', 'hackathon', 'grand prize', '冠軍', '黑客松', '比賽'] },
       { id: 'haeco', keywords: ['haeco', '港機', 'aviation', '航空', 'coop', 'co-op'] },
       { id: 'sf', keywords: ['sf', 'supply chain', '順豐', '供应链', 'training', '培訓'] },
+      { id: 'handsel', keywords: ['handsel', 'c4t', 'startup', 'hkstp', 'ideation', '初創', '初创', '信約', '信约', 'empresa emergente'] },
+      { id: 'operations', keywords: ['work style', 'working style', 'how does he work', 'how does jason work', 'approach to work', '工作方式', '點做嘢', '做嘢方式', 'cómo trabaja', 'forma de trabajar'] },
       { id: 'itso', keywords: ['itso', 'campus it', 'frontline it', 'it support', '校園 it', '電腦支援', 'duo'] },
       { id: 'inventory', keywords: ['inventory', 'final-year project', 'final year project', 'fyp', '庫存', '畢業專題'] },
       { id: 'skills', keywords: ['skill', 'technical', 'technology', 'python', 'sql', '技術', '技能', '程式'] },

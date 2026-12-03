@@ -1406,6 +1406,33 @@ body[data-page="sf"] .section {
   margin-top: 1.75rem;
 }
 .sf-gallery .section-lede { margin-inline: auto; text-align: center; }
+.sf-coverflow {
+  --sf-slide-width: clamp(220px, 67vw, 430px);
+  max-width: 940px;
+  margin: 1rem auto 0;
+}
+.sf-coverflow .coverflow-track { padding: 0.5rem 0 0.75rem; }
+.sf-coverflow .coverflow-track .sf-gallery-grid {
+  align-items: stretch;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+}
+.sf-coverflow .coverflow-track .sf-gallery-grid::before,
+.sf-coverflow .coverflow-track .sf-gallery-grid::after {
+  content: "";
+  flex: 0 0 max(0px, calc((100% - var(--sf-slide-width)) / 2));
+}
+.sf-coverflow .coverflow-track .sf-gallery-photo + .sf-gallery-photo {
+  margin-inline-start: clamp(0.6rem, 1.8vw, 1rem);
+}
+.sf-coverflow .coverflow-track .sf-gallery-photo {
+  flex: 0 0 var(--sf-slide-width);
+  width: var(--sf-slide-width);
+  transform: none;
+  filter: none;
+  box-shadow: none;
+}
 .sf-gallery-photo {
   margin: 0;
   border: 1px solid var(--border);
@@ -1420,12 +1447,30 @@ body[data-page="sf"] .section {
 .sf-gallery-image-link img {
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 3;
+  height: clamp(154px, 44vw, 265px);
   object-fit: contain;
+  background-color: var(--surface-bg);
 }
 .sf-gallery-photo figcaption { padding: 0.9rem 1rem; color: var(--text-secondary); }
 .sf-gallery-image-link:focus-visible { outline: 2px solid var(--accent-secondary); outline-offset: 3px; }
+.sf-coverflow .coverflow-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.45rem, 2.5vw, 1.1rem);
+}
+.sf-coverflow .coverflow-dots { margin: 0; }
+.sf-coverflow .coverflow-arrow {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface-bg);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.sf-coverflow .coverflow-arrow:hover { border-color: var(--accent-secondary); }
 @media (max-width: 620px) {
   .sf-gallery-grid { grid-template-columns: 1fr; }
   .sf-hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }

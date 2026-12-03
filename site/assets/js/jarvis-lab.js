@@ -31,7 +31,6 @@ const elements = {
   entryActions: $('#entryActions'),
   guideButton: $('#guideButton'),
   backLink: $('.lab-back'),
-  browseLink: $('#browseLink'),
   purposePanel: $('#purposePanel'),
   purposeQuestion: $('#purposeQuestion'),
   purposeOptions: $('#purposeOptions'),
@@ -44,6 +43,7 @@ const elements = {
   interruptInput: $('#interruptInput'),
   questionEvidence: $('#questionEvidence'),
   returnButton: $('#returnButton'),
+  returnButtonLabel: $('#returnButtonLabel'),
   conversationDock: $('#conversationDock'),
   evidenceWrap: $('#evidenceWrap'),
   evidenceCard: $('#evidenceCard'),
@@ -134,9 +134,9 @@ const state = {
   language: supportedLanguages.includes(savedPrefs.language) ? savedPrefs.language : normalizeLanguage(runtimeLanguage),
   voice: savedPrefs.voice === true,
   voiceProfile: ['auto', 'feminine', 'masculine'].includes(savedPrefs.voiceProfile) ? savedPrefs.voiceProfile : 'auto',
-  routeId: null,
+  tailored: false,
+  questionLed: false,
   route: [],
-  pendingPurposeId: null,
   index: -1,
   nodeId: null,
   nodeToken: 0,
@@ -148,11 +148,10 @@ const state = {
   timer: null,
   idleNudgeTimer: null,
   progressTween: null,
-  currentCaption: story.intro.en,
+  currentCaption: '',
   evidenceNarrationStage: -1,
   evidenceManualUntil: 0,
   lastViewportWidth: window.innerWidth,
-  purpose: 'discussion',
 };
 
 state.alive = {
@@ -284,36 +283,13 @@ const localized = (value, fallback = '') => {
   return value[state.language] || value.en || fallback;
 };
 
-const greetingIntro = () => {
-  const now = new Date();
-  const hour = now.getHours();
-  const month = now.getMonth() + 1;
-  const day = now.getDate();
-  const special = (month === 1 && day <= 3) ? 'newYear' : null;
-  const period = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
-  const copy = {
-    en: {
-      morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening', newYear: 'Happy New Year',
-      body: "I'm JASE, Jason's Adaptive Story Engine. Tell me what you're interested in and I'll take you to the relevant projects. Or you can browse at your own pace."
-    },
-    'zh-TW': {
-      morning: '早晨', afternoon: '午安', evening: '晚上好', newYear: '新年快樂',
-      body: '我係 JASE，Jason 嘅 Adaptive Story Engine。你可以揀想睇嘅方向，我帶你睇相關項目。想自己慢慢睇都得。'
-    },
-    'zh-CN': {
-      morning: '早上好', afternoon: '下午好', evening: '晚上好', newYear: '新年快乐',
-      body: '我是 JASE，Jason 的 Adaptive Story Engine。选一个感兴趣的方向，我带你看相关项目。你也可以按自己的节奏浏览。'
-    },
-    es: {
-      morning: 'Buenos días', afternoon: 'Buenas tardes', evening: 'Buenas noches', newYear: 'Feliz Año Nuevo',
-      body: 'Soy JASE, el Adaptive Story Engine de Jason. Elige qué te interesa y te llevo a los proyectos relacionados. También puedes explorar a tu ritmo.'
-    }
-  };
-  const pack = copy[state.language] || copy.en;
-  return `${pack[special || period]}. ${pack.body}`;
-};
-
 const ui = (key) => story.ui[state.language]?.[key] || story.ui.en[key] || key;
+
+const syncRouteLabels = () => {
+  elements.routeMeta.hidden = !state.route.length;
+  elements.routeMeta.textContent = ui(state.tailored ? 'tailoredTour' : 'tour');
+  elements.returnButtonLabel.textContent = ui(state.questionLed ? 'continueTour' : 'returnStory');
+};
 
 const evidenceCopy = {
   en: { more: 'More evidence ↓' },
@@ -323,6 +299,7 @@ const evidenceCopy = {
 };
 
 const logoBrandLabels = {
+  c4t: 'C4T Labs',
   aws: 'AWS',
   haeco: 'HAECO',
   'sf-dhl': 'SF × DHL',
@@ -440,6 +417,8 @@ const scheduleIdleNudge = () => {
     state.idleNudgeTimer = null;
     const stillAtEntry = !state.route.length
       && !state.nodeId
+      && !state.branch
+      && document.activeElement !== elements.interruptInput
       && elements.purposePanel.hidden
       && !elements.entryActions.hidden
       && document.visibilityState === 'visible';
@@ -1894,8 +1873,6 @@ const browsePortfolio = (href = 'index.html') => {
 const playEntryTransition = () => {
   document.body.dataset.jaseEntry = reducedMotion ? 'reduced' : 'energy-core';
   document.body.classList.add('is-jase-entering');
-  elements.stage.inert = true;
-  elements.stage.setAttribute('aria-busy', 'true');
   glitter.setCaptureEnabled(false);
   const duration = orb.playOpeningSequence('JASE', () => {
     glitter.setCaptureEnabled(true);
@@ -1904,8 +1881,6 @@ const playEntryTransition = () => {
   window.setTimeout(() => {
     document.body.classList.remove('is-jase-entering');
     document.body.dataset.jaseEntry = 'ready';
-    elements.stage.inert = false;
-    elements.stage.removeAttribute('aria-busy');
   }, duration);
 };
 
@@ -1961,11 +1936,8 @@ const updateLanguage = () => {
     const loadingLabel = $('.lab-loading p');
     if (loadingLabel) loadingLabel.textContent = ui('loading');
   }
-  elements.routeMeta.textContent = state.routeId
-    ? `${ui('routeLabel')}: ${localized(story.routeLabels[state.routeId])}`
-    : ui('routeNone');
-  if (state.pendingPurposeId) renderDepthOptions(state.pendingPurposeId);
-  else renderPurposeOptions();
+  syncRouteLabels();
+  if (!elements.purposePanel.hidden && story.nodes[state.nodeId]?.contact) renderContactChoices();
   renderMap();
   translateContactOptions();
   updateAliveUI();
@@ -1994,16 +1966,9 @@ const applyLanguageSelection = (language) => {
   updateLanguage();
   if (state.nodeId && story.nodes[state.nodeId]) {
     showNode(state.nodeId, { branch: state.branch });
-  } else if (!elements.purposePanel.hidden) {
-    state.nodeToken += 1;
-    typeCaption(
-      state.pendingPurposeId ? localized(story.depthPrompt) : localized(story.purposePrompt),
-      state.nodeToken,
-      'welcome'
-    );
   } else {
     state.nodeToken += 1;
-    typeCaption(greetingIntro(), state.nodeToken, 'welcome');
+    typeCaption(ui('welcome'), state.nodeToken, 'welcome');
     elements.stageTitle.textContent = ui('stageTitle');
     elements.stageLead.textContent = ui('stageLead');
   }
@@ -2018,17 +1983,6 @@ const translateContactOptions = () => {
   };
   const labels = labelsByLanguage[state.language] || labelsByLanguage.en;
   $$('select[name="visitor_type"] option', elements.contactForm).forEach((option, index) => { option.textContent = labels[index]; });
-};
-
-const renderPurposeOptions = () => {
-  elements.purposeOptions.replaceChildren();
-  story.purposes.forEach((purpose) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.dataset.purpose = purpose.id;
-    button.textContent = localized(purpose.label);
-    elements.purposeOptions.appendChild(button);
-  });
 };
 
 const clearStoryTimer = () => {
@@ -2150,13 +2104,13 @@ const syncEvidenceToNarration = (progress, { force = false } = {}) => {
   }
 };
 
-const typeCaption = async (text, token, tone = 'profile', { syncEvidence = false } = {}) => {
+const typeCaption = async (text, token, tone = 'profile', { syncEvidence = false, immediate = false } = {}) => {
   state.currentCaption = text;
   elements.caption.textContent = '';
   setOrbState('speaking');
   orb.setSpeaking(true);
   const speechDone = speak(text, tone);
-  if (reducedMotion) {
+  if (reducedMotion || immediate) {
     elements.caption.textContent = text;
     if (syncEvidence) syncEvidenceToNarration(0, { force: true });
     if (!state.voice) {
@@ -2264,7 +2218,7 @@ const renderCard = (node) => {
   const hasImage = Boolean(media?.image);
   const hasLogo = Boolean(media?.logo);
   const logoBrand = hasLogo
-    ? (media.logo.match(/(aws|haeco|sf-dhl|hkust)-logo/i)?.[1]?.toLowerCase() || 'brand')
+    ? (media.logo.match(/(aws|haeco|sf-dhl|hkust|c4t)-(?:logo|mark)/i)?.[1]?.toLowerCase() || 'brand')
     : '';
   elements.cardMedia.hidden = !hasImage && !hasLogo;
   elements.cardMedia.classList.toggle('is-logo-only', !hasImage && hasLogo);
@@ -2312,8 +2266,8 @@ const renderCard = (node) => {
   elements.cardMediaLogo.onload = updateEvidenceOverflow;
   if (gsap && !reducedMotion) {
     gsap.fromTo(elements.evidenceCard,
-      { opacity: 0, y: 24, rotateX: 7, scale: 0.975, filter: 'blur(8px)' },
-      { opacity: 1, y: 0, rotateX: 0, scale: 1, filter: 'blur(0px)', duration: 0.75, ease: 'power3.out' }
+      { opacity: 0, y: 9 },
+      { opacity: 1, y: 0, duration: 0.32, ease: 'power2.out' }
     );
   }
 };
@@ -2330,8 +2284,11 @@ const renderMap = () => {
   state.route.forEach((nodeId, index) => {
     const node = story.nodes[nodeId];
     const item = document.createElement('li');
-    if (!state.branch && index === state.index) item.classList.add('is-active');
-    const visited = state.visitedChapters.has(index);
+    const isQuestion = state.branch && nodeId === state.branchTarget;
+    const isCurrent = isQuestion || (!state.branch && index === state.index);
+    item.classList.toggle('is-active', isCurrent);
+    item.classList.toggle('is-branch', isQuestion);
+    const visited = state.visitedChapters.has(nodeId);
     if (visited) item.classList.add('is-complete');
     const marker = document.createElement('span');
     marker.className = 'map-route__node';
@@ -2340,33 +2297,17 @@ const renderMap = () => {
     title.textContent = localized(node.title);
     const status = document.createElement('span');
     status.className = 'map-route__state';
-    status.textContent = index === state.index && !state.branch ? ui('current') : visited ? '✓' : String(index + 1).padStart(2, '0');
+    status.textContent = isQuestion ? ui('branch') : isCurrent ? ui('current') : visited ? '✓' : String(index + 1).padStart(2, '0');
     marker.setAttribute('aria-hidden', 'true');
     const jump = document.createElement('button');
     jump.type = 'button';
     jump.className = 'map-route__jump';
     jump.dataset.chapterIndex = String(index);
-    if (!state.branch && index === state.index) jump.setAttribute('aria-current', 'step');
+    if (isCurrent) jump.setAttribute('aria-current', 'step');
     jump.append(marker, title, status);
     item.append(jump);
     elements.mapRoute.appendChild(item);
   });
-  if (state.branch && state.branchTarget && story.nodes[state.branchTarget]) {
-    const item = document.createElement('li');
-    item.className = 'is-active is-branch';
-    const marker = document.createElement('span');
-    marker.className = 'map-route__node';
-    marker.style.setProperty('background', 'var(--tone-c)');
-    marker.style.setProperty('border-color', 'var(--tone-c)');
-    const title = document.createElement('span');
-    title.className = 'map-route__title';
-    title.textContent = localized(story.nodes[state.branchTarget].title);
-    const status = document.createElement('span');
-    status.className = 'map-route__state';
-    status.textContent = ui('branch');
-    item.append(marker, title, status);
-    elements.mapRoute.appendChild(item);
-  }
 };
 
 const syncStoryControls = () => {
@@ -2401,11 +2342,7 @@ const renderContactChoices = () => {
   revisit.type = 'button';
   revisit.dataset.action = 'restart';
   revisit.textContent = ui('chooseRoute');
-  const browse = document.createElement('button');
-  browse.type = 'button';
-  browse.dataset.action = 'browse';
-  browse.textContent = ui('openPortfolio');
-  elements.purposeOptions.append(message, revisit, browse);
+  elements.purposeOptions.append(message, revisit);
   elements.purposeQuestion.textContent = ui('continueQuestion');
   setHidden(elements.purposePanel, false);
 };
@@ -2424,7 +2361,8 @@ const showNode = async (nodeId, { branch = false } = {}) => {
   state.branch = branch;
   state.branchTarget = branch ? nodeId : null;
   if (!branch) {
-    state.visitedChapters.add(state.index);
+    state.visitedChapters.add(nodeId);
+    state.questionLed = false;
     setHidden(elements.questionEvidence, true);
     basicAssistant.lastTopic = '';
     basicAssistant.lastUserQuery = '';
@@ -2433,12 +2371,8 @@ const showNode = async (nodeId, { branch = false } = {}) => {
   applyTone(node.tone);
   elements.chapter.textContent = localized(node.chapter);
   elements.stageTitle.textContent = localized(node.title);
-  elements.stageLead.textContent = state.routeId
-    ? localized(story.routeLabels[state.routeId])
-    : ui('stageLead');
-  elements.routeMeta.textContent = state.routeId
-    ? `${ui('routeLabel')}: ${localized(story.routeLabels[state.routeId])}`
-    : ui('routeNone');
+  elements.stageLead.textContent = '';
+  syncRouteLabels();
   elements.counterCurrent.textContent = branch ? '↳' : String(state.index + 1).padStart(2, '0');
   elements.counterTotal.textContent = String(state.route.length).padStart(2, '0');
   renderMap();
@@ -2476,78 +2410,57 @@ const previousChapter = () => {
   showNode(state.route[state.index]);
 };
 
-const routeForDepth = (route, depth) => {
-  const contact = route.includes('contact') ? ['contact'] : [];
-  const chapters = route.filter((id) => id !== 'contact');
-  if (depth === 'quick') return [...chapters.slice(0, 3), ...contact];
-  if (depth === 'deep') return [...chapters, ...contact];
-  return [...chapters.slice(0, Math.min(chapters.length, 6)), ...contact];
-};
-
-const beginPurposeRoute = (purposeId, depth = 'guided') => {
-  const purpose = story.purposes.find((item) => item.id === purposeId);
-  if (!purpose || !story.routes[purposeId]) return;
-  state.routeId = purposeId;
-  state.pendingPurposeId = null;
-  state.route = routeForDepth([...story.routes[purposeId]], depth);
+const startGuide = () => {
+  state.route = [...story.overview];
   state.index = 0;
+  state.resumeIndex = null;
+  state.tailored = false;
+  state.questionLed = false;
   state.visitedChapters.clear();
-  state.purpose = purpose.purpose;
   state.paused = reducedMotion;
-  state.branch = false;
-  document.body.classList.remove('purpose-active');
-  elements.contactPurpose.value = purpose.purpose;
-  const visitorSelect = $('select[name="visitor_type"]', elements.contactForm);
-  if (visitorSelect) visitorSelect.value = purpose.visitor;
-  setHidden(elements.purposePanel, true);
-  setHidden(elements.storyControls, false);
-  setHidden(elements.interruptForm, false);
-  renderMap();
-  syncStoryControls();
-  showNode(state.route[0]);
-};
-
-const renderDepthOptions = (purposeId) => {
-  state.pendingPurposeId = purposeId;
-  elements.purposeQuestion.textContent = localized(story.depthPrompt);
-  elements.purposeOptions.replaceChildren();
-  story.depths.forEach((depth) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.dataset.depth = depth.id;
-    button.textContent = localized(depth.label);
-    elements.purposeOptions.appendChild(button);
-  });
-  setOrbState('listening');
-};
-
-const choosePurpose = (purposeId) => {
-  if (['hiring', 'technical', 'operations'].includes(purposeId)) {
-    renderDepthOptions(purposeId);
-    return;
-  }
-  beginPurposeRoute(purposeId, 'guided');
-};
-
-const startGuide = async () => {
-  state.nodeToken += 1;
-  clearStoryTimer();
-  state.pendingPurposeId = null;
-  document.body.classList.add('purpose-active');
-  elements.purposeQuestion.textContent = ui('purposeQuestion');
-  renderPurposeOptions();
   setHidden(elements.entryActions, true);
-  setHidden(elements.purposePanel, false);
-  elements.stageTitle.textContent = ui('chooseLensTitle');
-  elements.stageLead.textContent = ui('chooseLensLead');
-  elements.chapter.textContent = ui('purposeChapter');
-  setOrbState('thinking');
-  applyTone('welcome');
-  await typeCaption(localized(story.purposePrompt), state.nodeToken, 'welcome');
-  window.requestAnimationFrame(() => {
-    elements.purposePanel.scrollTop = 0;
-    syncDockSafeArea();
-  });
+  showNode(state.route[0]);
+  elements.interruptInput.focus({ preventScroll: true });
+};
+
+const adaptRoute = (target) => {
+  if (!story.nodes[target] || target === 'contact') return;
+  const preferred = [target, ...(story.relatedChapters[target] || [])];
+  if (!state.route.length || state.questionLed || state.route[state.index] === 'contact') {
+    state.route = [...new Set([...preferred, 'contact'])];
+    state.index = 0;
+    state.resumeIndex = 1;
+    state.questionLed = true;
+    state.visitedChapters.clear();
+  } else {
+    // Keep the current chapter and earlier stops in place. Prioritise the
+    // requested topic and its related chapters before the remaining stops.
+    const earlier = state.route.slice(0, state.index + 1);
+    const remaining = state.route.slice(state.index + 1).filter(id => id !== 'contact');
+    state.route = [...new Set([...earlier, ...preferred, ...remaining, 'contact'])];
+    state.resumeIndex = state.index;
+  }
+  state.tailored = true;
+  state.visitedChapters.add(target);
+  syncRouteLabels();
+};
+
+const beginQuestion = (response) => {
+  const { target } = response;
+  if (target) adaptRoute(target);
+  if (!state.route.length && target === 'contact') {
+    state.route = ['contact'];
+    state.index = 0;
+    state.resumeIndex = 0;
+    state.questionLed = true;
+    syncRouteLabels();
+  }
+  state.branch = state.route.length > 0;
+  if (state.branch && state.resumeIndex === null) state.resumeIndex = state.index;
+  setQuestionEvidence(response);
+  setHidden(elements.storyControls, true);
+  setHidden(elements.returnButton, !state.branch);
+  setHidden(elements.entryActions, state.branch);
 };
 
 const pauseStory = () => {
@@ -2579,15 +2492,10 @@ const handleRuleInterrupt = async (question, { allowRemote = false } = {}) => {
   clearStoryTimer();
   cancelSpeech();
   const token = ++state.nodeToken;
-  state.resumeIndex = state.index;
-  state.branch = true;
-  setQuestionEvidence(response);
-  setHidden(elements.storyControls, true);
-  setHidden(elements.returnButton, false);
+  beginQuestion(response);
   if (target && story.nodes[target]) {
-    await showAliveBranchEvidence(target, 'Q');
+    await showAliveBranchEvidence(target);
   } else {
-    state.branchTarget = null;
     renderMap();
   }
   if (token !== state.nodeToken) return;
@@ -2609,7 +2517,7 @@ const handleRuleInterrupt = async (question, { allowRemote = false } = {}) => {
       assisted = true;
     }
   }
-  await typeCaption(answer, token, 'human');
+  await typeCaption(answer, token, 'human', { immediate: true });
   if (token !== state.nodeToken || assisted || response.unhandled || response.unsupported) return;
   basicAssistant.lastUserQuery = question;
   basicAssistant.lastTopic = response.topic || '';
@@ -2639,7 +2547,7 @@ const buildAliveMessages = (question, verifiedAnswer) => {
   ];
 };
 
-const showAliveBranchEvidence = async (target, source = 'AI') => {
+const showAliveBranchEvidence = async (target) => {
   const node = story.nodes[target];
   if (!node) return;
   const token = state.nodeToken;
@@ -2648,13 +2556,13 @@ const showAliveBranchEvidence = async (target, source = 'AI') => {
   state.nodeId = target;
   state.branch = true;
   state.branchTarget = target;
+  document.body.classList.add('story-active');
   applyTone(node.tone);
-  elements.chapter.textContent = source === 'AI'
-    ? ui('aliveBranchChapter')
-    : `${ui('branch')} / ${ui('local')}`.toUpperCase();
+  elements.chapter.textContent = ui('question');
   elements.stageTitle.textContent = localized(node.title);
-  elements.stageLead.textContent = source === 'AI' ? ui('aliveBranchLead') : ui('local');
-  elements.counterCurrent.textContent = source;
+  elements.stageLead.textContent = '';
+  elements.counterCurrent.textContent = '↳';
+  elements.counterTotal.textContent = String(state.route.length).padStart(2, '0');
   renderCard(node);
   renderMap();
   if (node.contact) renderContactChoices();
@@ -2675,16 +2583,14 @@ const composeHybridAnswer = (question, target) => {
   if (format === 'unsupported' || !target || !story.nodes[target]) return ui(format === 'unsupported' ? 'unknown' : 'clarify');
   const node = story.nodes[target];
   const summary = localized(node.narration);
-  const evidence = `${localized(node.card.title)} ${localized(node.card.body)}`;
+  const evidence = localized(node.card.body);
   const metrics = node.card.metrics
     .map(([value, label]) => `${localized(value)} ${localized(label)}`)
     .filter(Boolean)
     .join(' · ');
-  const followUp = localized(story.hybridFollowups?.[target], '');
-  if (format === 'detail') return [summary, evidence, metrics, followUp].filter(Boolean).join(' ');
-  if (format === 'impact') return [evidence, metrics, followUp].filter(Boolean).join(' ');
-  if (format === 'recruiter') return [summary, followUp].filter(Boolean).join(' ');
-  return [summary, followUp].filter(Boolean).join(' ');
+  if (format === 'impact') return [evidence, metrics].filter(Boolean).join(' ');
+  if (format === 'detail' && evidence !== summary) return [summary, evidence].join(' ');
+  return summary;
 };
 
 const basicSmallTalkAnswer = (question) => {
@@ -2726,6 +2632,7 @@ const assistantEntriesTarget = (entries = []) => {
     ...(entry?.keywords || []),
     ...(entry?.aliases || [])
   ]).filter(Boolean).join(' ').toLowerCase();
+  if (/handsel|c4t/.test(evidenceText)) return 'handsel';
   if (/sf_supply|dhl|supply chain/.test(evidenceText)) return 'sf';
   if (/hackathon|bay_system|grand prize|aws/.test(evidenceText)) return 'aws';
   if (/haeco|coop|aviation/.test(evidenceText)) return 'haeco';
@@ -2743,8 +2650,8 @@ const cleanAssistantText = (text) => String(text || '')
   .replace(/\s{2,}/g, ' ')
   .trim();
 
-const chapterTopics = { aws: 'aws_hackathon', 'aws-project': 'aws_hackathon', sf: 'sf_supply_chain', inventory: 'fyp_project', haeco: 'haeco' };
-const topicChapters = { aws_hackathon: 'aws-project', sf_supply_chain: 'sf', fyp_project: 'inventory', haeco: 'haeco' };
+const chapterTopics = { aws: 'aws_hackathon', 'aws-project': 'aws_hackathon', sf: 'sf_supply_chain', inventory: 'fyp_project', haeco: 'haeco', handsel: 'handsel_project' };
+const topicChapters = { aws_hackathon: 'aws-project', sf_supply_chain: 'sf', fyp_project: 'inventory', haeco: 'haeco', handsel_project: 'handsel', education_hkust: 'profile', availability: 'contact' };
 
 const setQuestionEvidence = (reply) => {
   const link = reply?.source;
@@ -2764,7 +2671,7 @@ const getBasicAssistantResponse = (question) => {
   const verified = basicAssistant.engine?.verifiedPortfolioReply(question, state.language, previousTopic);
   if (verified) return {
     answer: verified.text,
-    target: topicChapters[verified.topic] || null,
+    target: topicChapters[verified.topic] || findIntent(question),
     topic: verified.topic,
     source: verified.actions[0]?.link,
     verified: true
@@ -2778,6 +2685,7 @@ const getBasicAssistantResponse = (question) => {
     return {
       answer: lexicalTarget ? composeHybridAnswer(question, lexicalTarget) : ui('unknown'),
       target: lexicalTarget,
+      source: story.nodes[lexicalTarget]?.card.link,
       unhandled: !lexicalTarget
     };
   }
@@ -2802,7 +2710,7 @@ const getBasicAssistantResponse = (question) => {
   const target = hasSpecificLexicalTarget ? lexicalTarget : (engineTarget || lexicalTarget);
 
   if (target && (state.language !== 'en' || hasSpecificLexicalTarget)) {
-    return { answer: composeHybridAnswer(question, target), target };
+    return { answer: composeHybridAnswer(question, target), target, source: story.nodes[target].card.link };
   }
   if (response?.handled && response.text) {
     return { answer: cleanAssistantText(response.text), target };
@@ -2829,10 +2737,13 @@ const completeHybridRoute = async ({ target, score = 0 }) => {
   );
   state.alive.history = state.alive.history.slice(-6);
   if (state.voice) speak(answer, 'human');
-  if (confidentTarget) await showAliveBranchEvidence(confidentTarget);
+  if (confidentTarget) {
+    beginQuestion({ target: confidentTarget });
+    await showAliveBranchEvidence(confidentTarget);
+  }
   state.alive.pending = false;
   elements.interruptInput.disabled = false;
-  setHidden(elements.returnButton, false);
+  setHidden(elements.returnButton, !state.branch);
   elements.interruptInput.focus();
 };
 
@@ -2870,7 +2781,7 @@ const completeAliveResponse = async (rawText) => {
   state.alive.baseAnswer = '';
   state.alive.baseTarget = null;
   elements.interruptInput.disabled = false;
-  setHidden(elements.returnButton, false);
+  setHidden(elements.returnButton, !state.branch);
   elements.interruptInput.focus();
 };
 
@@ -2879,14 +2790,11 @@ const handleAliveInterrupt = (question) => {
   clearStoryTimer();
   cancelSpeech();
   state.nodeToken += 1;
-  state.resumeIndex = state.index;
-  state.branch = true;
-  state.branchTarget = null;
   state.alive.pending = true;
   state.alive.question = question;
   state.alive.response = '';
   const basic = getBasicAssistantResponse(question);
-  setQuestionEvidence(basic);
+  beginQuestion(basic);
   state.alive.baseAnswer = basic.answer;
   state.alive.baseTarget = basic.target;
   state.alive.requestId += 1;
@@ -2898,7 +2806,7 @@ const handleAliveInterrupt = (question) => {
   setOrbState('thinking');
   orb.setSpeaking(false);
   renderMap();
-  if (basic.target) void showAliveBranchEvidence(basic.target, 'R');
+  if (basic.target) void showAliveBranchEvidence(basic.target);
   if (basic.verified || basic.unhandled || basic.unsupported) {
     state.alive.pending = false;
     state.alive.baseAnswer = '';
@@ -2909,7 +2817,7 @@ const handleAliveInterrupt = (question) => {
     orb.setSpeaking(false);
     setOrbState('listening');
     if (state.voice) speak(basic.answer, 'human');
-    setHidden(elements.returnButton, false);
+    setHidden(elements.returnButton, !state.branch);
     if (basic.verified) {
       basicAssistant.lastUserQuery = question;
       basicAssistant.lastTopic = basic.topic;
@@ -2934,7 +2842,9 @@ const handleInterrupt = async (query) => {
     return;
   }
   if (/^(?:continue(?: the story)?|next(?: chapter)?|繼續(?:故事)?|继续(?:故事)?|下一章|下一個|下一个|continuar(?: la historia)?|siguiente|capítulo siguiente)$/u.test(command)) {
-    if (state.branch) {
+    if (!state.route.length) {
+      startGuide();
+    } else if (state.branch) {
       state.resumeIndex = Math.min(state.index + 1, state.route.length - 1);
       returnToStory();
     }
@@ -2964,9 +2874,11 @@ const returnToStory = () => {
   }
   state.branch = false;
   state.branchTarget = null;
+  state.questionLed = false;
   const targetIndex = Number.isInteger(state.resumeIndex) ? state.resumeIndex : state.index;
   state.index = clamp(targetIndex, 0, state.route.length - 1);
   state.resumeIndex = null;
+  if (document.activeElement === elements.returnButton) elements.interruptInput.focus({ preventScroll: true });
   setHidden(elements.returnButton, true);
   setHidden(elements.storyControls, false);
   showNode(state.route[state.index]);
@@ -2981,23 +2893,31 @@ const restartGuide = () => {
     state.alive.pending = false;
     elements.interruptInput.disabled = false;
   }
-  state.routeId = null;
+  state.nodeToken += 1;
   state.route = [];
   state.index = -1;
   state.nodeId = null;
   state.branch = false;
+  state.branchTarget = null;
   state.resumeIndex = null;
+  state.tailored = false;
+  state.questionLed = false;
+  state.visitedChapters.clear();
+  basicAssistant.lastTopic = '';
+  basicAssistant.lastUserQuery = '';
   setHidden(elements.questionEvidence, true);
   document.body.classList.remove('story-active');
   elements.evidenceCard.hidden = true;
   setHidden(elements.storyControls, true);
-  setHidden(elements.interruptForm, true);
   setHidden(elements.returnButton, true);
-  setHidden(elements.purposePanel, false);
-  elements.purposeQuestion.textContent = ui('purposeQuestion');
-  renderPurposeOptions();
-  renderMap();
-  startGuide();
+  setHidden(elements.purposePanel, true);
+  setHidden(elements.entryActions, false);
+  elements.counterCurrent.textContent = '00';
+  elements.counterTotal.textContent = '00';
+  applyTone('welcome', { showLabel: false });
+  updateLanguage();
+  typeCaption(ui('welcome'), state.nodeToken, 'welcome');
+  elements.guideButton.focus({ preventScroll: true });
 };
 
 const updateAliveProgress = (progress = {}) => {
@@ -3130,7 +3050,7 @@ const handleAliveWorkerMessage = (event) => {
       state.currentCaption = base;
       orb.setSpeaking(false);
       setOrbState('listening');
-      setHidden(elements.returnButton, false);
+      setHidden(elements.returnButton, !state.branch);
     } else {
       resetAliveWorker();
       state.alive.error = message.message || aliveText('unsupported');
@@ -3332,7 +3252,7 @@ const openContact = () => {
   elements.contactStatus.dataset.state = '';
   elements.contactLanguage.value = state.language;
   elements.contactReturnUrl.value = window.location.href.split('#')[0];
-  elements.contactPurpose.value = state.purpose || 'discussion';
+  elements.contactPurpose.value = 'discussion';
   window.JasonSite.prepareContactChallenge(elements.contactForm).catch(() => {});
   document.body.style.overflow = 'hidden';
   if (gsap && !reducedMotion) {
@@ -3374,7 +3294,7 @@ const submitContact = async (event) => {
   try {
     await window.JasonSite.submitContact(form);
     form.reset();
-    elements.contactPurpose.value = state.purpose || 'discussion';
+    elements.contactPurpose.value = 'discussion';
     elements.contactLanguage.value = state.language;
     elements.contactReturnUrl.value = window.location.href.split('#')[0];
     elements.contactStatus.textContent = ui('sent');
@@ -3404,16 +3324,12 @@ const bindEvents = () => {
   };
   elements.guideButton.addEventListener('click', startGuide);
   bindEnergyExit(elements.backLink);
-  bindEnergyExit(elements.browseLink);
   bindEnergyExit(elements.cardLink);
   elements.purposeOptions.addEventListener('click', (event) => {
     const target = event.target.closest('button');
     if (!target) return;
-    if (target.dataset.purpose) choosePurpose(target.dataset.purpose);
-    if (target.dataset.depth && state.pendingPurposeId) beginPurposeRoute(state.pendingPurposeId, target.dataset.depth);
     if (target.dataset.action === 'contact') openContact();
     if (target.dataset.action === 'restart') restartGuide();
-    if (target.dataset.action === 'browse') browsePortfolio('index.html');
   });
   elements.previousButton.addEventListener('click', previousChapter);
   elements.pauseButton.addEventListener('click', pauseStory);
@@ -3585,20 +3501,17 @@ const init = () => {
   updateLanguage();
   bindEvents();
   elements.contactReturnUrl.value = window.location.href.split('#')[0];
-  elements.caption.textContent = greetingIntro();
-  state.currentCaption = greetingIntro();
+  elements.caption.textContent = ui('welcome');
+  state.currentCaption = ui('welcome');
   setHidden(elements.purposePanel, true);
   setHidden(elements.storyControls, true);
-  setHidden(elements.interruptForm, true);
   setHidden(elements.returnButton, true);
   renderMap();
   updateAliveUI();
   syncDockSafeArea();
 
-  window.setTimeout(() => {
-    elements.loading.classList.add('is-complete');
-    playEntryTransition();
-  }, 420);
+  elements.loading.classList.add('is-complete');
+  playEntryTransition();
   scheduleIdleNudge();
 };
 

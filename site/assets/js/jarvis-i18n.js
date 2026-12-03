@@ -98,46 +98,92 @@
     swipeHint: 'Desliza la tarjeta de evidencia o usa los controles.'
   };
 
+  const tourLabels = {
+    en: {
+      stageKicker: 'GUIDED PORTFOLIO', stageTitle: 'Jason Au-Yeung',
+      stageLead: 'AI tools and automation for aviation and supply-chain teams.',
+      welcome: 'Start with a short tour, or ask about something you’re interested in.',
+      guide: 'Start the tour', inputPlaceholder: 'Ask about Jason’s work…', interruptLabel: 'Ask about Jason',
+      tour: 'Overview', tailoredTour: 'Tour based on your question', question: 'Your question',
+      continueTour: 'Continue the tour', returnStory: 'Return to the tour', chooseRoute: 'Start over',
+      openEvidence: 'View related work', emptyMap: 'Start the tour or ask about a project.',
+      mapIntro: 'Ask about a project to bring related chapters forward, or choose where to go next.',
+      continueQuestion: 'Keep in touch', previous: 'Back', pause: 'Pause', resume: 'Play', next: 'Next',
+      branch: 'Question'
+    },
+    'zh-TW': {
+      stageKicker: '作品集導覽', stageTitle: '認識 Jason Au-Yeung',
+      stageLead: '為航空同供應鏈團隊開發 AI 同自動化工具。',
+      welcome: '你可以直接開始簡短導覽，或者問我你想了解嘅工作。',
+      guide: '開始導覽', inputPlaceholder: '問 Jason 嘅工作…', interruptLabel: '問關於 Jason 嘅問題',
+      tour: '作品概覽', tailoredTour: '按你嘅問題調整導覽', question: '你嘅問題',
+      continueTour: '繼續導覽', returnStory: '返去原本導覽', chooseRoute: '重新開始',
+      openEvidence: '睇相關作品', emptyMap: '開始導覽，或者直接問一個項目。',
+      mapIntro: '問一個項目，相關章節就會排前啲。你亦可以揀下一個想睇嘅章節。',
+      continueQuestion: '保持聯絡', previous: '上一章', pause: '暫停', resume: '播放', next: '下一章',
+      branch: '提問'
+    },
+    'zh-CN': {
+      stageKicker: '作品集导览', stageTitle: '认识 Jason Au-Yeung',
+      stageLead: '为航空和供应链团队开发 AI 和自动化工具。',
+      welcome: '可以开始简短导览，也可以直接问你感兴趣的工作。',
+      guide: '开始导览', inputPlaceholder: '询问 Jason 的工作…', interruptLabel: '询问关于 Jason 的问题',
+      tour: '作品概览', tailoredTour: '根据你的问题调整导览', question: '你的问题',
+      continueTour: '继续导览', returnStory: '返回原导览', chooseRoute: '重新开始',
+      openEvidence: '查看相关作品', emptyMap: '开始导览，或直接询问一个项目。',
+      mapIntro: '询问一个项目，相关章节会提前。也可以直接选择下一个章节。',
+      continueQuestion: '保持联系', previous: '上一章', pause: '暂停', resume: '播放', next: '下一章',
+      branch: '提问'
+    },
+    es: {
+      stageKicker: 'GUÍA DEL PORTAFOLIO', stageTitle: 'Conoce a Jason Au-Yeung',
+      stageLead: 'Herramientas de IA y automatización para aviación y cadena de suministro.',
+      welcome: 'Empieza con un recorrido breve o pregunta por el trabajo que te interesa.',
+      guide: 'Iniciar el recorrido', inputPlaceholder: 'Pregunta por el trabajo de Jason…', interruptLabel: 'Pregunta sobre Jason',
+      tour: 'Vista general', tailoredTour: 'Recorrido según tu pregunta', question: 'Tu pregunta',
+      continueTour: 'Continuar el recorrido', returnStory: 'Volver al recorrido', chooseRoute: 'Volver a empezar',
+      openEvidence: 'Ver el trabajo relacionado', emptyMap: 'Inicia el recorrido o pregunta por un proyecto.',
+      mapIntro: 'Pregunta por un proyecto para adelantar los capítulos relacionados o elige el siguiente.',
+      continueQuestion: 'Mantén el contacto', previous: 'Anterior', pause: 'Pausar', resume: 'Reproducir', next: 'Siguiente',
+      branch: 'Pregunta'
+    }
+  };
+  Object.entries(tourLabels).forEach(([locale, labels]) => Object.assign(story.ui[locale], labels));
+
   const packs = {
     'zh-CN': {
-      intro: '我是 JASE，可以带你了解 Jason 的项目和工作经历。',
-      prompt: '你想先了解哪一方面？',
-      purposes: ['招聘概览', '我想看技术深度', '我想看商业与运营影响', '我想了解 Jason 这个人', '给我一条惊喜路线'],
-      routes: ['招聘概览', '技术视角', '运营视角', '个人故事', '精选亮点'],
       nodes: {
-        profile: ['个人资料', '学历与简历', 'Jason 是香港科技大学工业工程及工程管理专业的应届学生，预计 2027 年 1 月毕业。他有 AI 开发、自动化和企业 IT 的实践经验。', '个人资料', '香港科技大学工业工程及工程管理', 'Jason 的简历记录了他的学历、工作经历和重点项目。'],
+        profile: ['个人资料', 'Jason Au-Yeung', 'Jason 在香港科技大学学习工业工程及工程管理。他在港机为飞机维修规划原型开发功能，并在顺丰供应链开发团队日常使用的 AI 工具。', '个人资料', '香港科技大学工业工程及工程管理', '简历记录了 Jason 的学历、工作经历和重点项目。'],
         origin: ['02 / 思考方式', '先理解工作流程。', '工业工程让 Jason 不会只看模型或界面。他会先看工作流程：谁要做决定、信息在哪里断开，以及一个有用的系统真正需要改变什么。', '思维', '先看系统，再选技术。', '把运营、数据与人的采用视为同一个设计问题。'],
         aws: ['02 / 压力下的实证', '十四天，完成一个冠军系统。', '在 AWS AI Hackathon Hong Kong 2025，Jason 的团队用十四天完成 HAECO Bay Management System。赛事有超过 130 支队伍参加，Jason 的团队获得总冠军。', 'AWS AI 黑客松', '从运营问题到可评审的原型。', '围绕飞机维修机位规划与决策支持的快速开发。'],
         'aws-impact': ['03 / 决策价值', '一个有运营目的的原型。', '这个成果不是 AI 表演。系统明确规划问题、展示取舍，并把复杂输入转化成真正可用的决策界面。', '运营价值', '支持决策，不是装饰。', '价值在工作流程：限制更清晰、比较更快、团队有共同视图。'],
         haeco: ['03 / 企业内部', '建设只是工作的一半。', '在 HAECO Transformation and Technology 五个月 Co-op 期间，Jason 在航空运营环境中参与开发、协调，并帮助同事投入转型。', 'HAECO CO-OP', '在高要求运营环境中推动科技。', '工作结合转型、内部参与和技术交付。'],
         'haeco-system': ['03 / 系统深度', '技术选择回应运营限制。', 'HAECO 的工作反映 Jason 的技术模式：先了解限制、整理数据、建立决策逻辑，再让使用者理解结果。', '系统模式', '数据 → 逻辑 → 可用决策。', '一套可在真实机构中重复使用的 AI 与优化方法。'],
         sf: ['供应链自动化', '顺丰供应链的 AI 工具', 'Jason 开发并在内部部署 DI Galaxy Portal，集中各部门的 AI 工具。他还开发了采购智能体，用于明确需求、调研供应商、比较方案和起草询价文件。数字智能实习结束后，他在同一团队继续兼职。', '顺丰供应链', '内部部署与培训', 'Jason 与三个团队设计运营 AI 方案，并与同事共同设计和开展 AI 助手培训。'],
+        handsel: ['产品开发', 'C4T Labs 的 Handsel 信约', 'Jason 为 Handsel 开发了账号设置和合作项目列表，并改善了移动界面。创作者和品牌可用它共享协议、里程碑、销售和款项的记录。', '香港科技园 IDEATION', 'Handsel 信约', 'Handsel 入选香港科技园 Ideation 计划，2027 年 1 月开始。'],
         inventory: ['库存分析', '库存规划评估', 'Jason 和两位队友在科大毕业设计中开发并评估了一套库存决策支持系统。团队使用 50 种产品的 34,207 条销售记录和 10 个需求情景，将系统与经济订货量及再订货点基准进行比较。', '科大毕业设计', '多智能体库存决策支持', '系统采用 AutoGen、检索增强生成和可追溯决策日志。受控评估的订单满足率目标为 95%。'],
         itso: ['一线 IT 支持', '科大校园 IT 支持', '自 2026 年 2 月起，Jason 担任科大 ITSO 学生实习生，支持校园 Wi-Fi、计算机设施、打印服务和 Duo 多因素认证。', '科大 ITSO', 'ITSO 学生实习生', '信息技术服务处，2026 年 2 月至今。'],
         skills: ['技术能力', '编程、分析与自动化', 'Jason 使用 Python、SQL、R 和 JavaScript，具备预测分析、AI 智能体、检索增强生成、需求范围界定及测试经验。', '技能', '数据与应用开发', '使用的工具包括 AutoGen、Docker 和 Git。完整技能列表可在作品集中查看。'],
-        operations: ['05 / 可重复的价值', '在不同专业之间翻译。', '从航空到供应链，Jason 经常把运营问题转化为技术系统，再把系统变成利益相关者看得懂、信得过和用得到的形式。', '价值模式', '运营 ↔ 技术 ↔ 人。', '一个在 Jason 主要工作中反复出现的跨职能模式。'],
+        operations: ['工作方式', 'Jason 如何工作', '在顺丰供应链，Jason 与三个团队梳理需求、测试 AI 方案并整理文档。在港机停机位项目中，团队根据飞机和停机位的限制设计分配原型。', '港机 · 顺丰供应链', '从梳理需求到开发原型', '作品集记录了 Jason 如何与运营团队合作，并按实际需求开发工具。'],
         leadership: ['04 / 领导信号', '让其他人也能向前。', 'Jason 担任 HAECO Lean Day 2025 司仪，并为公司的首届内部 Techathon 准备框架和材料。', '领导力', '让承担变成可见成果。', '主持、策划与技术工作互相强化。'],
         synthesis: ['05 / 核心信号', '一个能带着背景建设的人。', '模式很一致：技术好奇心、运营背景，以及推动团队采用系统所需的沟通能力。这个组合是 Jason 工作中最清晰的信号。', 'JASON 的特点', '建设。翻译。推动。', '这是阅读整份作品集的简洁方式，也是值得在对话中验证的问题。'],
         contact: ['下一步', '简历与联系', '你可以查看简历了解更多，或就职位、项目和其他问题给 Jason 留言。', '下一步', 'Jason 的简历', '查看简历，或使用本页的留言选项联系 Jason。']
       }
     },
     es: {
-      intro: 'Soy JASE. Puedo guiarte por los proyectos y la experiencia profesional de Jason.',
-      prompt: '¿Qué te gustaría ver primero?',
-      purposes: ['Resumen para selección', 'Quiero ver profundidad técnica', 'Quiero ver impacto empresarial', 'Quiero conocer a Jason', 'Sorpréndeme'],
-      routes: ['Resumen para selección', 'Perspectiva técnica', 'Perspectiva operativa', 'Historia personal', 'Selección destacada'],
       nodes: {
-        profile: ['PERFIL', 'Formación y CV', 'Jason cursa el último año de Ingeniería Industrial y Gestión de Ingeniería en HKUST y prevé graduarse en enero de 2027. Tiene experiencia práctica en desarrollo de IA, automatización y TI empresarial.', 'PERFIL', 'Ingeniería Industrial y Gestión de Ingeniería en HKUST', 'El CV de Jason recoge su formación, trayectoria profesional y proyectos destacados.'],
+        profile: ['PERFIL', 'Jason Au-Yeung', 'Jason estudia Ingeniería Industrial y Gestión de Ingeniería en HKUST. En HAECO desarrolló funciones para un prototipo de planificación de mantenimiento de aeronaves. En SF Supply Chain creó herramientas de IA para el trabajo diario de los equipos.', 'PERFIL', 'Ingeniería Industrial y Gestión de Ingeniería en HKUST', 'Consulta su formación, trayectoria profesional y proyectos destacados.'],
         origin: ['02 / CÓMO PIENSA', 'Empezar por el flujo de trabajo.', 'La ingeniería industrial enseñó a Jason a mirar más allá del modelo o la interfaz: quién decide, dónde se rompe la información y qué debe cambiar un sistema útil.', 'MENTALIDAD', 'Primero el sistema; después la tecnología.', 'Operaciones, datos y adopción humana forman un solo problema de diseño.'],
         aws: ['02 / PRUEBA BAJO PRESIÓN', 'Catorce días. Un sistema ganador.', 'En AWS AI Hackathon Hong Kong 2025, el equipo de Jason creó HAECO Bay Management System en catorce días. Ganó el Gran Premio en una competición con más de 130 equipos.', 'AWS AI HACKATHON', 'De un problema operativo a un prototipo evaluado.', 'Desarrollo rápido centrado en la planificación de espacios de mantenimiento aeronáutico y apoyo a decisiones.'],
         'aws-impact': ['03 / VALOR DE DECISIÓN', 'Un prototipo con propósito operativo.', 'El resultado no fue teatro de IA: definió un problema de planificación, hizo visibles las compensaciones y convirtió entradas complejas en una superficie útil de decisión.', 'VALOR OPERATIVO', 'Apoyo a decisiones, no decoración.', 'Restricciones más claras, comparaciones más rápidas y una visión compartida.'],
         haeco: ['03 / DENTRO DE LA EMPRESA', 'Construir es solo la mitad del trabajo.', 'Durante cinco meses de Co-op en Transformation and Technology de HAECO, Jason trabajó dentro de una operación aeronáutica: desarrollando, coordinando y ayudando a las personas a participar en el cambio.', 'HAECO CO-OP', 'Tecnología dentro de una operación exigente.', 'El rol combinó transformación, participación interna y entrega técnica.'],
         'haeco-system': ['03 / PROFUNDIDAD DEL SISTEMA', 'Las decisiones técnicas responden a restricciones operativas.', 'El patrón de Jason es entender restricciones, estructurar datos, crear lógica de decisión y hacer el resultado comprensible para quien lo usa.', 'PATRÓN DE SISTEMA', 'Datos → lógica → decisión útil.', 'Un enfoque repetible para IA y optimización en organizaciones reales.'],
         sf: ['AUTOMATIZACIÓN DE LA CADENA DE SUMINISTRO', 'Herramientas de IA en SF Supply Chain', 'Jason desarrolló y desplegó DI Galaxy Portal, una plataforma interna para las herramientas de IA de distintos departamentos. También creó un agente de compras para aclarar requisitos, investigar proveedores, comparar opciones y preparar solicitudes de cotización. Continuó a tiempo parcial tras sus prácticas en Inteligencia Digital.', 'SF SUPPLY CHAIN', 'Despliegue interno y formación', 'Jason trabajó con tres equipos en soluciones de IA para sus operaciones y ayudó a diseñar e impartir formación.'],
+        handsel: ['DESARROLLO DE PRODUCTO', 'Handsel en C4T Labs', 'Jason desarrolló los ajustes de cuenta y la lista de acuerdos de Handsel y mejoró su interfaz móvil. Handsel permite a creadores y marcas compartir un registro de acuerdos, hitos, ventas y pagos.', 'HKSTP IDEATION', 'Handsel', 'Handsel fue seleccionado para HKSTP Ideation, con inicio en enero de 2027.'],
         inventory: ['ANÁLISIS DE INVENTARIO', 'Evaluación de la planificación de inventario', 'Jason y dos compañeros crearon y evaluaron un sistema de apoyo a decisiones de inventario en su proyecto de fin de grado en HKUST. Lo compararon con los métodos de cantidad económica de pedido y punto de reposición usando 34 207 registros de ventas de 50 productos en 10 escenarios de demanda.', 'PROYECTO DE FIN DE GRADO EN HKUST', 'Apoyo multiagente a decisiones de inventario', 'El sistema utilizó AutoGen, generación aumentada por recuperación y registros de decisiones trazables. La evaluación controlada fijó un objetivo de cobertura de demanda del 95 %.'],
         itso: ['SOPORTE DE TI', 'Soporte informático del campus de HKUST', 'Desde febrero de 2026, Jason da soporte a los servicios informáticos del campus como becario de ITSO en HKUST. Su trabajo abarca Wi-Fi, salas informáticas, impresión y autenticación multifactor con Duo.', 'HKUST ITSO', 'Becario de ITSO', 'Oficina de Servicios de Tecnología de la Información, desde febrero de 2026.'],
         skills: ['CAPACIDADES TÉCNICAS', 'Programación, análisis y automatización', 'Jason trabaja con Python, SQL, R y JavaScript. Tiene experiencia en previsión, agentes de IA, generación aumentada por recuperación, definición de requisitos y pruebas.', 'CAPACIDADES', 'Datos y desarrollo de aplicaciones', 'Utiliza herramientas como AutoGen, Docker y Git. El portafolio recoge la lista completa de capacidades.'],
-        operations: ['05 / VALOR REPETIBLE', 'Traducir entre disciplinas.', 'Entre aviación y cadena de suministro, Jason traduce problemas operativos en sistemas técnicos y vuelve a convertirlos en algo que las partes interesadas pueden entender, confiar y usar.', 'PATRÓN DE VALOR', 'Operaciones ↔ tecnología ↔ personas.', 'Un patrón transversal visible en los trabajos más sólidos de Jason.'],
+        operations: ['FORMA DE TRABAJAR', 'Cómo trabaja Jason', 'En SF Supply Chain, Jason trabajó con tres equipos para definir necesidades, probar soluciones de IA y documentar el trabajo. En HAECO, el equipo diseñó el prototipo de asignación según las restricciones de las aeronaves y los espacios de mantenimiento.', 'HAECO · SF SUPPLY CHAIN', 'De los requisitos al prototipo', 'El portafolio muestra cómo Jason trabajó con equipos de operaciones y creó herramientas según sus requisitos.'],
         leadership: ['04 / SEÑAL DE LIDERAZGO', 'Crear las condiciones para que otros avancen.', 'Jason fue maestro de ceremonias en HAECO Lean Day 2025 y preparó el marco y los materiales del primer Techathon interno de la empresa.', 'LIDERAZGO', 'Responsabilidad convertida en resultados visibles.', 'Facilitación, planificación y trabajo técnico se refuerzan entre sí.'],
         synthesis: ['05 / LA SEÑAL', 'Un constructor que conserva el contexto.', 'El patrón es constante: curiosidad técnica, contexto operativo y comunicación para que las personas avancen con el sistema. Es la señal más clara del trabajo de Jason.', 'VENTAJA DE JASON', 'Construir. Traducir. Habilitar.', 'Una forma breve de leer el portafolio y una buena pregunta para conversar.'],
         contact: ['SIGUIENTES PASOS', 'CV y contacto', 'Consulta el CV para ver más detalles o envía a Jason un mensaje sobre un puesto, un proyecto o una pregunta.', 'SIGUIENTE PASO', 'CV de Jason', 'Consulta el CV o usa la opción de mensaje de esta página para ponerte en contacto.']
@@ -145,13 +191,7 @@
     }
   };
 
-  const purposeIds = ['hiring', 'technical', 'operations', 'personal', 'explore'];
-  const routeIds = ['hiring', 'technical', 'operations', 'personal', 'explore'];
   Object.entries(packs).forEach(([locale, pack]) => {
-    story.intro[locale] = pack.intro;
-    story.purposePrompt[locale] = pack.prompt;
-    purposeIds.forEach((id, index) => { story.purposes.find((item) => item.id === id).label[locale] = pack.purposes[index]; });
-    routeIds.forEach((id, index) => { story.routeLabels[id][locale] = pack.routes[index]; });
     Object.entries(pack.nodes).forEach(([id, values]) => {
       const node = story.nodes[id];
       if (!node) return;
@@ -213,13 +253,4 @@
   };
   story.interruptIntents.forEach((intent) => intent.keywords.push(...(extraKeywords[intent.id] || [])));
 
-  story.hybridFollowups = {
-    profile: { en: 'Would you like the technical or hiring version of that story?', 'zh-TW': '你想我由技術角度，定招聘角度再講深入啲？', 'zh-CN': '你想从技术角度，还是招聘角度再深入了解？', es: '¿Quieres profundizar desde la perspectiva técnica o de contratación?' },
-    aws: { en: 'Would you like to see how the system worked or what Jason contributed?', 'zh-TW': '你想睇個系統點運作，定係 Jason 實際做咗啲乜？', 'zh-CN': '你想看系统如何运作，还是 Jason 实际做了什么？', es: '¿Quieres ver cómo funcionaba el sistema o qué aportó Jason?' },
-    haeco: { en: 'Would you like the enterprise-change story or the technical-system story?', 'zh-TW': '你想聽企業轉型嗰面，定技術系統嗰面？', 'zh-CN': '你想了解企业转型，还是技术系统？', es: '¿Prefieres la parte de cambio empresarial o la del sistema técnico?' },
-    sf: { en: 'Would you like the training story or the AI-agent programme?', 'zh-TW': '你想先睇培訓故事，定部門 AI agent 計劃？', 'zh-CN': '你想先看培训故事，还是部门 AI agent 计划？', es: '¿Quieres ver primero la formación o el programa de agentes de IA?' },
-    skills: { en: 'Would you like an example from the inventory project?', 'zh-TW': '你想睇庫存項目嘅應用例子嗎？', 'zh-CN': '你想看库存项目的应用示例吗？', es: '¿Quieres ver un ejemplo del proyecto de inventario?' },
-    leadership: { en: 'Would you like a facilitation example or a planning example?', 'zh-TW': '你想睇主持協調例子，定策劃推動例子？', 'zh-CN': '你想看主持协调，还是策划推动的例子？', es: '¿Quieres un ejemplo de facilitación o de planificación?' },
-    contact: { en: 'Would you like to send Jason a message here?', 'zh-TW': '你想唔想而家直接喺呢度傳訊息畀 Jason？', 'zh-CN': '你想现在直接在这里给 Jason 留言吗？', es: '¿Quieres enviar un mensaje a Jason aquí?' }
-  };
 })();

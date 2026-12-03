@@ -11,8 +11,8 @@
     <link rel="icon" type="image/png" sizes="32x32" href="assets/images/logos/web-logo/favicon.png">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/images/logos/web-logo/apple-touch-icon.png">
     <script src="assets/js/runtime-prefs.js?v=20261202conversation"></script>
-    <title>JASE Lab | Jason Au-Yeung</title>
-    <link rel="stylesheet" href="assets/css/jarvis-lab.css?v=20261202coverage">
+    <title>JASE | Jason Au-Yeung</title>
+    <link rel="stylesheet" href="assets/css/jarvis-lab.css?v=20261203tour">
     <link rel="stylesheet" href="assets/css/spectral.css?v=20261201navfix">
     <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261203lens">
     <link rel="stylesheet" href="assets/css/portfolio-header.css?v=20261203nav">
@@ -21,10 +21,10 @@
     <script defer src="assets/js/ai-fallback.js?v=20261202fallback"></script>
     <script src="assets/js/assistant-knowledge.js?v=20261202stories" defer></script>
     <script src="assets/js/assistant-engine.js?v=20261202conversation" defer></script>
-    <script src="assets/js/jarvis-story-data.js?v=20261202stories" defer></script>
-    <script src="assets/js/jarvis-i18n.js?v=20261202stories" defer></script>
+    <script src="assets/js/jarvis-story-data.js?v=20261203tour" defer></script>
+    <script src="assets/js/jarvis-i18n.js?v=20261203tour" defer></script>
     <script defer src="assets/js/optical-glass.js?v=20261203lens"></script>
-    <script type="module" src="assets/js/jarvis-lab.js?v=20261202conversation"></script>
+    <script type="module" src="assets/js/jarvis-lab.js?v=20261203tour"></script>
 </head>
 <body data-page="jarvis-lab">
     <a class="skip-link" href="#jarvisStage">Skip to JASE</a>
@@ -93,13 +93,12 @@
         <section class="stage-copy" aria-labelledby="stageTitle">
             <div class="stage-kicker">
                 <span class="stage-kicker__line" aria-hidden="true"></span>
-                <span id="chapterLabel">INTERACTIVE PORTFOLIO GUIDE</span>
+                <span id="chapterLabel">GUIDED PORTFOLIO</span>
             </div>
-            <h1 id="stageTitle">Meet JASE.</h1>
-            <p id="stageLead">A guided overview of Jason’s projects and work experience.</p>
+            <h1 id="stageTitle">Jason Au-Yeung</h1>
+            <p id="stageLead">AI tools and automation for aviation and supply-chain teams.</p>
             <div class="stage-meta" aria-label="Experience status">
-                <span><i class="status-light" aria-hidden="true"></i><span data-ui="local">Local story engine</span></span>
-                <span id="routeMeta">No route selected</span>
+                <span id="routeMeta" hidden></span>
             </div>
         </section>
 
@@ -145,20 +144,19 @@
         <section class="conversation-dock" id="conversationDock" aria-label="JASE conversation">
             <div class="caption-block" aria-live="polite" aria-atomic="true">
                 <span class="caption-speaker">JASE</span>
-                <p class="caption-text" id="captionText">Hello. I can guide you through Jason's story, or leave you to explore at your own pace.</p>
+                <p class="caption-text" id="captionText">Start with a short tour, or ask about something you’re interested in.</p>
                 <span class="caption-caret" aria-hidden="true"></span>
             </div>
 
             <div class="entry-actions" id="entryActions">
                 <button class="primary-action" id="guideButton" type="button" data-optical-glass="control" data-glass-source="#jaseGlassBackdrop">
-                    <span data-ui="guide">Guide me</span>
+                    <span data-ui="guide">Start the tour</span>
                     <span aria-hidden="true">&#8594;</span>
                 </button>
-                <a class="secondary-action" id="browseLink" href="index.html" data-optical-glass="control" data-glass-source="#jaseGlassBackdrop"><span data-ui="browse">Browse myself</span></a>
             </div>
 
             <div class="purpose-panel" id="purposePanel" hidden>
-                <p class="purpose-panel__question" id="purposeQuestion">What would make this visit useful?</p>
+                <p class="purpose-panel__question" id="purposeQuestion">Keep in touch</p>
                 <div class="purpose-options" id="purposeOptions"></div>
             </div>
 
@@ -169,21 +167,21 @@
                     <button class="text-action" id="nextButton" type="button" data-ui="next">Next chapter</button>
                 </div>
                 <div class="story-progress" aria-hidden="true"><span id="storyProgressBar"></span></div>
-                <p class="story-swipe-hint" data-ui="swipeHint">Swipe the evidence card or use the controls.</p>
             </div>
 
-            <form class="interrupt-form" id="interruptForm" autocomplete="off" data-optical-glass="control" data-glass-source="#jaseGlassBackdrop" hidden>
-                <label class="sr-only" for="interruptInput">Ask JASE or interrupt the story</label>
-                <input id="interruptInput" name="question" type="text" maxlength="180" aria-describedby="jaseAiNotice" placeholder="Interrupt or ask about Jason...">
+            <form class="interrupt-form" id="interruptForm" autocomplete="off" data-optical-glass="control" data-glass-source="#jaseGlassBackdrop">
+                <label class="sr-only" for="interruptInput">Ask about Jason</label>
+                <input id="interruptInput" name="question" type="text" maxlength="180" aria-describedby="jaseAiNotice" placeholder="Ask about Jason’s work…">
                 <button type="submit" aria-label="Send question"><span aria-hidden="true">&#8593;</span></button>
             </form>
             <p class="interrupt-disclosure" id="jaseAiNotice" data-ai-fallback-notice hidden></p>
-            <a class="return-action question-evidence" id="questionEvidence" data-ui="openEvidence" hidden>View related work</a>
-
-            <button class="return-action" id="returnButton" type="button" hidden>
-                <span aria-hidden="true">&#8630;</span>
-                <span data-ui="returnStory">Return to the story</span>
-            </button>
+            <div class="question-actions">
+                <a class="return-action question-evidence" id="questionEvidence" data-ui="openEvidence" hidden>View related work</a>
+                <button class="return-action" id="returnButton" type="button" hidden>
+                    <span aria-hidden="true">&#8630;</span>
+                    <span id="returnButtonLabel">Return to the tour</span>
+                </button>
+            </div>
         </section>
 
         <div class="stage-counter" aria-hidden="true">
@@ -198,12 +196,11 @@
         <div class="story-map__panel">
             <div class="story-map__header">
                 <div>
-                    <span class="panel-kicker">HIDDEN CHAPTER LOGIC</span>
                     <h2 id="mapTitle">Your story path</h2>
                 </div>
                 <button class="panel-close" type="button" data-close-map aria-label="Close story map">&#215;</button>
             </div>
-            <p class="story-map__intro" id="mapIntro">JASE changes the sequence to match your purpose. Interruptions become short branches, then return here.</p>
+            <p class="story-map__intro" id="mapIntro">Ask about a project to bring related chapters forward, or choose where to go next.</p>
             <ol class="map-route" id="mapRoute"></ol>
             <div class="map-legend">
                 <span><i class="legend-node legend-node--active"></i><span data-ui="current">Current</span></span>

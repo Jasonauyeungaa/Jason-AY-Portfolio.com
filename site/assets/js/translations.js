@@ -169,7 +169,7 @@ const translations = {
         'sf.timeline.meta.target': 'August / Target',
         'sf.hero.badge': "Internship to part-time",
         'sf.hero.brandNote': "Digital Intelligence case study",
-        'sf.hero.title': 'SF Supply Chain Experience',
+        'sf.hero.title': 'SF Supply Chain',
         'sf.hero.dept': 'Digital Intelligence',
         'sf.hero.period': "June 2026 – Present",
         'sf.hero.intro': 'I built the DI Galaxy Portal and a Procurement AI Agent, and helped train managers. I stayed with the Digital Intelligence team part-time after my internship.',
@@ -854,6 +854,8 @@ const translations = {
         'hack.gallery.showcase': 'Showcase',
         'hack.gallery.presentation': 'Presentation',
         'gallery.navLabel': 'Gallery navigation',
+        'gallery.previousPhoto': 'Previous photo',
+        'gallery.nextPhoto': 'Next photo',
         'gallery.goToItem': 'Go to gallery item {number}',
         
         // Key Features
@@ -1186,7 +1188,7 @@ const translations = {
         'sf.timeline.meta.target': '八月 / 目標',
         'sf.hero.badge': "實習後留任兼職",
         'sf.hero.brandNote': "數碼智能案例",
-        'sf.hero.title': '順豐供應鏈經驗',
+        'sf.hero.title': '順豐供應鏈',
         'sf.hero.dept': '數碼智能',
         'sf.hero.period': "2026年6月至今",
         'sf.hero.intro': '我開發咗 DI Galaxy Portal 同採購 AI 智能體，亦參與為經理提供培訓。實習後，我留喺數碼智能團隊繼續兼職。',
@@ -1868,6 +1870,8 @@ const translations = {
         'hack.gallery.showcase': '展示',
         'hack.gallery.presentation': '簡報',
         'gallery.navLabel': '圖庫導覽',
+        'gallery.previousPhoto': '上一張相',
+        'gallery.nextPhoto': '下一張相',
         'gallery.goToItem': '前往第 {number} 張圖庫項目',
         
         // Key Features
@@ -2200,7 +2204,7 @@ const translations = {
         'sf.timeline.meta.target': '八月 / 目标',
         'sf.hero.badge': "实习后留任兼职",
         'sf.hero.brandNote': "数字智能案例",
-        'sf.hero.title': '顺丰供应链经验',
+        'sf.hero.title': '顺丰供应链',
         'sf.hero.dept': '数字智能',
         'sf.hero.period': "2026年6月至今",
         'sf.hero.intro': '我开发了 DI Galaxy Portal 和采购 AI 智能体，也参与了管理人员培训。实习结束后，我留在数字智能团队继续兼职。',
@@ -2882,6 +2886,8 @@ const translations = {
         'hack.gallery.showcase': '展示',
         'hack.gallery.presentation': '简报',
         'gallery.navLabel': '图库导航',
+        'gallery.previousPhoto': '上一张照片',
+        'gallery.nextPhoto': '下一张照片',
         'gallery.goToItem': '前往第 {number} 张图库项目',
         
         // Key Features
@@ -3192,7 +3198,7 @@ const translations = {
         'sf.timeline.meta.target': 'Agosto / Objetivo',
         'sf.hero.badge': "De prácticas a tiempo parcial",
         'sf.hero.brandNote': "Caso de Inteligencia Digital",
-        'sf.hero.title': 'Experiencia en SF Supply Chain',
+        'sf.hero.title': 'SF Supply Chain',
         'sf.hero.dept': 'Inteligencia Digital',
         'sf.hero.period': "Junio de 2026 – Actualidad",
         'sf.hero.intro': 'Desarrollé DI Galaxy Portal y un agente de IA para compras, y colaboré en la formación de gerentes. Tras las prácticas, seguí a tiempo parcial en el equipo de Inteligencia Digital.',
@@ -3899,6 +3905,8 @@ const translations = {
         'hack.gallery.showcase': 'Exhibición',
         'hack.gallery.presentation': 'Presentación',
         'gallery.navLabel': 'Navegación de la galería',
+        'gallery.previousPhoto': 'Foto anterior',
+        'gallery.nextPhoto': 'Foto siguiente',
         'gallery.goToItem': 'Ir al elemento {number} de la galería',
         
         // Key Features

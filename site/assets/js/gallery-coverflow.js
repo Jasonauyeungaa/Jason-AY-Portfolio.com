@@ -47,6 +47,25 @@
       dots.setAttribute('aria-label', t('gallery.navLabel', 'Gallery navigation'));
       this.track.parentNode.insertBefore(dots, this.track.nextSibling);
       this.dotsContainer = dots;
+
+      if (this.container.hasAttribute('data-coverflow-controls')) {
+        const controls = document.createElement('div');
+        controls.className = 'coverflow-controls';
+        const arrow = (direction, glyph) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'coverflow-arrow';
+          button.setAttribute('aria-controls', this.gallery.id);
+          button.textContent = glyph;
+          button.addEventListener('click', () => this[direction]());
+          return button;
+        };
+        this.previousArrow = arrow('prev', '←');
+        this.nextArrow = arrow('next', '→');
+        dots.before(controls);
+        controls.append(this.previousArrow, dots, this.nextArrow);
+        this.updateLabels();
+      }
     }
 
     scanItems() {
@@ -89,6 +108,8 @@
     updateLabels() {
       this.dotsContainer?.setAttribute('aria-label', t('gallery.navLabel', 'Gallery navigation'));
       this.dots.forEach((dot, i) => dot.setAttribute('aria-label', this.getDotLabel(i)));
+      this.previousArrow?.setAttribute('aria-label', t('gallery.previousPhoto', 'Previous photo'));
+      this.nextArrow?.setAttribute('aria-label', t('gallery.nextPhoto', 'Next photo'));
     }
 
     setupObserver() {
@@ -99,14 +120,7 @@
         threshold: 0.55
       };
 
-      this.observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const idx = this.items.indexOf(entry.target);
-            if (idx >= 0) this.setActive(idx);
-          }
-        });
-      }, options);
+      this.observer = new IntersectionObserver(() => this.updateActiveFromCenter(), options);
 
       this.items.forEach((item) => this.observer.observe(item));
     }
@@ -126,6 +140,8 @@
 
       this.dots.forEach((dot, i) => {
         dot.classList.toggle('active', i === index);
+        if (i === index) dot.setAttribute('aria-current', 'true');
+        else dot.removeAttribute('aria-current');
       });
     }
 
