@@ -412,16 +412,19 @@ body[data-page="home"] .experience-rail {
 body[data-page="home"] .rail-card {
   position: relative;
   overflow: hidden;
-  background: color-mix(in srgb, #101418 88%, var(--home-content-accent));
-  border-color: rgba(244, 246, 251, 0.2);
+  background:
+    linear-gradient(#101418, #101418) padding-box,
+    var(--metal-edge) border-box,
+    linear-gradient(#f4f6fb2c, #f4f6fb2c) border-box;
+  border-color: transparent;
   color: #f3f7f8;
-  box-shadow: inset 0 2px 0 var(--home-content-accent), 0 16px 36px rgba(1, 8, 15, 0.24);
+  box-shadow: 0 16px 36px rgba(1, 8, 15, 0.24);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
 
 body[data-page="home"] .rail-card:hover {
-  border-color: color-mix(in srgb, var(--home-content-accent) 60%, #f4f6fb);
+  box-shadow: inset 0 1px 0 #ffffff16, 0 16px 36px rgba(1, 8, 15, 0.24);
 }
 
 body[data-page="home"] .rail-card .rail-label {
@@ -467,15 +470,18 @@ body[data-page="home"] :is(main, .glass-dock-copy) .section-title {
 
 body[data-page="home"] :is(#experience, #projects, #education, [data-optical-source-id="experience"], [data-optical-source-id="projects"], [data-optical-source-id="education"]) .glass-card,
 body[data-page="home"] .honours-band {
-  background: var(--home-matte);
-  border-color: var(--home-rule);
-  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--home-content-accent) 58%, var(--home-rule)), var(--shadow-sm);
+  background:
+    linear-gradient(var(--home-matte), var(--home-matte)) padding-box,
+    var(--metal-edge) border-box,
+    linear-gradient(var(--home-rule), var(--home-rule)) border-box;
+  border-color: transparent;
+  box-shadow: inset 0 1px 0 #ffffff0b, var(--shadow-sm);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
 
 body[data-page="home"] :is(#experience, #projects, #education) .glass-card:is(:hover, :focus-within) {
-  border-color: color-mix(in srgb, var(--home-content-accent) 42%, var(--home-rule));
+  box-shadow: inset 0 1px 0 #ffffff16, var(--shadow-md);
 }
 
 body[data-page="home"] .timeline-period {
@@ -842,4 +848,10 @@ body[data-page="home"] .earlier-education-programme {
   gap: 0.5rem 1rem;
   grid-column: 1 / -1;
   margin: 0;
+}
+
+@media (forced-colors: active) {
+  body[data-page="home"] :is(#experience, #projects, #education) .glass-card,
+  body[data-page="home"] .rail-card,
+  body[data-page="home"] .honours-band { border-color: CanvasText; }
 }

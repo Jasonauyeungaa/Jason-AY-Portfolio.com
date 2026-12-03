@@ -253,34 +253,19 @@ body[data-page="sf"] .section {
   gap: 0.8rem;
   overflow: hidden;
   padding: clamp(1.45rem, 3vw, 2.1rem);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: var(--radius-lg);
-  background: var(--surface-bg);
+  background:
+    linear-gradient(var(--surface-bg), var(--surface-bg)) padding-box,
+    var(--metal-edge) border-box,
+    linear-gradient(var(--border), var(--border)) border-box;
   box-shadow: var(--shadow-sm);
   transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
-.sf-workstream-card::after {
-  content: "";
-  position: absolute;
-  right: -3.8rem;
-  bottom: -4.8rem;
-  width: 10rem;
-  height: 10rem;
-  border: 1px solid rgba(44, 87, 119, 0.13);
-  border-radius: 50%;
-  box-shadow: 0 0 0 1.9rem rgba(44, 87, 119, 0.035);
-  pointer-events: none;
-}
-
 .sf-workstream-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(199, 43, 56, 0.25);
   box-shadow: var(--shadow-md);
-}
-
-.sf-workstream-card-complete {
-  border-top: 3px solid var(--accent-solid);
 }
 
 .sf-workstream-card-planned {

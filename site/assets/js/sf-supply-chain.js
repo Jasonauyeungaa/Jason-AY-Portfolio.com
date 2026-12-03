@@ -2,10 +2,10 @@
   'use strict';
 
   const galleryCopy = {
-    en: { nav: 'Gallery', link: 'View SF photos', title: 'Photo gallery', intro: 'Two Digital Intelligence training sessions at SF Supply Chain.', close: 'Close photo preview' },
-    'zh-TW': { nav: '相集', link: '睇順豐相片', title: '順豐供應鏈相集', intro: '順豐供應鏈兩場數碼智能培訓嘅相片。', close: '關閉相片預覽' },
-    'zh-CN': { nav: '相册', link: '查看顺丰照片', title: '顺丰供应链相册', intro: '顺丰供应链两场数字智能培训的照片。', close: '关闭照片预览' },
-    es: { nav: 'Galería', link: 'Ver fotos de SF', title: 'Galería de SF Supply Chain', intro: 'Fotos de dos sesiones de formación de Inteligencia Digital en SF Supply Chain.', close: 'Cerrar la vista de la foto' }
+    en: { nav: 'Gallery', link: 'View SF photos', title: 'Photo gallery', intro: 'AI training and team events at SF Supply Chain.', close: 'Close photo preview' },
+    'zh-TW': { nav: '相集', link: '睇順豐相片', title: '順豐供應鏈相集', intro: '順豐供應鏈嘅 AI 培訓同團隊活動相片。', close: '關閉相片預覽' },
+    'zh-CN': { nav: '相册', link: '查看顺丰照片', title: '顺丰供应链相册', intro: '顺丰供应链的 AI 培训和团队活动照片。', close: '关闭照片预览' },
+    es: { nav: 'Galería', link: 'Ver fotos de SF', title: 'Galería de SF Supply Chain', intro: 'Formación en IA y actividades del equipo en SF Supply Chain.', close: 'Cerrar la vista de la foto' }
   };
 
   const localCopy = () => galleryCopy[document.documentElement.lang] || galleryCopy.en;

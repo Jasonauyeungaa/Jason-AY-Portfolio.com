@@ -41,16 +41,16 @@
     </script>
 
     <script src="assets/js/runtime-prefs.js"></script>
-    <link rel="stylesheet" href="assets/css/tokens.css?v=20260717type1">
+    <link rel="stylesheet" href="assets/css/tokens.css?v=20261203branded">
     <link rel="stylesheet" href="assets/css/styles.css?v=20261202startup">
     <link rel="stylesheet" href="assets/css/m3-nav.css?v=20261202check">
-    <link rel="stylesheet" href="assets/css/sf-supply-chain.css?v=20261202conversation">
+    <link rel="stylesheet" href="assets/css/sf-supply-chain.css?v=20261203branded">
     <link rel="stylesheet" href="assets/css/chat.css?v=20261202check">
     <link rel="stylesheet" href="assets/css/spectral.css?v=20261201navfix">
-    <link rel="stylesheet" href="assets/css/case-story.css?v=20261202stories">
+    <link rel="stylesheet" href="assets/css/case-story.css?v=20261203branded">
     <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261202coverage">
 
-    <script defer src="assets/js/translations.js?v=20261202stories"></script>
+    <script defer src="assets/js/translations.js?v=20261203branded"></script>
 </head>
 <body data-page="sf">
     <a class="skip-link" href="#main-content" data-i18n="a11y.skipLink">Skip to main content</a>
@@ -106,12 +106,20 @@
         <section id="overview" class="sf-hero case-hero" aria-labelledby="caseTitle">
             <div class="container">
                 <div class="case-heading">
-                    <div>
+                    <div class="case-copy">
                         <p class="case-context" data-i18n="sf.hero.dept">Digital Intelligence</p>
                         <h1 id="caseTitle" data-i18n="sf.hero.title">SF Supply Chain Experience</h1>
+                        <p class="case-tagline" data-reveal="arrival" data-i18n="case.sf.tagline">Built AI tools for supply-chain teams.</p>
                         <p class="case-date" data-i18n="case.sf.period">Jun 2026 – Present · Internship, then part-time</p>
                     </div>
-                    <img class="case-photo" src="assets/images/sf/di-committee-training-960.webp" width="960" height="720" alt="Jason and colleagues after SF Supply Chain Digital Intelligence Committee training" data-i18n-alt="sf.hero.imageAlt" fetchpriority="high" decoding="async">
+                    <div class="case-media">
+                        <img class="case-photo" src="assets/images/sf/di-committee-training-960.webp" srcset="assets/images/sf/di-committee-training-960.webp 960w, assets/images/sf/di-committee-training-1600.webp 1600w" sizes="(max-width: 620px) 100vw, 50vw" width="960" height="720" alt="Jason and colleagues after SF Supply Chain Digital Intelligence Committee training" data-i18n-alt="sf.hero.imageAlt" fetchpriority="high" decoding="async">
+                        <span class="case-brand" aria-hidden="true"><img src="assets/images/logos/sf-dhl-logo.png" width="817" height="524" alt="" decoding="async"></span>
+                    </div>
+                    <div class="case-actions">
+                        <a class="cta-btn cta-primary" href="#workstreams" data-i18n="hero.btn.projects">View Selected Work</a>
+                        <a class="cta-btn cta-secondary" href="#gallery" data-i18n="case.sf.gallery">View SF photos</a>
+                    </div>
                 </div>
                 <figure class="case-story" aria-labelledby="caseStoryTitle">
                     <figcaption id="caseStoryTitle" class="sr-only" data-i18n="case.summary">Case study overview</figcaption>
@@ -139,10 +147,6 @@
                         </li>
                     </ol>
                 </figure>
-                <div class="case-jumps">
-                    <a href="#portal" data-i18n="sf.workstreams.portal.title">DI Galaxy Portal</a>
-                    <a href="#gallery" data-i18n="case.sf.gallery">View SF photos</a>
-                </div>
             </div>
         </section>
 
@@ -351,7 +355,7 @@
         <section id="gallery" class="section sf-gallery" aria-labelledby="sf-gallery-title">
             <div class="container">
                 <h2 id="sf-gallery-title" class="section-title" data-sf-gallery-text="title">Photo gallery</h2>
-                <p class="section-lede" data-sf-gallery-text="intro">Two Digital Intelligence training sessions at SF Supply Chain.</p>
+                <p class="section-lede" data-sf-gallery-text="intro">AI training and team events at SF Supply Chain.</p>
                 <div class="sf-gallery-grid">
                     <figure class="sf-gallery-photo">
                         <a class="sf-gallery-image-link" href="assets/images/sf/ai-foundation-course-1000.webp" aria-labelledby="sf-gallery-course-caption">
@@ -364,6 +368,36 @@
                             <img src="assets/images/sf/di-committee-training-960.webp" srcset="assets/images/sf/di-committee-training-960.webp 960w, assets/images/sf/di-committee-training-1600.webp 1600w" sizes="(max-width: 520px) 100vw, 50vw" width="960" height="720" loading="lazy" decoding="async" alt="">
                         </a>
                         <figcaption id="sf-gallery-committee-caption" data-i18n="sf.hero.imageAlt">Jason and colleagues after SF Supply Chain Digital Intelligence Committee training</figcaption>
+                    </figure>
+                    <figure class="sf-gallery-photo">
+                        <a class="sf-gallery-image-link" href="assets/images/sf/ai-foundation-discussion.webp" aria-labelledby="sf-gallery-ai-foundation-discussion">
+                            <img src="assets/images/sf/ai-foundation-discussion.webp" width="1440" height="1080" loading="lazy" decoding="async" alt="">
+                        </a>
+                        <figcaption id="sf-gallery-ai-foundation-discussion" data-i18n="sf.gallery.ai-foundation-discussion">Discussion during the AI Foundation Course</figcaption>
+                    </figure>
+                    <figure class="sf-gallery-photo">
+                        <a class="sf-gallery-image-link" href="assets/images/sf/di-committee-workshop.webp" aria-labelledby="sf-gallery-di-committee-workshop">
+                            <img src="assets/images/sf/di-committee-workshop.webp" width="1440" height="1080" loading="lazy" decoding="async" alt="">
+                        </a>
+                        <figcaption id="sf-gallery-di-committee-workshop" data-i18n="sf.gallery.di-committee-workshop">DI Committee training in progress</figcaption>
+                    </figure>
+                    <figure class="sf-gallery-photo">
+                        <a class="sf-gallery-image-link" href="assets/images/sf/green-day-team.webp" aria-labelledby="sf-gallery-green-day-team">
+                            <img src="assets/images/sf/green-day-team.webp" width="1440" height="893" loading="lazy" decoding="async" alt="">
+                        </a>
+                        <figcaption id="sf-gallery-green-day-team" data-i18n="sf.gallery.green-day-team">SF Supply Chain colleagues on Hong Kong Green Day</figcaption>
+                    </figure>
+                    <figure class="sf-gallery-photo">
+                        <a class="sf-gallery-image-link" href="assets/images/sf/wellness-workshop-discussion.webp" aria-labelledby="sf-gallery-wellness-workshop-discussion">
+                            <img src="assets/images/sf/wellness-workshop-discussion.webp" width="1440" height="959" loading="lazy" decoding="async" alt="">
+                        </a>
+                        <figcaption id="sf-gallery-wellness-workshop-discussion" data-i18n="sf.gallery.wellness-workshop-discussion">Conversation at the employee wellbeing workshop</figcaption>
+                    </figure>
+                    <figure class="sf-gallery-photo">
+                        <a class="sf-gallery-image-link" href="assets/images/sf/wellness-workshop-team.webp" aria-labelledby="sf-gallery-wellness-workshop-team">
+                            <img src="assets/images/sf/wellness-workshop-team.webp" width="1440" height="959" loading="lazy" decoding="async" alt="">
+                        </a>
+                        <figcaption id="sf-gallery-wellness-workshop-team" data-i18n="sf.gallery.wellness-workshop-team">Group photo from the employee wellbeing workshop</figcaption>
                     </figure>
                 </div>
             </div>
@@ -430,7 +464,7 @@
     <script defer src="assets/js/search.js?v=20261130phase1"></script>
     <script defer src="assets/js/main.js?v=20261202stories"></script>
     <script defer src="assets/js/animate.js"></script>
-    <script defer src="assets/js/text-reveal.js?v=20260716glass1"></script>
+    <script defer src="assets/js/text-reveal.js?v=20261202cinema" data-arrival-only></script>
     <script defer src="assets/js/ai-fallback.js?v=20261202fallback"></script>
     <script defer src="assets/js/assistant-knowledge.js?v=20261202stories"></script>
     <script defer src="assets/js/assistant-engine.js?v=20261202conversation"></script>
@@ -439,6 +473,6 @@
     <script defer src="assets/js/context-menu.js?v=20261130phase1"></script>
     <script defer src="assets/js/optical-glass.js?v=20261202coverage"></script>
     <script defer src="assets/js/m3-nav.js?v=20261201glasschrome"></script>
-    <script defer src="assets/js/sf-supply-chain.js?v=20261202stories"></script>
+    <script defer src="assets/js/sf-supply-chain.js?v=20261203branded"></script>
 </body>
 </html>

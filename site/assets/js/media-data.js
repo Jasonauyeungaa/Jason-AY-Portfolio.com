@@ -58,6 +58,20 @@ window.JasonMedia = Object.freeze({
     },
     {
       type: 'image',
+      src: 'assets/images/coop/lean-excellence-ceremony.webp',
+      width: 810,
+      height: 1440,
+      category: 'leanday',
+      label: { en: 'Lean Day', 'zh-TW': 'Lean Day', 'zh-CN': 'Lean Day', es: 'Lean Day' },
+      caption: {
+        en: 'On stage at the 2025 HAECO Lean Excellence Ceremony',
+        'zh-TW': '2025 年港機 Lean Excellence Ceremony 台上片段',
+        'zh-CN': '2025 年港机 Lean Excellence Ceremony 台上片段',
+        es: 'En el escenario de la ceremonia HAECO Lean Excellence 2025'
+      }
+    },
+    {
+      type: 'image',
       src: 'assets/images/coop/techathon_1.webp',
       width: 1600,
       height: 950,

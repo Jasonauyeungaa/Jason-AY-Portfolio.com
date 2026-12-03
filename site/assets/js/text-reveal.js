@@ -1,13 +1,15 @@
 // Text reveal engine — Apple-style scroll-triggered typography.
-// Two modes:
+// Three modes:
 //   words: section titles rise word-by-word (char-by-char for CJK) once when scrolled into view.
 //   scrub: key paragraphs "light up" progressively as the user scrolls (data-reveal="scrub").
-// All motion is scroll-triggered (site rule: no idle motion) and disabled under prefers-reduced-motion.
+//   arrival: a case study's introductory line appears once on an unanchored visit.
+// Motion is disabled under prefers-reduced-motion.
 // Re-splits automatically on `site:languagechange` so the 4-language switch keeps working.
 (() => {
   const reduceMotion = window.matchMedia
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduceMotion) return;
+  const arrivalOnly = document.currentScript?.hasAttribute('data-arrival-only');
 
   const CJK = /[⺀-鿿豈-﫿぀-ヿ]/;
   const wordTargets = () => Array.from(document.querySelectorAll('.section-title'));
@@ -55,6 +57,18 @@
     el.appendChild(fragment);
     el.dataset.trSplit = '1';
     return true;
+  };
+
+  const initArrival = () => {
+    const line = document.querySelector('main [data-reveal="arrival"]');
+    const navigation = performance.getEntriesByType('navigation')[0];
+    if (!line || location.hash || (navigation && navigation.type !== 'navigate')) return;
+    const key = `portfolio-case-seen:${document.body.dataset.page}`;
+    try {
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, '1');
+    } catch (_) { /* The entrance can still run without session storage. */ }
+    if (split(line)) line.closest('.case-heading')?.classList.add('is-arriving');
   };
 
   // ---- words mode ----
@@ -177,6 +191,8 @@
   };
 
   const init = () => {
+    initArrival();
+    if (arrivalOnly) return;
     initWords();
     initScrub();
     scheduleInsurance();
@@ -188,6 +204,7 @@
   } else {
     setTimeout(init, 0);
   }
+  if (arrivalOnly) return;
 
   // Language switch rewrites the text — re-split with the new language's tokens
   window.addEventListener('site:languagechange', () => {

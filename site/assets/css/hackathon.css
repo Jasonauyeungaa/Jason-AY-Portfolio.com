@@ -583,8 +583,12 @@
 .team-bio.is-active {
   opacity: 1;
   transform: scale(1);
-  border-color: color-mix(in srgb, var(--accent-warm) 52%, transparent);
-  box-shadow: 0 24px 70px rgba(25, 48, 69, 0.16), inset 3px 0 0 var(--accent-warm);
+  border-color: transparent;
+  background:
+    linear-gradient(var(--surface-bg), var(--surface-bg)) padding-box,
+    var(--metal-edge) border-box,
+    linear-gradient(var(--border), var(--border)) border-box;
+  box-shadow: 0 24px 70px rgba(25, 48, 69, 0.16);
 }
 
 .team-bio-index {

@@ -37,6 +37,7 @@ body.side-menu-open {
   --text-primary: #0e1525;
   --text-secondary: #4d5f78;
   --border: rgba(0, 0, 0, 0.08);
+  --metal-edge: linear-gradient(132deg, #b7ced659 0%, #f5fbffb8 12%, transparent 31% 74%, #b5a18c61 91%, transparent 100%);
   --shadow-sm: 0 1px 3px rgba(11, 25, 44, 0.06);
   --shadow-md: 0 4px 16px rgba(11, 25, 44, 0.10);
 
