@@ -26,14 +26,18 @@
     clearAllBtn: $('#jbClearAll'),
     saveToggle: $('#jbSaveToggle'),
     sidebarToggle: $('#jbSidebarToggle'),
+    sidebarScrim: $('#jbSidebarScrim'),
+    sidebarClose: $('#jbSidebarClose'),
+    composer: $('#jbComposer'),
+    modeSettings: $('#jbModeSettings'),
+    modeSummary: $('#jbModeSummary'),
+    modeValue: $('#jbModeValue'),
     chatEmpty: $('#jbChatEmpty'),
     chatActive: $('#jbChatActive'),
     chatMessages: $('#jbChatMessages'),
     chatInput: $('#jbChatInput'),
     chatSend: $('#jbChatSend'),
     quickChips: $('#jbQuickChips'),
-    emptyInput: $('#jbEmptyInput'),
-    emptySend: $('#jbEmptySend'),
     main: $('#jbMain'),
     modeButtons: $$('.jb-mode-switch [data-bot-mode]'),
     contactSheet: $('#jbContactSheet'),
@@ -46,11 +50,39 @@
     contactStatus: $('#jbContactStatus')
   };
 
-  function syncSidebarToggleLabel() {
-    if (!dom.sidebarToggle) return;
-    const label = window.JasonI18n?.translate?.('jb.sessions') || 'Chats';
+  const narrowLayout = window.matchMedia('(max-width: 768px)');
+  const translate = (key, fallback) => window.JasonI18n?.translate?.(key) || fallback;
+
+  function syncLabels() {
+    const label = translate('jb.sessions', 'Chats');
     dom.sidebarToggle.setAttribute('aria-label', label);
     dom.sidebarToggle.setAttribute('title', label);
+    dom.sidebarClose.setAttribute('aria-label', translate('jb.history.close', 'Close chats'));
+    dom.sidebar.setAttribute('aria-label', label);
+    dom.chatSend.setAttribute('aria-label', translate('jb.sendLabel', 'Send message'));
+    const modeLabel = translate('jb.mode.label', 'Answer mode');
+    dom.modeSummary.setAttribute('aria-label', `${modeLabel}, ${dom.modeValue.textContent}`);
+    dom.modeSettings.querySelector('.jb-mode-switch').setAttribute('aria-label', modeLabel);
+  }
+
+  function setSidebarOpen(open, { restoreFocus = false } = {}) {
+    const expanded = narrowLayout.matches && open;
+    dom.sidebar.classList.toggle('is-open', expanded);
+    dom.sidebarToggle.setAttribute('aria-expanded', String(expanded));
+    dom.sidebarScrim.hidden = !expanded;
+    dom.sidebar.inert = narrowLayout.matches && !expanded;
+    dom.main.inert = expanded;
+    if (expanded) {
+      dom.sidebar.setAttribute('role', 'dialog');
+      dom.sidebar.setAttribute('aria-modal', 'true');
+      window.requestAnimationFrame(() => {
+        if (dom.sidebar.classList.contains('is-open')) dom.sidebarClose.focus({ preventScroll: true });
+      });
+    } else {
+      dom.sidebar.removeAttribute('role');
+      dom.sidebar.removeAttribute('aria-modal');
+      if (restoreFocus && narrowLayout.matches) dom.sidebarToggle.focus({ preventScroll: true });
+    }
   }
 
   // ---- Session Persistence ----
@@ -566,57 +598,60 @@
 
     message.text = candidate;
     saveSessions(sessionId);
-    if (activeId === sessionId) renderMessages();
-  }
-
-  function inferAgentReaction(response = {}) {
-    if (response.reaction) return response.reaction;
-    const text = normalizeVerifiedQuery(response.text);
-    if (/(not fully sure|not sure what|did you want|未完全確定|未完全确定|不太确定|todavia no estoy totalmente seguro)/.test(text)) return 'questionable';
-    if (/(trouble|went wrong|could not|error|失敗|失败|出錯|出错|problema|error)/.test(text)) return 'sad';
-    return 'happy';
+    if (activeId === sessionId) renderMessages({ scroll: 'preserve' });
   }
 
   // ---- Render ----
   function renderSidebar() {
     if (!dom.sessionList) return;
+    const deleteLabel = escHtml(translate('jb.deleteChat', 'Delete chat'));
     dom.sessionList.innerHTML = sessions.map(s => `
-      <div class="jb-session-item${s.id === activeId ? ' is-active' : ''}" data-sid="${s.id}">
-        <span class="jb-session-title">${escHtml(s.title)}</span>
-        <span class="jb-session-time">${fmtTime(s.createdAt)}</span>
-        <button class="jb-session-delete" data-del="${s.id}" data-ui-icon="close" aria-label="Delete"></button>
+      <div class="jb-session-item${s.id === activeId ? ' is-active' : ''}">
+        <button type="button" class="jb-session-open" data-sid="${escHtml(s.id)}"${s.id === activeId ? ' aria-current="true"' : ''}>
+          <span class="jb-session-title">${escHtml(s.title)}</span>
+          <span class="jb-session-time">${fmtTime(s.createdAt)}</span>
+        </button>
+        <button type="button" class="jb-session-delete" data-del="${escHtml(s.id)}" data-ui-icon="close" aria-label="${deleteLabel}"></button>
       </div>
-    `).join('') || `<div class="jb-no-sessions">${window.JasonI18n?.translate?.('jb.noSessions') || 'No chats yet. Start a new one!'}</div>`;
+    `).join('') || `<div class="jb-no-sessions">${translate('jb.noSessions', 'No chats yet. Start a new one!')}</div>`;
     window.JasonIcons?.apply?.(dom.sessionList);
     updateSaveToggleUI();
   }
 
-  function renderMessages() {
-    if (!dom.chatMessages) return;
-    const s = sessions.find(s => s.id === activeId);
-    if (!s || !s.messages.length) {
-      dom.chatMessages.innerHTML = '';
-      return;
-    }
-    dom.chatMessages.innerHTML = s.messages.map(m => {
+  function renderMessages({ scroll = 'latest' } = {}) {
+    const log = dom.chatMessages;
+    const previousTop = log.scrollTop;
+    const session = sessions.find(s => s.id === activeId);
+    const history = session?.messages || [];
+    const waiting = pendingReplies.has(activeId);
+    dom.chatSend.disabled = waiting;
+    dom.composer.dataset.activity = waiting ? 'waiting' : scroll === 'reply' ? 'replied' : 'idle';
+    log.innerHTML = history.map(m => {
       const cls = m.sender === 'user' ? 'user' : (m.sender === 'system' ? 'system' : 'assistant');
       const comparison = m.sender === 'assistant' ? renderComparisonMatrix(m.comparison) : '';
       return `<div class="jb-chat-msg ${cls}">${formatMsg(m.text)}${comparison}</div>`;
     }).join('');
-    if (pendingReplies.has(activeId)) {
-      const thinking = document.createElement('div');
-      const lang = document.documentElement.lang;
-      const copy = { en: 'Thinking…', 'zh-TW': '思考緊…', 'zh-CN': '正在思考…', es: 'Pensando…' };
-      thinking.className = 'jb-chat-msg assistant jb-pending';
-      thinking.textContent = copy[lang] || copy.en;
-      dom.chatMessages.appendChild(thinking);
+    const messages = Array.from(log.children);
+    history.forEach((message, index) => {
+      const actions = renderSuggestions(message.suggestions);
+      if (actions) messages[index].after(actions);
+    });
+    if (waiting) {
+      const status = document.createElement('div');
+      status.className = 'jb-chat-msg assistant jb-pending';
+      status.textContent = translate('jb.thinking', 'Checking the portfolio…');
+      log.appendChild(status);
     }
-    dom.chatSend.disabled = pendingReplies.has(activeId);
-    dom.chatMessages.scrollTop = dom.chatMessages.scrollHeight;
+    const latest = messages.at(-1);
+    if (scroll === 'reply') latest?.classList.add('jb-just-arrived');
+    if (scroll === 'preserve') log.scrollTop = previousTop;
+    else if (scroll === 'reply' && latest?.offsetHeight > log.clientHeight * 0.85) {
+      log.scrollTop += latest.getBoundingClientRect().top - log.getBoundingClientRect().top - 16;
+    } else log.scrollTop = log.scrollHeight;
   }
 
   function renderSuggestions(suggestions) {
-    if (!suggestions || !suggestions.length) return;
+    if (!Array.isArray(suggestions) || !suggestions.length) return null;
     const wrap = document.createElement('div');
     wrap.className = 'jb-msg-suggestions';
     suggestions.forEach(q => {
@@ -653,41 +688,36 @@
       });
       wrap.appendChild(btn);
     });
-    dom.chatMessages.appendChild(wrap);
-    dom.chatMessages.scrollTop = dom.chatMessages.scrollHeight;
+    return wrap.childElementCount ? wrap : null;
   }
 
   function switchToChat() {
-    dom.chatEmpty.style.display = 'none';
-    dom.chatActive.style.display = 'flex';
-    dom.chatInput.focus();
+    dom.chatEmpty.hidden = true;
+    dom.chatActive.hidden = false;
     renderMessages();
   }
 
   function switchToEmpty() {
-    dom.chatEmpty.style.display = 'flex';
-    dom.chatActive.style.display = 'none';
+    dom.chatEmpty.hidden = false;
+    dom.chatActive.hidden = true;
     dom.chatMessages.replaceChildren();
+    dom.chatSend.disabled = false;
+    dom.composer.dataset.activity = 'idle';
     renderDynamicChips();
-    // Focus empty input if available
-    setTimeout(() => dom.emptyInput?.focus(), 100);
   }
 
   function renderDynamicChips() {
     if (!dom.quickChips) return;
     const lang = window.JasonRuntimePrefs?.language || document.documentElement.lang || 'en';
     const pools = {
-      en: ['Create a recruiter brief', 'Compare HAECO and SF', 'What did Jason build at HAECO?', 'How can I contact Jason?'],
-      'zh-TW': ['整一份招聘摘要', '比較 HAECO 同 SF', 'Jason 喺 HAECO 開發過咩？', '點樣聯絡 Jason？'],
-      'zh-CN': ['生成招聘摘要', '比较 HAECO 和 SF', 'Jason 在 HAECO 开发过什么？', '如何联系 Jason？'],
-      es: ['Crear un resumen para reclutadores', 'Comparar HAECO y SF', '¿Qué desarrolló Jason en HAECO?', '¿Cómo puedo contactar a Jason?']
+      en: ['Create a recruiter brief', 'Compare HAECO and SF', 'Preview Jason’s CV'],
+      'zh-TW': ['整一份招聘摘要', '比較 HAECO 同順豐', '預覽 Jason 嘅履歷'],
+      'zh-CN': ['生成招聘摘要', '比较 HAECO 和顺丰', '预览 Jason 的简历'],
+      es: ['Crear un resumen para reclutadores', 'Comparar HAECO y SF', 'Ver el CV de Jason']
     };
-    const selected = pools[lang] || pools.en;
-    dom.quickChips.innerHTML = selected.map(q => {
-      const display = typeof q === 'string' ? q : (q.display || q.response || q);
-      const query = typeof q === 'string' ? q : (q.response || q.display || q);
-      return `<button class="jb-chip" data-query="${escHtml(query)}">${escHtml(display)}</button>`;
-    }).join('');
+    dom.quickChips.innerHTML = (pools[lang] || pools.en).map(query =>
+      `<button class="jb-chip" type="button" data-query="${escHtml(query)}">${escHtml(query)}</button>`
+    ).join('');
   }
 
   // ---- Actions ----
@@ -696,9 +726,11 @@
     sessions.push(s);
     activeId = s.id;
     saveSessions();
+    dom.chatInput.value = '';
+    resizeComposer();
     renderSidebar();
     switchToEmpty();
-    dom.sidebar?.classList.remove('is-open');
+    if (dom.sidebar.classList.contains('is-open')) setSidebarOpen(false, { restoreFocus: true });
   }
 
   function switchSession(id) {
@@ -783,7 +815,6 @@
     addMessageToSession(question, 'user', { privateTurn }, sessionId);
     switchToChat();
     renderSidebar();
-    setAgentReaction('thinking');
 
     setTimeout(async () => {
       let response;
@@ -801,21 +832,21 @@
         pendingReplies.delete(sessionId);
       }
       const reply = addMessageToSession(response.text, 'assistant', {
-        comparison: response.comparison || null, lang: response.lang, topic: response.topic || '', privateTurn
+        comparison: response.comparison || null, suggestions: response.suggestions || [], lang: response.lang, topic: response.topic || '', privateTurn
       }, sessionId);
       if (!reply) return;
       if (activeId === sessionId) {
-        renderMessages();
-        renderSuggestions(response.suggestions);
+        const log = dom.chatMessages;
+        const followsLatest = log.scrollHeight - log.scrollTop - log.clientHeight < 64;
+        renderMessages({ scroll: followsLatest ? 'reply' : 'preserve' });
         renderSidebar();
-        setAgentReaction(inferAgentReaction(response), 1200);
       }
       if (detailed && !privateTurn && !response.verified && !response.comparison && !response.unanswered && !response.assisted) {
         enhanceWithAlive(question, reply.text, response.lang)
           .then(enhanced => replaceAssistantMessage(sessionId, reply, enhanced))
           .catch(() => { /* The verified answer remains visible. */ });
       }
-    }, detailed ? 520 : 90);
+    }, 0);
     return true;
   }
 
@@ -949,70 +980,89 @@
   }
 
   // ---- Event Binding ----
-  function bindEvents() {
-    dom.modeButtons?.forEach((button) => {
-      button.addEventListener('click', () => window.jasonAI?.setResponseMode?.(button.dataset.botMode));
+  function syncMode(mode = 'instant') {
+    dom.modeValue.dataset.i18n = `jb.mode.${mode}`;
+    dom.modeValue.textContent = translate(`jb.mode.${mode}`, mode === 'detailed' ? 'Detailed' : 'Instant');
+    syncLabels();
+    dom.modeButtons.forEach(button => {
+      const active = button.dataset.botMode === mode;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
     });
-    window.addEventListener('site:botmodechange', (event) => {
-      const mode = event.detail?.mode || 'instant';
-      dom.modeButtons?.forEach((button) => {
-        const active = button.dataset.botMode === mode;
-        button.classList.toggle('is-active', active);
-        button.setAttribute('aria-pressed', String(active));
+  }
+
+  function resizeComposer() {
+    dom.chatInput.style.height = 'auto';
+    dom.chatInput.style.height = `${dom.chatInput.scrollHeight}px`;
+  }
+
+  function syncComposerViewport() {
+    const viewport = window.visualViewport;
+    const editing = narrowLayout.matches && document.activeElement === dom.chatInput;
+    const keyboardOpen = editing && viewport?.scale === 1 && window.innerHeight - viewport.height > 100;
+    document.body.classList.toggle('jb-keyboard-open', Boolean(keyboardOpen));
+    if (keyboardOpen) document.body.style.setProperty('--jb-viewport-height', `${Math.round(viewport.height + viewport.offsetTop)}px`);
+    else document.body.style.removeProperty('--jb-viewport-height');
+  }
+
+  function bindEvents() {
+    dom.modeButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        window.jasonAI?.setResponseMode?.(button.dataset.botMode);
+        dom.modeSettings.open = false;
+        dom.modeSummary.focus({ preventScroll: true });
       });
     });
+    window.addEventListener('site:botmodechange', event => syncMode(event.detail?.mode));
     window.addEventListener('pagehide', () => aliveWorker?.terminate());
     dom.newChatBtn?.addEventListener('click', newSession);
-
     dom.clearAllBtn?.addEventListener('click', clearAll);
-
     dom.saveToggle?.addEventListener('click', toggleSave);
 
-    dom.sessionList?.addEventListener('click', (e) => {
-      const item = e.target.closest('.jb-session-item');
-      const delBtn = e.target.closest('.jb-session-delete');
-      if (delBtn) {
-        deleteSession(delBtn.dataset.del, e);
-        return;
-      }
-      if (item) {
-        switchSession(item.dataset.sid);
-        // Close sidebar on mobile
-        dom.sidebar?.classList.remove('is-open');
+    dom.sessionList.addEventListener('click', event => {
+      const open = event.target.closest('.jb-session-open');
+      const remove = event.target.closest('.jb-session-delete');
+      if (remove) deleteSession(remove.dataset.del, event);
+      if (open) {
+        const drawerWasOpen = dom.sidebar.classList.contains('is-open');
+        switchSession(open.dataset.sid);
+        if (drawerWasOpen) setSidebarOpen(false, { restoreFocus: true });
+        else dom.sessionList.querySelector('.jb-session-open[aria-current="true"]')?.focus();
       }
     });
 
-    dom.sidebarToggle?.addEventListener('click', () => {
-      dom.sidebar?.classList.toggle('is-open');
+    dom.sidebarToggle.addEventListener('click', () => setSidebarOpen(true));
+    [dom.sidebarClose, dom.sidebarScrim].forEach(button => {
+      button.addEventListener('click', () => setSidebarOpen(false, { restoreFocus: true }));
     });
-
-    // Close sidebar when clicking main area on mobile
-    dom.main?.addEventListener('click', () => {
-      if (window.innerWidth <= 768) {
-        dom.sidebar?.classList.remove('is-open');
+    narrowLayout.addEventListener('change', () => setSidebarOpen(false));
+    dom.sidebar.addEventListener('keydown', event => {
+      if (event.key !== 'Tab' || !dom.sidebar.classList.contains('is-open')) return;
+      const items = Array.from(dom.sidebar.querySelectorAll('a[href], button:not([disabled])')).filter(item => item.getClientRects().length);
+      const first = items[0];
+      const last = items.at(-1);
+      if ((event.shiftKey && document.activeElement === first) || (!event.shiftKey && document.activeElement === last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first)?.focus();
       }
     });
 
-    dom.chatSend?.addEventListener('click', () => {
-      if (sendMessage(dom.chatInput.value)) dom.chatInput.value = '';
-    });
-
-    dom.chatInput?.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
-        e.preventDefault();
-        if (sendMessage(dom.chatInput.value)) dom.chatInput.value = '';
+    dom.composer.addEventListener('submit', event => {
+      event.preventDefault();
+      if (sendMessage(dom.chatInput.value)) {
+        dom.chatInput.value = '';
+        resizeComposer();
       }
     });
-
-    // Empty state input
-    dom.emptySend?.addEventListener('click', () => {
-      if (sendMessage(dom.emptyInput?.value)) dom.emptyInput.value = '';
-    });
-
-    dom.emptyInput?.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
-        e.preventDefault();
-        if (sendMessage(dom.emptyInput.value)) dom.emptyInput.value = '';
+    dom.chatInput.addEventListener('input', resizeComposer);
+    dom.chatInput.addEventListener('focus', syncComposerViewport);
+    dom.chatInput.addEventListener('blur', syncComposerViewport);
+    window.visualViewport?.addEventListener('resize', syncComposerViewport, { passive: true });
+    window.visualViewport?.addEventListener('scroll', syncComposerViewport, { passive: true });
+    dom.chatInput.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        dom.composer.requestSubmit();
       }
     });
 
@@ -1038,81 +1088,35 @@
     dom.contactForm?.elements.purpose.addEventListener('change', syncContactPurposeOther);
     dom.contactForm?.addEventListener('submit', submitContactMessage);
     if (dom.contactSend) dom.contactSend.disabled = false;
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && dom.contactSheet && !dom.contactSheet.hidden) closeContactCopilot();
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      if (dom.contactSheet && !dom.contactSheet.hidden) closeContactCopilot();
+      else if (dom.sidebar.classList.contains('is-open')) setSidebarOpen(false, { restoreFocus: true });
+      else if (dom.modeSettings.open) {
+        dom.modeSettings.open = false;
+        dom.modeSummary.focus({ preventScroll: true });
+      }
     });
     window.addEventListener('site:languagechange', () => {
       syncContactMetadata();
-      syncSidebarToggleLabel();
+      syncMode(window.JasonRuntimePrefs?.botMode);
+      renderDynamicChips();
     });
-
-    // Backdrop click to close mobile sidebar
-    document.addEventListener('click', (e) => {
-      if (window.innerWidth > 768) return;
-      if (!dom.sidebar?.classList.contains('is-open')) return;
-      if (!dom.sidebar.contains(e.target) && e.target !== dom.sidebarToggle && !dom.sidebarToggle?.contains(e.target)) {
-        dom.sidebar.classList.remove('is-open');
-      }
+    document.addEventListener('click', event => {
+      if (dom.modeSettings.open && !dom.modeSettings.contains(event.target)) dom.modeSettings.open = false;
     });
   }
 
   // ---- Init ----
-  // ---- Eye Tracking (same logic as assistant.js) ----
-  let pointerX = window.innerWidth * 0.5;
-  let pointerY = window.innerHeight * 0.5;
-  let eyeFrame = null;
-
-  function setAgentReaction(reaction = 'idle', duration = 0) {
-    document.querySelectorAll('.jb-agent-face').forEach((face) => {
-      face.dataset.reaction = reaction;
-    });
-    window.clearTimeout(setAgentReaction.timer);
-    if (duration) {
-      setAgentReaction.timer = window.setTimeout(() => setAgentReaction('idle'), duration);
-    }
-  }
-
-  function trackEyes(clientX, clientY) {
-    pointerX = clientX;
-    pointerY = clientY;
-
-    const shells = document.querySelectorAll('.chat-bot-shell');
-    shells.forEach((shell) => {
-      const head = shell.querySelector('.chat-toggle-bot');
-      const rect = head?.getBoundingClientRect() || shell.getBoundingClientRect();
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
-      const offsetX = Math.max(-3, Math.min(3, (clientX - centerX) / 18));
-      const offsetY = Math.max(-2.5, Math.min(2.5, (clientY - centerY) / 22));
-      shell.style.setProperty('--eye-shift-x', `${offsetX}px`);
-      shell.style.setProperty('--eye-shift-y', `${offsetY}px`);
-    });
-  }
-
-  function initEyeTracking() {
-    trackEyes(pointerX, pointerY);
-    document.addEventListener('mousemove', (event) => {
-      pointerX = event.clientX;
-      pointerY = event.clientY;
-      if (eyeFrame) return;
-      eyeFrame = window.requestAnimationFrame(() => {
-        eyeFrame = null;
-        trackEyes(pointerX, pointerY);
-      });
-    }, { passive: true });
-    document.addEventListener('pointerdown', () => setAgentReaction('curious', 620), { passive: true });
-    [dom.emptyInput, dom.chatInput].filter(Boolean).forEach((input) => {
-      input.addEventListener('input', () => setAgentReaction(input.value.trim() ? 'thinking' : 'idle', input.value.trim() ? 700 : 0));
-    });
-  }
-
   function init() {
     loadSessions();
     renderSidebar();
     bindEvents();
-    syncSidebarToggleLabel();
-    window.jasonAI?.setResponseMode?.(window.JasonRuntimePrefs?.botMode || 'instant');
-    initEyeTracking();
+    const mode = window.JasonRuntimePrefs?.botMode || 'instant';
+    window.jasonAI?.setResponseMode?.(mode);
+    syncMode(mode);
+    setSidebarOpen(false);
+    resizeComposer();
 
     // Restore last active session or show empty
     if (sessions.length > 0) {

@@ -427,9 +427,9 @@
       pageId: 'home',
       href: 'index.html#resume',
       heading: t('resume.modal.title', 'Jason Au-Yeung · CV'),
-      textParts: [t('contact.resume.copy', ''), t('resume.modal.note', ''), t('resume.skills', '')],
+      textParts: [t('contact.resume.copy', ''), t('resume.modal.note', ''), t('resume.pdfInfo', ''), t('resume.skills', '')],
       suggestionKeywords: ['Resume / CV', '2027 CV', '履歷', '简历'],
-      aliases: ['CV', 'Resume', 'English CV', 'Chinese CV', '履歷', '履历', '简历', 'Currículum']
+      aliases: ['CV', 'Resume', 'English CV', 'Chinese CV', '履歷', '履历', '简历', '中文履歷', '中文履历', '中文簡歷', '中文简历', 'Currículum']
     });
 
     addEntry(entries, {

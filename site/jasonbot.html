@@ -31,9 +31,9 @@
     <link rel="stylesheet" href="assets/css/tokens.css?v=20261203branded">
     <link rel="stylesheet" href="assets/css/styles.css?v=20261202startup">
     <link rel="stylesheet" href="assets/css/m3-nav.css?v=20261202check">
-    <link rel="stylesheet" href="assets/css/chat.css?v=20261203flush">
+    <link rel="stylesheet" href="assets/css/chat.css?v=20261204dialog">
     <link rel="stylesheet" href="assets/css/spectral.css?v=20261201navfix">
-    <link rel="stylesheet" href="assets/css/jasonbot.css?v=20261203lens">
+    <link rel="stylesheet" href="assets/css/jasonbot.css?v=20261204dialog">
     <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261203flush">
     <link rel="stylesheet" href="assets/css/portfolio-header.css?v=20261203visit">
 </head>
@@ -50,11 +50,12 @@
         <div class="nav-container site-header-bar">
             <div class="site-header-leading">
                 <a class="portfolio-brand" href="index.html" data-i18n-aria="header.home" aria-label="Back to portfolio">
-                    <span class="portfolio-brand-mark"><span data-ui-icon="chat" aria-hidden="true"></span></span>
+                    <span class="portfolio-brand-mark"><img src="assets/images/logos/web-logo/icon-transparent.png" width="26" height="26" alt=""></span>
                     <span class="portfolio-brand-label" data-i18n="nav.bot">Jason Bot</span>
                 </a>
             </div>
             <div class="nav-controls site-header-controls">
+                <button class="control-btn jb-sidebar-toggle" id="jbSidebarToggle" type="button" aria-label="Chats" aria-controls="jbSidebar" aria-expanded="false" data-ui-icon="history"></button>
                 <button id="siteSearchToggle" class="control-btn search-toggle" type="button" aria-label="Search" data-ui-icon="search"></button>
                 <div class="lang-switcher">
                     <button class="lang-toggle" type="button" aria-label="Language" data-ui-icon="globe"></button>
@@ -77,8 +78,9 @@
             <div class="jb-sidebar-header">
                 <a href="index.html" class="jb-back-btn" title="Back to Portfolio">
                     <span class="jb-back-icon" data-ui-icon="arrowLeft" aria-hidden="true"></span>
-                    <span>Portfolio</span>
+                    <span data-i18n="jb.back">Portfolio</span>
                 </a>
+                <button class="jb-sidebar-close" id="jbSidebarClose" type="button" aria-label="Close chats" data-i18n-aria="jb.history.close" data-ui-icon="close"></button>
                 <button class="jb-new-chat-btn" id="jbNewChat" title="New Chat">
                     <span class="jb-button-icon" data-ui-icon="plus" aria-hidden="true"></span>
                     <span data-i18n="jb.newChat">New Chat</span>
@@ -96,74 +98,43 @@
             </div>
         </aside>
 
-        <!-- Mobile sidebar toggle -->
-        <button class="jb-sidebar-toggle" id="jbSidebarToggle" aria-label="Chats">
-            <span class="jb-sidebar-toggle__icon" data-ui-icon="history" aria-hidden="true"></span>
-            <span class="jb-sidebar-toggle__label" data-i18n="jb.sessions">Chats</span>
-        </button>
+        <button class="jb-sidebar-scrim" id="jbSidebarScrim" type="button" tabindex="-1" aria-hidden="true" hidden></button>
 
-        <!-- Main Chat Area -->
-        <main class="jb-main" id="jbMain">
-            <div class="jb-mode-bar" aria-label="Response detail">
-                <span class="jb-mode-orb" aria-hidden="true">
-                    <span class="chat-bot-shell is-orb jb-agent-face" data-reaction="idle">
-                        <span class="chat-bot-antenna"></span><span class="chat-toggle-bot"></span><span class="chat-bot-body"></span>
-                        <span class="chat-bot-brows"><span class="bot-brow"></span><span class="bot-brow"></span></span>
-                        <span class="chat-eyes"><span class="bot-eye"><span class="bot-eye-core"></span></span><span class="bot-eye"><span class="bot-eye-core"></span></span></span>
-                        <span class="chat-bot-mouth"></span>
-                    </span>
-                </span>
-                <span class="jb-mode-label" data-i18n="jb.mode.label">Answer mode</span>
-                <div class="jb-mode-switch">
-                    <button type="button" data-bot-mode="instant" aria-pressed="true" data-i18n="jb.mode.instant">Instant</button>
-                    <button type="button" data-bot-mode="detailed" aria-pressed="false" data-i18n="jb.mode.detailed">Detailed</button>
-                </div>
-            </div>
+        <main class="jb-main" id="jbMain" aria-label="Jason Bot">
             <div class="jb-chat-empty" id="jbChatEmpty">
                 <div class="jb-empty-state">
-                    <div class="jb-agent-orb" aria-hidden="true">
-                        <span class="chat-bot-shell is-orb jb-agent-face" data-reaction="happy">
-                            <span class="chat-bot-antenna"></span>
-                            <span class="chat-toggle-bot"></span>
-                            <span class="chat-bot-body"></span>
-                            <span class="chat-bot-feet"><span></span><span></span></span>
-                            <span class="chat-bot-brows"><span class="bot-brow"></span><span class="bot-brow"></span></span>
-                            <span class="chat-bot-cheek bot-cheek-left"></span>
-                            <span class="chat-bot-cheek bot-cheek-right"></span>
-                            <span class="chat-eyes"><span class="bot-eye"><span class="bot-eye-core"></span></span><span class="bot-eye"><span class="bot-eye-core"></span></span></span>
-                            <span class="chat-bot-mouth"></span>
-                        </span>
-                    </div>
+                    <img class="jb-welcome-mark" src="assets/images/logos/web-logo/icon-transparent.png" alt="" width="74" height="74" decoding="async">
                     <h1 data-i18n="jb.title">Jason Bot</h1>
                     <p class="jb-subtitle" data-i18n="jb.subtitle">Ask about Jason’s experience, projects or education.</p>
-                    <div class="jb-composer-stage jb-composer-stage--empty">
-                        <span id="jbEmptyGlassBackdrop" class="jb-composer-glass-source" data-glass-backdrop aria-hidden="true"></span>
-                        <div class="jb-empty-input-shell" data-optical-glass="control" data-glass-source="#jbEmptyGlassBackdrop">
-                            <label class="sr-only" for="jbEmptyInput">Ask Jason Bot anything</label>
-                            <input type="text" id="jbEmptyInput" class="jb-empty-input" placeholder="Ask Jason Bot anything…" data-i18n="jb.inputPlaceholder" />
-                            <button id="jbEmptySend" class="jb-empty-send" aria-label="Send message" data-ui-icon="send"></button>
-                        </div>
-                    </div>
-                    <p class="jb-chat-note" data-ai-fallback-notice hidden></p>
-                    <div class="jb-quick-chips" id="jbQuickChips">
-                        <!-- Dynamically filled by JS -->
-                    </div>
+                    <div class="jb-quick-chips" id="jbQuickChips"></div>
                 </div>
             </div>
-            <div class="jb-chat-active is-hidden-init" id="jbChatActive">
+            <div class="jb-chat-active" id="jbChatActive" hidden>
                 <div class="jb-chat-messages" id="jbChatMessages" role="log" aria-live="polite" aria-relevant="additions"></div>
-                <div class="jb-chat-input-area">
-                    <div class="jb-composer-stage jb-composer-stage--active">
-                        <span id="jbChatGlassBackdrop" class="jb-composer-glass-source" data-glass-backdrop aria-hidden="true"></span>
-                        <div class="jb-chat-input-shell" data-optical-glass="control" data-glass-source="#jbChatGlassBackdrop">
-                            <label class="sr-only" for="jbChatInput">Ask Jason Bot anything</label>
-                            <input type="text" id="jbChatInput" class="jb-chat-input" placeholder="Ask Jason Bot anything…" data-i18n="jb.inputPlaceholder" />
-                            <button id="jbChatSend" class="jb-chat-send" aria-label="Send message" data-ui-icon="send"></button>
-                        </div>
+            </div>
+            <div class="jb-chat-input-area">
+                <form id="jbComposer" class="jb-composer-stage" autocomplete="off" data-activity="idle">
+                    <span id="jbChatGlassBackdrop" class="jb-composer-glass-source" data-glass-backdrop aria-hidden="true"></span>
+                    <div class="jb-chat-input-shell" data-optical-glass="control" data-glass-source="#jbChatGlassBackdrop">
+                        <span class="jb-activity-mark" aria-hidden="true"><img src="assets/images/logos/web-logo/icon-transparent.png" width="24" height="24" alt=""></span>
+                        <label class="sr-only" for="jbChatInput" data-i18n="jb.inputPlaceholder">Ask about Jason…</label>
+                        <textarea id="jbChatInput" class="jb-chat-input" rows="1" placeholder="Ask about Jason…" data-i18n="jb.inputPlaceholder" enterkeyhint="send"></textarea>
+                        <button id="jbChatSend" class="jb-chat-send" type="submit" aria-label="Send message" data-i18n-aria="jb.sendLabel" data-ui-icon="send"></button>
                     </div>
-                    <p class="jb-chat-note" data-i18n="jb.note">Jason Bot answers from verified portfolio knowledge and links back to source pages. For formal decisions, check Jason's latest CV.</p>
-                    <p class="jb-chat-note" data-ai-fallback-notice hidden></p>
+                </form>
+                <div class="jb-composer-tools">
+                    <details class="jb-mode-settings" id="jbModeSettings">
+                        <summary id="jbModeSummary" aria-label="Answer mode" data-i18n-aria="jb.mode.label">
+                            <span id="jbModeValue" data-i18n="jb.mode.instant">Instant</span>
+                        </summary>
+                        <div class="jb-mode-switch" role="group" aria-label="Answer mode" data-i18n-aria="jb.mode.label">
+                            <button type="button" data-bot-mode="instant" aria-pressed="true" data-i18n="jb.mode.instant">Instant</button>
+                            <button type="button" data-bot-mode="detailed" aria-pressed="false" data-i18n="jb.mode.detailed">Detailed</button>
+                        </div>
+                    </details>
+                    <p class="jb-chat-note" data-i18n="jb.note">Answers link to Jason’s work.</p>
                 </div>
+                <p class="jb-chat-note" data-ai-fallback-notice hidden></p>
             </div>
         </main>
     </div>
@@ -238,16 +209,16 @@
         </div>
     </section>
 
-    <script src="assets/js/translations.js?v=20261204portfolio"></script>
+    <script src="assets/js/translations.js?v=20261204dialog"></script>
     <script defer src="assets/js/icons.js?v=20261202conversation"></script>
     <script defer src="assets/js/site-core.js?v=20261202conversation"></script>
-    <script defer src="assets/js/search.js?v=20261204portfolio"></script>
+    <script defer src="assets/js/search.js?v=20261204continuity"></script>
     <script defer src="assets/js/main.js?v=20261203lens"></script>
     <script defer src="assets/js/ai-fallback.js?v=20261202fallback"></script>
-    <script defer src="assets/js/assistant-knowledge.js?v=20261204portfolio"></script>
-    <script defer src="assets/js/assistant-engine.js?v=20261204portfolio"></script>
-    <script defer src="assets/js/assistant.js?v=20261204portfolio"></script>
-    <script defer src="assets/js/jasonbot-page.js?v=20261203visit"></script>
+    <script defer src="assets/js/assistant-knowledge.js?v=20261204continuity"></script>
+    <script defer src="assets/js/assistant-engine.js?v=20261204continuity"></script>
+    <script defer src="assets/js/assistant.js?v=20261204dialog"></script>
+    <script defer src="assets/js/jasonbot-page.js?v=20261204dialog"></script>
     <script defer src="assets/js/highlight-ask.js"></script>
     <script defer src="assets/js/context-menu.js?v=20261130phase1"></script>
     <script defer src="assets/js/optical-glass.js?v=20261203overview"></script>

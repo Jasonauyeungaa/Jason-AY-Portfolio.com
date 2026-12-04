@@ -376,7 +376,9 @@
       if (explicit.length > 1) return null;
       const followUp = /^(?:and\s+)?(?:tell me more|go deeper|explain (?:that|more)|(?:what (?:were|was) (?:the|its) )?results?|when did (?:he|they|it) start|how much (?:less|lower|was saved)|how (?:did|does) (?:that|it) work|more detail|what (?:did|was) (?:he|his)|what about (?:the|his)|講多啲|再講|詳細啲|結果|幾時開始|慳咗幾多|多一點|再說|结果|什么时候开始|讲详细点|cuentame mas|mas detalles|y el resultado|cuando empezo|cuanto ahorro)\b|^(?:講多啲|再講|詳細啲|結果|幾時開始|慳咗幾多|多一點|再說|结果|什么时候开始|讲详细点)/u.test(query);
       const topic = explicit[0] || (contextualProgramme ? 'handsel_project' : followUp ? previousTopic : '');
-      if (followUp && !topic) {
+      const asksAwards = /\b(?:awards?|honou?rs?|achievements?|recognitions?|premios?|logros?)\b|獎項|奖项|榮譽|荣誉|成就/u.test(query);
+      const asksGrandPrize = /\b(?:grand prize|gran premio)\b|總冠軍|总冠军/u.test(query);
+      if (followUp && !topic && !asksAwards && !asksGrandPrize) {
         const clarify = {
           en: 'Which part would you like to know more about? You can ask about SF Supply Chain, HAECO, Handsel or the inventory project.',
           'zh-TW': '你想聽多啲邊部分？可以問順豐供應鏈、HAECO、Handsel 或庫存項目。',
@@ -402,7 +404,8 @@
       else if (topic === 'c4t_labs') detail = 'c4tRole';
       else if (topic === 'fyp_project' && (asksCost || followUp || /\bsav(?:e|ed|ing|ings)\b|省咗|节省/u.test(query))) detail = 'inventoryResults';
       else if (topic === 'aws_hackathon' && /bay|allocat|constraint|bahia|機位|机位/.test(query)) detail = 'bayAllocation';
-      else if (/\b(?:award|awards|grand prize|premio|premios)\b|總冠軍|总冠军|獎項|奖项/.test(query)) detail = 'awsAward';
+      else if ((topic === 'aws_hackathon' && (asksAwards || asksGrandPrize)) || (!topic && asksGrandPrize)) detail = 'awsAward';
+      else if (asksAwards && (!topic || topic === 'awards_summary')) detail = 'awardsOverview';
       else if (followUp && topic === 'aws_hackathon') detail = 'bayAllocation';
       else if (followUp && topic === 'haeco') detail = 'haecoTechathon';
 
@@ -416,6 +419,7 @@
       const link = focused?.source || knowledge.entries.find(entry => entry.id === subject)?.url;
       const label = { en: 'See the source', 'zh-TW': '睇相關作品', 'zh-CN': '查看相关作品', es: 'Ver la fuente' };
       const actions = link ? [{ text: label[lang] || label.en, link }] : [];
+      if (detail === 'awardsOverview') actions.push({ text: translated.openEducation, link: 'index.html#education' });
       if (focused?.programme) {
         const programmeLabel = { en: 'HKSTP programme', 'zh-TW': '香港科技園計劃', 'zh-CN': '香港科技园计划', es: 'Programa de HKSTP' };
         actions.push({ text: programmeLabel[lang] || programmeLabel.en, link: focused.programme, external: true });

@@ -90,6 +90,14 @@ window.JASON_ASSISTANT_KNOWLEDGE = {
       "zh-CN": "Jason 所在的 HAECO 团队在 2025 年 AWS AI Hackathon 香港赛事中获总冠军，当时有 130 多支队伍参赛。获奖作品是飞机维修机位规划原型。",
       "es": "El equipo de HAECO de Jason ganó el Gran Premio del AWS AI Hackathon Hong Kong 2025, con más de 130 equipos participantes. Presentó un prototipo de planificación de puestos de mantenimiento."
     },
+    "awardsOverview": {
+      "topic": "awards_summary",
+      "source": "index.html#awards",
+      "en": "Jason’s HAECO team won the Grand Prize at AWS AI Hackathon Hong Kong 2025. At HKU SPACE Community College, Jason earned the Academic Excellence Award and a place on the Principal’s Honours List. Other highlights include hosting HAECO Lean Day and preparing the framework and materials for its first internal Techathon.",
+      "zh-TW": "Jason 所屬嘅 HAECO 團隊喺 2025 年 AWS AI Hackathon 香港賽事獲得總冠軍。佢喺 HKU SPACE Community College 獲學業優異獎，亦入選校長榮譽名單。其他經驗包括擔任 HAECO Lean Day 司儀，以及為公司首個內部 Techathon 準備框架同材料。",
+      "zh-CN": "Jason 所在的 HAECO 团队在 2025 年 AWS AI Hackathon 香港赛事中获得总冠军。他在 HKU SPACE Community College 获得学业优异奖，并入选校长荣誉名单。他还担任了 HAECO Lean Day 的主持人，并为公司首届内部 Techathon 准备框架和材料。",
+      "es": "El equipo de HAECO de Jason ganó el Gran Premio del AWS AI Hackathon Hong Kong 2025. En HKU SPACE Community College, Jason obtuvo el Premio a la Excelencia Académica y figuró en la lista de honor del director. También presentó el Lean Day de HAECO y preparó el marco y los materiales de su primer Techathon interno."
+    },
     "higherDiploma": {
       "topic": "education_hkust",
       "source": "index.html#education",
@@ -370,11 +378,11 @@ window.JASON_ASSISTANT_KNOWLEDGE = {
       "topic": "awards",
       "title": "Awards and Achievements",
       "summary_short": "This section focuses on Jason's main recognitions, led by the AWS AI Hackathon Grand Prize and HAECO leadership highlights.",
-      "summary_long": "The awards section highlights Jason's strongest current recognitions: Grand Prize in AWS AI Hackathon Hong Kong 2025, Master of Ceremony at HAECO Lean Day, and Techathon leadership.",
+      "summary_long": "Jason’s HAECO team won the Grand Prize at AWS AI Hackathon Hong Kong 2025. Jason hosted HAECO Lean Day and prepared the framework and materials for its first internal Techathon.",
       "facts": [
         "Grand Prize Winner in AWS AI Hackathon Hong Kong 2025",
         "Master of Ceremony at HAECO Lean Day 2025",
-        "Lead planner and organizer for HAECO Techathon 2026"
+        "Prepared the framework and materials for HAECO’s first internal Techathon"
       ],
       "keywords": ["awards", "achievements", "recognition", "prize", "honors"],
       "aliases": ["awards", "what awards", "achievements", "獎項", "奖项", "premios"],

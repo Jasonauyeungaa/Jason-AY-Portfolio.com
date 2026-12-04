@@ -2169,12 +2169,11 @@ class JasonAssistant {
   createChatUI() {
     const chatHTML = `
       <form id="chatQuickBar" class="chat-quickbar" aria-label="${this.t('chatTitle')}">
-        <span class="chat-quickbar-light" aria-hidden="true"></span>
-        <span class="chat-quickbar-mark" data-ui-icon="chat" aria-hidden="true"></span>
+        <img class="chat-quickbar-mark" src="assets/images/logos/web-logo/icon-transparent.png" width="24" height="24" alt="" />
         <input type="text" id="chatQuickInput" class="chat-quickbar-input"
           placeholder="${this.t('quickAsk')}" aria-label="${this.t('quickAsk')}" autocomplete="off" enterkeyhint="send" />
         <button id="chatQuickExpand" class="chat-quickbar-expand" type="submit"
-          aria-label="${this.t('quickSend')}" aria-controls="chatWindow" data-ui-icon="send"></button>
+          aria-label="${this.t('quickSend')}" aria-controls="chatWindow" aria-haspopup="dialog" data-ui-icon="send"></button>
       </form>
 
       <div id="chatBackdrop" class="chat-backdrop"></div>
@@ -2256,7 +2255,8 @@ class JasonAssistant {
       event.preventDefault();
       const question = quickInput.value.trim();
       const contextSectionId = this.getCurrentSectionId();
-      this.openChat(quickInput);
+      const opener = document.activeElement === quickInput ? quickInput : (event.submitter || quickInput);
+      this.openChat(opener);
       if (question) {
         quickInput.value = '';
         this.handleSend({ displayMessage: question, contextSectionId });

@@ -2930,6 +2930,12 @@ const returnToStory = () => {
   showNode(state.route[state.index], { focusChapter });
 };
 
+const applyContactDefaults = () => {
+  const hiring = state.visitPurpose === 'hiring';
+  elements.contactPurpose.value = hiring ? 'job' : 'discussion';
+  elements.contactForm.elements.visitor_type.value = hiring ? 'recruiter' : '';
+};
+
 const restartGuide = () => {
   clearStoryTimer();
   cancelSpeech();
@@ -2941,6 +2947,7 @@ const restartGuide = () => {
   }
   state.nodeToken += 1;
   state.visitPurpose = '';
+  applyContactDefaults();
   state.visitFocus = '';
   state.route = [];
   state.index = -1;
@@ -3299,7 +3306,6 @@ const openContact = () => {
   elements.contactStatus.dataset.state = '';
   elements.contactLanguage.value = state.language;
   elements.contactReturnUrl.value = window.location.href.split('#')[0];
-  elements.contactPurpose.value = 'discussion';
   window.JasonSite.prepareContactChallenge(elements.contactForm).catch(() => {});
   document.body.style.overflow = 'hidden';
   if (gsap && !reducedMotion) {
@@ -3341,7 +3347,7 @@ const submitContact = async (event) => {
   try {
     await window.JasonSite.submitContact(form);
     form.reset();
-    elements.contactPurpose.value = 'discussion';
+    applyContactDefaults();
     elements.contactLanguage.value = state.language;
     elements.contactReturnUrl.value = window.location.href.split('#')[0];
     elements.contactStatus.textContent = ui('sent');
@@ -3375,6 +3381,7 @@ const bindEvents = () => {
     if (!button) return;
     if (button.dataset.visitPurpose || button.hasAttribute('data-visit-back')) {
       state.visitPurpose = button.dataset.visitPurpose || '';
+      applyContactDefaults();
       showVisitPrompt({ focus: true });
     } else if (button.dataset.visitFocus) {
       startGuide(button.dataset.visitFocus);
