@@ -1,0 +1,197 @@
+.dot-contact-dialog {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  width: min(41rem, calc(100% - 2rem));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: visible;
+  border: 1px solid var(--glass-border, #8b9ca8);
+  border-radius: 1.25rem;
+  background: var(--bg-primary, #f5f8fa);
+  color: var(--text-primary, #18242d);
+  box-shadow: 0 20px 60px rgb(0 0 0 / 26%);
+}
+
+.dot-contact-dialog[open] {
+  animation: dot-contact-in 160ms ease-out;
+}
+
+.dot-contact-dialog::backdrop {
+  background: rgb(9 16 22 / 56%);
+}
+
+@keyframes dot-contact-in {
+  from { opacity: 0; transform: translateY(0.4rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+body.dot-contact-open { overflow: hidden; }
+
+.dot-contact-content {
+  max-height: min(46rem, calc(100vh - 2rem));
+  max-height: min(46rem, calc(100dvh - 2rem));
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: inherit;
+  padding: clamp(1rem, 5vw, 2rem);
+}
+
+.dot-contact-content h2 {
+  margin: 0 3rem 0.35rem 0;
+  color: inherit;
+  font-size: clamp(1.35rem, 4vw, 2rem);
+  line-height: 1.15;
+}
+
+.dot-contact-intro {
+  margin: 0 0 1.25rem;
+  color: var(--text-secondary, #52616b);
+}
+
+.dot-contact-dialog :focus-visible {
+  outline: 2px solid var(--text-primary, #18242d);
+  outline-offset: 3px;
+}
+
+.dot-contact-dialog button {
+  min-height: 44px;
+  padding: 0.6rem 0.95rem;
+  border: 1px solid var(--glass-border, #8999a4);
+  border-radius: 0.65rem;
+  background: var(--bg-secondary, #e8edf0);
+  color: inherit;
+  font: inherit;
+  font-weight: 680;
+  cursor: pointer;
+}
+
+.dot-contact-dialog button:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
+.dot-contact-dialog button.dot-contact-primary {
+  border-color: var(--accent-solid, #2c5777);
+  background: var(--accent-solid, #2c5777);
+  color: #fff;
+}
+
+.dot-contact-dialog button.dot-contact-close {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0.75rem;
+  inset-inline-end: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: var(--bg-primary, #f5f8fa);
+}
+
+.dot-contact-fields,
+.dot-contact-grid {
+  display: grid;
+  gap: 0.95rem;
+}
+
+.dot-contact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dot-contact-fields > button { justify-self: start; }
+
+.dot-contact-fields label {
+  display: grid;
+  gap: 0.38rem;
+  min-width: 0;
+  color: inherit;
+  font-size: 0.875rem;
+  font-weight: 630;
+}
+
+.dot-contact-fields :is(input, select, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--glass-border, #8999a4);
+  border-radius: 0.65rem;
+  background: var(--bg-secondary, #e8edf0);
+  color: var(--text-primary, #18242d);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.dot-contact-fields textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+.dot-contact-preview h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+}
+
+.dot-contact-preview dl {
+  display: grid;
+  grid-template-columns: minmax(6rem, 0.34fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 0.45rem 1rem;
+  margin: 0 0 1rem;
+  padding: 1rem 0;
+  border-block: 1px solid var(--glass-border, #8999a4);
+}
+
+.dot-contact-preview dt {
+  color: var(--text-secondary, #52616b);
+  font-size: 0.875rem;
+}
+
+.dot-contact-preview dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.dot-contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 0.65rem;
+}
+
+.dot-contact-status {
+  margin: 0.8rem 0 0;
+  color: var(--text-secondary, #52616b);
+  font-size: 0.875rem;
+}
+
+.dot-contact-status[data-state="error"] {
+  color: var(--text-primary, #18242d);
+  font-weight: 640;
+}
+
+.dot-contact-preview .contact-turnstile { margin-block-end: 0.85rem; }
+
+.dot-contact-dialog [hidden],
+.dot-contact-dialog .contact-turnstile:empty,
+.dot-contact-status:empty { display: none; }
+
+@media (max-width: 35rem) {
+  .dot-contact-dialog {
+    width: calc(100% - 1rem);
+    margin: auto auto max(0.5rem, env(safe-area-inset-bottom));
+  }
+
+  .dot-contact-content { max-height: calc(100dvh - 1.5rem - env(safe-area-inset-bottom)); }
+  .dot-contact-grid { grid-template-columns: minmax(0, 1fr); }
+  .dot-contact-preview dl { grid-template-columns: minmax(0, 1fr); }
+  .dot-contact-preview dd + dt { margin-block-start: 0.45rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot-contact-dialog[open] { animation: none; }
+}

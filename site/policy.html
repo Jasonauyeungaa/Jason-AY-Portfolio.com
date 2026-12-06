@@ -31,12 +31,13 @@
     <link rel="stylesheet" href="assets/css/tokens.css?v=20261203branded">
     <link rel="stylesheet" href="assets/css/styles.css?v=20261202startup">
     <link rel="stylesheet" href="assets/css/m3-nav.css?v=20261202check">
-    <link rel="stylesheet" href="assets/css/chat.css?v=20261204dialog">
+    <link rel="stylesheet" href="assets/css/chat.css?v=20261206dotlight">
     <link rel="stylesheet" href="assets/css/spectral.css?v=20261201navfix">
     <link rel="stylesheet" href="assets/css/policy.css">
     <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261203flush">
     <link rel="stylesheet" href="assets/css/portfolio-header.css?v=20261203visit">
-    <script src="assets/js/translations.js?v=20261204dialog"></script>
+    <script src="assets/js/translations.js?v=20261206reading"></script>
+    <link rel="stylesheet" href="assets/css/dot-contact.css?v=20261205dot">
 </head>
 <body data-page="policy">
     <div class="site-loader" hidden aria-hidden="true">
@@ -119,9 +120,9 @@
 
                     <article id="chatbot" class="glass-card policy-card">
                         <h2 data-i18n="policy.chatbot.title">Chatbot Notice</h2>
-                        <p class="policy-card-summary" data-i18n="policy.chatbot.summary">Jason Bot answers questions; JASE is the Jason Adaptive Story Engine.</p>
+                        <p class="policy-card-summary" data-i18n="policy.chatbot.summary">Jason Dot answers questions; JASE is the Jason Adaptive Story Engine.</p>
                         <details class="policy-details"><summary data-i18n="policy.readMore">Read full detail</summary><div class="policy-copy" data-i18n-html="policy.chatbot.body">
-                            <p>Jason Bot is the question-and-answer assistant; JASE is the interactive story guide. Both use a curated portfolio knowledge base and deterministic retrieval rules in your browser. If the AI fallback is enabled and the site cannot answer, it sends the current question to Cloudflare Workers AI. The fallback request includes the language and page. Chat history and contact forms are excluded.</p>
+                            <p>Jason Dot is the question-and-answer assistant; JASE is the interactive story guide. Both use a curated portfolio knowledge base and deterministic retrieval rules in your browser. If the AI fallback is enabled and the site cannot answer, it sends the current question to Cloudflare Workers AI. The fallback request includes the language and page. Chat history and contact forms are excluded.</p>
                             <p>On suitable devices, JASE offers an optional Alive Mode. Only after you approve it, the browser downloads the pinned Qwen3 0.6B q4f16 files from the model provider, caches them locally, and processes questions on the device. The provider receives the ordinary file request, but your questions and answers are not sent to it, an AI API, or Jason.</p>
                             <p>All chatbot answers are convenient summaries and may still be incomplete or wrong. JASE evidence cards remain controlled by the portfolio's verified data. For formal details, use the latest CV or contact Jason directly.</p>
                         </div></details>
@@ -166,7 +167,7 @@
                             <p><strong>Data retention:</strong> Chat data expires automatically after 30 days of inactivity. Analytics data is automatically deleted after 30 days. You can clear all locally stored data at any time using the "Clear My Data" button in the site footer.</p>
                             <p><strong>Contact and supporting services:</strong> If you submit the contact form, its selected purpose and the details you provide are sent to Google Apps Script and stored in a private Google Sheet so Jason can reply. Cloudflare Turnstile may process a short-lived anti-spam challenge. Ordinary contact records are retained for 180 days by default. Browser diagnostics record the page name and type of error. The visitor map groups visits using approximate city coordinates. A one-time lookup to ipwho.is supplies approximate country and city; that service necessarily receives the network request, but this site does not send the returned IP address to Google Apps Script or store it.</p>
                             <p><strong>Optional local AI:</strong> Alive Mode can cache about 570 MB for Qwen3 0.6B q4f16, plus supporting files. Nothing is downloaded automatically. Model files are served from this portfolio; jsDelivr only serves the Transformers.js runtime library. You can turn it off, remove its cache from the Alive Mode panel, or clear site data in your browser. Alive Mode processes JASE questions and answers on your device.</p>
-                        </div></details>
+                        </div><p class="policy-copy" data-i18n="policy.data.dotReading">Jason Dot uses the last portfolio page or section you read in this tab to suggest a next question. The hint stays in this tab for up to 30 minutes. Use “Reading suggestions” in the chat to turn it off and clear the hint.</p></details>
                     </article>
 
                     <article id="contact" class="glass-card policy-card">
@@ -205,15 +206,21 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css">
     <script defer src="assets/js/icons.js?v=20261202conversation"></script>
     <script defer src="assets/js/site-core.js?v=20261202conversation"></script>
-    <script defer src="assets/js/search.js?v=20261204continuity"></script>
-    <script defer src="assets/js/main.js?v=20261203lens"></script>
+    <script defer src="assets/js/search.js?v=20261205dot"></script>
+    <script defer src="assets/js/main.js?v=20261205dot"></script>
     <script defer src="assets/js/animate.js?v=20261203lens"></script>
-    <script defer src="assets/js/ai-fallback.js?v=20261202fallback"></script>
-    <script defer src="assets/js/assistant-knowledge.js?v=20261204continuity"></script>
-    <script defer src="assets/js/assistant-engine.js?v=20261204continuity"></script>
-    <script defer src="assets/js/assistant.js?v=20261204dialog"></script>
-    <script defer src="assets/js/highlight-ask.js"></script>
-    <script defer src="assets/js/context-menu.js?v=20261130phase1"></script>
+    <script defer src="assets/js/ai-fallback.js?v=20261205answers"></script>
+    <script defer src="assets/js/assistant-knowledge.js?v=20261206dialogue"></script>
+    <script defer src="assets/js/assistant-engine.js?v=20261206dialogue"></script>
+    <script defer src="assets/js/dot-reading-context.js?v=20261206reading"></script>
+    <script defer src="assets/js/dot-guide.js?v=20261206dialogue"></script>
+    <script defer src="assets/js/dot-intent.js?v=20261206reading"></script>
+    <script defer src="assets/js/dot-autocomplete.js?v=20261206dialogue"></script>
+    <script defer src="assets/js/dot-actions.js?v=20261206dialogue"></script>
+    <script defer src="assets/js/dot-contact.js?v=20261205dot"></script>
+    <script defer src="assets/js/assistant.js?v=20261206dotlight"></script>
+    <script defer src="assets/js/highlight-ask.js?v=20261205dot"></script>
+    <script defer src="assets/js/context-menu.js?v=20261205dot"></script>
     <script defer src="assets/js/optical-glass.js?v=20261203overview"></script>
     <script defer src="assets/js/m3-nav.js?v=20261201glasschrome"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js"></script>

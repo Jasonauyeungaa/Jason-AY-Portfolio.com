@@ -1,6 +1,23 @@
 window.JASON_ASSISTANT_KNOWLEDGE = {
   "version": 5,
+  "topicDefaults": {
+    "sf_supply_chain": "sfOverview",
+    "haeco": "haecoOverview",
+    "aws_hackathon": "awsOverview",
+    "handsel_project": "handselBuild",
+    "fyp_project": "inventoryOverview",
+    "energy_project": "energyOverview",
+    "c4t_labs": "c4tRole"
+  },
   "focusedReplies": {
+    "workOverview": {
+      "topic": "experience_summary",
+      "source": "index.html#experience",
+      "en": "Jason helped prototype aircraft maintenance planning at HAECO, built internal AI tools at SF Supply Chain, and works on technical solutions as a Solutions Engineer at C4T Labs.",
+      "zh-TW": "Jason 喺 HAECO 參與飛機維修規劃原型，喺順豐供應鏈開發內部 AI 工具，而家喺 C4T Labs 擔任 Solutions Engineer，設計技術方案。",
+      "zh-CN": "Jason 在 HAECO 参与飞机维修规划原型，在顺丰供应链开发内部 AI 工具，目前在 C4T Labs 担任解决方案工程师。",
+      "es": "Jason contribuyó a un prototipo de planificación de mantenimiento en HAECO, desarrolló herramientas internas de IA en SF Supply Chain y trabaja como ingeniero de soluciones en C4T Labs."
+    },
     "technicalSkills": {
       "topic": "skills_summary",
       "source": "index.html#skills",
@@ -9,13 +26,39 @@ window.JASON_ASSISTANT_KNOWLEDGE = {
       "zh-CN": "Jason 的简历列出 Python、SQL／SQLite 和 R 用于数据分析，PyTorch 和 CVXPY 用于建模与优化，以及 AutoGen、RAG、Docker 和 Git。他在 GPU 调度项目中使用了 CVXPY。",
       "es": "Su CV incluye Python, SQL/SQLite y R para análisis de datos, PyTorch y CVXPY para modelado y optimización, y AutoGen, RAG, Docker y Git para desarrollo. Usó CVXPY en el proyecto de planificación de GPU."
     },
+    "sfOverview": {
+      "topic": "sf_supply_chain",
+      "source": "sf-supply-chain.html#workstreams",
+      "details": ["sfPortal", "sfProcurement", "sfTraining"],
+      "en": "Jason developed DI Galaxy Portal and a Procurement AI Agent at SF Supply Chain. He continues part-time with the Digital Intelligence team.",
+      "zh-TW": "Jason 喺順豐供應鏈開發咗 DI Galaxy Portal 同採購 AI 智能體，而家繼續喺數碼智能團隊兼職。",
+      "zh-CN": "Jason 在顺丰供应链开发了 DI Galaxy Portal 和采购 AI 智能体，目前继续在数字智能团队兼职。",
+      "es": "Jason desarrolló DI Galaxy Portal y un agente de IA para compras en SF Supply Chain. Continúa a tiempo parcial en el equipo de Inteligencia Digital."
+    },
+    "sfPortal": {
+      "topic": "sf_supply_chain",
+      "source": "sf-supply-chain.html#portal",
+      "en": "Jason developed and deployed DI Galaxy Portal, an internal platform that brings departmental AI-agent applications together in one place.",
+      "zh-TW": "Jason 開發並部署咗 DI Galaxy Portal，將部門嘅 AI 智能體應用集中喺同一個內部平台。",
+      "zh-CN": "Jason 开发并部署了 DI Galaxy Portal，将部门的 AI 智能体应用集中到同一个内部平台。",
+      "es": "Jason desarrolló y desplegó DI Galaxy Portal, una plataforma interna que reúne las aplicaciones de agentes de IA del departamento."
+    },
     "sfTraining": {
       "topic": "sf_supply_chain",
       "source": "sf-supply-chain.html#training",
-      "en": "Jason designed training materials and delivered AI training to 70+ managers at SF Supply Chain.",
-      "zh-TW": "Jason 喺順豐供應鏈設計咗培訓材料，並為 70 多位經理提供 AI 培訓。",
-      "zh-CN": "Jason 在顺丰供应链设计了培训材料，并为 70 多名经理提供 AI 培训。",
-      "es": "Jason diseñó materiales e impartió formación sobre IA a más de 70 gerentes de SF Supply Chain."
+      "details": ["sfTrainingMethod"],
+      "en": "Jason helped deliver AI training to more than 70 managers at SF Supply Chain.",
+      "zh-TW": "Jason 喺順豐供應鏈有份為 70 多位經理提供 AI 培訓。",
+      "zh-CN": "Jason 在顺丰供应链参与为 70 多名经理提供 AI 培训。",
+      "es": "Jason ayudó a impartir formación sobre IA a más de 70 gerentes de SF Supply Chain."
+    },
+    "sfTrainingMethod": {
+      "topic": "sf_supply_chain",
+      "source": "sf-supply-chain.html#training",
+      "en": "Jason and a fellow intern co-designed the materials and built an interactive JavaScript presentation on setting up AI assistants for day-to-day work.",
+      "zh-TW": "Jason 同另一位實習生一齊設計教材同互動 JavaScript 簡報，教參加者點樣設定 AI 助手同應用喺日常工作。",
+      "zh-CN": "Jason 与另一位实习生共同设计培训材料和交互式 JavaScript 演示，介绍如何设置 AI 助手并应用于日常工作。",
+      "es": "Jason y otro practicante diseñaron los materiales y crearon una presentación interactiva en JavaScript sobre cómo configurar asistentes de IA para el trabajo diario."
     },
     "sfDates": {
       "topic": "sf_supply_chain",
@@ -28,10 +71,19 @@ window.JASON_ASSISTANT_KNOWLEDGE = {
     "sfProcurement": {
       "topic": "sf_supply_chain",
       "source": "sf-supply-chain.html#procurement",
-      "en": "Jason built a procurement agent that helps clarify requirements, research suppliers and products, compare options and draft requests for quotation. The portfolio documents the workflow and draft outputs.",
-      "zh-TW": "Jason 開發咗採購智能體，協助釐清要求、搜尋供應商同產品、比較選項，再草擬詢價。作品集有展示流程同草稿。",
-      "zh-CN": "Jason 开发了采购智能体，用于梳理需求、搜索供应商和产品、比较选项并起草询价。作品集展示了工作流程和草稿。",
-      "es": "Jason creó un agente de compras que ayuda a precisar requisitos, buscar proveedores y productos, comparar opciones y redactar solicitudes de cotización. El portafolio muestra el flujo y los borradores."
+      "details": ["sfProcurementReview"],
+      "en": "Jason built an AI agent that clarifies purchase requirements, researches suppliers and products, compares options and drafts requests for quotation.",
+      "zh-TW": "Jason 開發咗採購 AI 智能體，協助釐清要求、搜尋供應商同產品、比較選項，再草擬詢價文件。",
+      "zh-CN": "Jason 开发了采购 AI 智能体，用于梳理需求、搜索供应商和产品、比较选项并起草询价文件。",
+      "es": "Jason creó un agente de IA que aclara requisitos de compra, investiga proveedores y productos, compara opciones y redacta solicitudes de cotización."
+    },
+    "sfProcurementReview": {
+      "topic": "sf_supply_chain",
+      "source": "sf-supply-chain.html#agents",
+      "en": "The workflow compares options against the purchase requirements and prepares draft RFQs and supplier emails for review.",
+      "zh-TW": "流程會按採購要求比較選項，再預備詢價文件同供應商電郵草稿，畀同事審閱。",
+      "zh-CN": "流程按采购要求比较选项，再准备询价文件和供应商邮件草稿供同事审核。",
+      "es": "El flujo compara opciones con los requisitos de compra y prepara borradores de solicitudes de cotización y correos a proveedores para su revisión."
     },
     "sfInitiatives": {
       "topic": "sf_supply_chain",
@@ -49,42 +101,151 @@ window.JASON_ASSISTANT_KNOWLEDGE = {
       "zh-CN": "Jason 自 2026 年 11 月起在 C4T Labs Limited 担任解决方案工程师。他参与公司不同项目的方案设计和开发，并与团队一起支持初创公司的日常运营。",
       "es": "Jason trabaja como ingeniero de soluciones en C4T Labs Limited desde noviembre de 2026. Diseña y desarrolla soluciones para distintos proyectos de la empresa y colabora con el equipo en la gestión diaria de la startup."
     },
+    "c4tHandsel": {
+      "topic": "c4t_labs",
+      "source": "index.html#c4t-labs",
+      "relatedSource": "index.html#handsel-project",
+      "details": ["handselBuild", "handselFunding"],
+      "en": "C4T Labs is the startup where Jason works as a Solutions Engineer across company projects. Handsel is one of its products, built to help creators and brands manage agreements, milestones, sales reconciliation and payouts.",
+      "zh-TW": "C4T Labs 係初創公司，Jason 喺度做解決方案工程師，參與公司唔同項目。Handsel 係其中一個產品，畀創作者同品牌管理合約、里程碑、銷售對帳同付款。",
+      "zh-CN": "C4T Labs 是 Jason 担任解决方案工程师的初创公司，他参与公司多个项目。Handsel 是其中一项产品，帮助创作者与品牌管理协议、里程碑、销售对账和付款。",
+      "es": "C4T Labs es la startup donde Jason trabaja como ingeniero de soluciones en distintos proyectos. Handsel es uno de sus productos y ayuda a creadores y marcas a gestionar acuerdos, hitos, conciliación de ventas y pagos."
+    },
+    "handselBuild": {
+      "topic": "handsel_project",
+      "source": "index.html#handsel-project",
+      "details": ["handselFunding", "handselProgramme"],
+      "en": "Handsel helps creators and brands manage agreements, milestones, sales reconciliation and payouts. Jason built the account settings and deals list and improved the mobile interface.",
+      "zh-TW": "Handsel 畀創作者同品牌管理合約、里程碑、銷售對帳同付款。Jason 開發咗帳戶設定同合作項目列表，亦改善咗手機介面。",
+      "zh-CN": "Handsel 帮助创作者和品牌管理协议、里程碑、销售对账和付款。Jason 开发了账户设置和合作项目列表，并改善了移动端界面。",
+      "es": "Handsel ayuda a creadores y marcas a gestionar acuerdos, hitos, conciliación de ventas y pagos. Jason desarrolló los ajustes de cuenta y la lista de acuerdos y mejoró la interfaz móvil."
+    },
     "handselFunding": {
       "topic": "handsel_project",
       "source": "index.html#handsel-project",
       "programme": "https://www.hkstp.org/en/programmes/ideation",
-      "en": "Handsel was selected for HKSTP Ideation, starting in January 2027. It is a one-year startup programme with coaching and training. Funding is capped at HK$100,000 and released against milestones. The amount Handsel has actually received is unpublished.",
-      "zh-TW": "Handsel 獲選加入香港科技園 Ideation，2027 年 1 月開始。呢個係為期一年嘅初創計劃，提供指導同培訓，資助上限係 10 萬港元，按里程碑分期發放。Handsel 實際收到嘅金額未有公開。",
-      "zh-CN": "Handsel 入选香港科技园 Ideation 计划，2027 年 1 月开始。该计划为期一年，提供辅导与培训，资助上限为 10 万港元，按里程碑分期发放。Handsel 实际收到的金额尚未公开。",
-      "es": "Handsel fue seleccionado para HKSTP Ideation, que comienza en enero de 2027. El programa dura un año e incluye formación y asesoramiento. El apoyo de hasta 100.000 HKD se abona por hitos. El importe que recibió Handsel no se ha publicado."
+      "details": ["handselProgramme"],
+      "en": "Handsel was selected for HKSTP Ideation, starting in January 2027. The programme offers up to HK$100,000 in milestone-based funding. Any amount actually received by Handsel remains undisclosed.",
+      "zh-TW": "Handsel 獲選加入香港科技園 Ideation，2027 年 1 月開始。計劃資助上限係 10 萬港元，按里程碑發放。Handsel 實際收到嘅金額未有公開。",
+      "zh-CN": "Handsel 入选香港科技园 Ideation 计划，2027 年 1 月开始。计划资助上限为 10 万港元，按里程碑发放。Handsel 实际收到的金额尚未公开。",
+      "es": "Handsel fue seleccionado para HKSTP Ideation, que comienza en enero de 2027. El programa ofrece hasta 100.000 HKD, abonados por hitos. El importe recibido por Handsel sigue sin publicarse."
+    },
+    "handselProgramme": {
+      "topic": "handsel_project",
+      "source": "index.html#handsel-project",
+      "programme": "https://www.hkstp.org/en/programmes/ideation",
+      "en": "Ideation is a one-year startup programme with coaching and training.",
+      "zh-TW": "Ideation 係為期一年嘅初創計劃，提供指導同培訓。",
+      "zh-CN": "Ideation 是为期一年的初创计划，提供辅导与培训。",
+      "es": "Ideation es un programa de un año para startups que ofrece asesoramiento y formación."
+    },
+    "inventoryOverview": {
+      "topic": "fyp_project",
+      "source": "index.html#inventory-project",
+      "details": ["inventoryMethod", "inventoryResults"],
+      "en": "Jason’s three-person HKUST team built a multi-agent inventory decision-support system and completed the project in May 2026.",
+      "zh-TW": "Jason 嘅科大三人團隊開發咗一套多智能體庫存決策支援系統，喺 2026 年 5 月完成項目。",
+      "zh-CN": "Jason 的港科大三人团队开发了一套多智能体库存决策支持系统，于 2026 年 5 月完成项目。",
+      "es": "El equipo de tres estudiantes de HKUST del que formaba parte Jason creó un sistema multiagente de apoyo a decisiones de inventario y terminó el proyecto en mayo de 2026."
     },
     "inventoryResults": {
       "topic": "fyp_project",
       "source": "index.html#inventory-project",
-      "en": "In the controlled inventory evaluation, operating costs were HK$380,534 versus HK$458,040 for the EOQ / ROP baseline. That’s HK$77,506 saved in the evaluation, or 16.9% lower. The fill rate was 94.8%, just under the 95% target.",
+      "details": ["inventoryMethod"],
+      "en": "In the controlled inventory evaluation, operating cost was HK$380,534 versus HK$458,040 for the EOQ / ROP baseline, a reduction of HK$77,506 (16.9%). The fill rate was 94.8%, just below the 95% target.",
       "zh-TW": "喺庫存受控評估入面，營運成本係 HK$380,534，EOQ／ROP 基準係 HK$458,040，相差 HK$77,506，低 16.9%。需求滿足率係 94.8%，略低於 95% 目標。",
       "zh-CN": "在库存受控评估中，运营成本为 HK$380,534，EOQ／ROP 基线为 HK$458,040，相差 HK$77,506，低 16.9%。需求满足率为 94.8%，略低于 95% 的目标。",
       "es": "En la evaluación controlada de inventarios, el coste operativo fue de 380.534 HKD frente a 458.040 HKD con EOQ / ROP. La diferencia fue de 77.506 HKD, un 16,9 % menos. La tasa de servicio fue del 94,8 %, ligeramente por debajo del objetivo del 95 %."
     },
+    "inventoryMethod": {
+      "topic": "fyp_project",
+      "source": "index.html#inventory-project",
+      "en": "The team used AutoGen, RAG-based event retrieval and traceable decision logs in a Docker-deployed system. The evaluation used 34,207 sales records across 50 products and 10 demand scenarios.",
+      "zh-TW": "團隊用 AutoGen、RAG 事件檢索同可追溯決策記錄開發系統，再用 Docker 部署。評估用咗 34,207 筆銷售記錄，涵蓋 50 種產品同 10 個需求情境。",
+      "zh-CN": "团队用 AutoGen、RAG 事件检索和可追溯决策记录开发系统，再用 Docker 部署。评估用了 34,207 条销售记录，涵盖 50 种产品和 10 个需求情景。",
+      "es": "El equipo desplegó con Docker un sistema con AutoGen, recuperación de eventos mediante RAG y registros de decisión trazables. Evaluó 34.207 registros de ventas de 50 productos en 10 escenarios de demanda."
+    },
+    "energyOverview": {
+      "topic": "energy_project",
+      "source": "index.html#gpu-scheduling",
+      "details": ["energyMethod"],
+      "en": "For a November 2026 HKUST project, Jason compared electricity price forecasts and built a CVXPY model for GPU scheduling.",
+      "zh-TW": "喺 2026 年 11 月嘅科大項目，Jason 比較電價預測，並用 CVXPY 建立 GPU 排程模型。",
+      "zh-CN": "在 2026 年 11 月的港科大项目中，Jason 比较电价预测，并用 CVXPY 建立 GPU 调度模型。",
+      "es": "En un proyecto de HKUST de noviembre de 2026, Jason comparó pronósticos de precios eléctricos y creó un modelo CVXPY de planificación de GPU."
+    },
+    "energyMethod": {
+      "topic": "energy_project",
+      "source": "index.html#gpu-scheduling",
+      "en": "Jason compared FNN, CNN and LSTM forecasts and built a reusable agent skill to check scheduling feasibility and costs.",
+      "zh-TW": "Jason 比較 FNN、CNN 同 LSTM 嘅預測，亦開發咗可重用嘅智能體技能去檢查排程可行性同成本。",
+      "zh-CN": "Jason 比较 FNN、CNN 和 LSTM 的预测，还开发了可复用的智能体技能来检查调度可行性和成本。",
+      "es": "Jason comparó pronósticos FNN, CNN y LSTM y desarrolló una capacidad reutilizable para que el agente compruebe la viabilidad y los costes de la planificación."
+    },
+    "haecoOverview": {
+      "topic": "haeco",
+      "source": "coop.html#overview",
+      "details": ["awsOverview", "haecoTechathon", "haecoLeanDay"],
+      "en": "Jason was a Technology Innovation Co-op Intern at HAECO from September 2025 to January 2026. He contributed to aircraft maintenance planning and internal innovation work.",
+      "zh-TW": "Jason 喺 2025 年 9 月至 2026 年 1 月擔任 HAECO 科技創新 Co-op 實習生，參與飛機維修規劃同內部創新工作。",
+      "zh-CN": "Jason 于 2025 年 9 月至 2026 年 1 月担任 HAECO 科技创新 Co-op 实习生，参与飞机维修规划与内部创新工作。",
+      "es": "Jason fue practicante co-op de Innovación Tecnológica en HAECO de septiembre de 2025 a enero de 2026. Contribuyó a la planificación de mantenimiento de aeronaves y a la innovación interna."
+    },
     "haecoTechathon": {
       "topic": "haeco",
-      "source": "coop.html",
+      "source": "coop.html#techathon",
       "en": "During his HAECO co-op, Jason prepared the framework and materials for the company’s first internal Techathon.",
       "zh-TW": "Jason 喺 HAECO 實習期間，為公司首個內部 Techathon 準備框架同材料。",
       "zh-CN": "Jason 在 HAECO 实习期间，为公司的首届内部 Techathon 准备了框架和材料。",
       "es": "Durante sus prácticas en HAECO, Jason preparó el marco y los materiales del primer Techathon interno de la empresa."
     },
+    "haecoLeanDay": {
+      "topic": "haeco",
+      "source": "coop.html#leanday",
+      "en": "Jason was the master of ceremonies for HAECO Lean Day 2025, an event showcasing continuous-improvement work.",
+      "zh-TW": "Jason 擔任 HAECO Lean Day 2025 嘅司儀，活動展示公司持續改善嘅工作。",
+      "zh-CN": "Jason 担任 HAECO Lean Day 2025 的主持人，活动展示公司的持续改进工作。",
+      "es": "Jason fue el maestro de ceremonias de HAECO Lean Day 2025, un evento que presentó trabajos de mejora continua."
+    },
+    "awsOverview": {
+      "topic": "aws_hackathon",
+      "source": "hackathon.html#solution",
+      "details": ["bayAllocation", "awsAward"],
+      "en": "Jason co-developed and presented a prototype for assigning aircraft maintenance bays at HAECO’s 23-bay facility.",
+      "zh-TW": "Jason 同團隊開發並示範飛機維修機位分配原型，支援 HAECO 設有 23 個機位嘅維修設施。",
+      "zh-CN": "Jason 与团队开发并演示飞机维修机位分配原型，用于 HAECO 设有 23 个机位的维修设施。",
+      "es": "Jason codesarrolló y presentó un prototipo para asignar puestos de mantenimiento de aeronaves en una instalación de HAECO con 23 puestos."
+    },
     "bayAllocation": {
       "topic": "aws_hackathon",
       "source": "hackathon.html#features",
+      "details": ["bayDashboard"],
       "en": "The HAECO team built a prototype for 23 aircraft maintenance bays. It proposed allocations using aircraft model constraints, bay dependencies and task urgency, with dashboards and cost reports to support planners.",
       "zh-TW": "HAECO 團隊為 23 個飛機維修機位開發咗原型。系統按機型限制、機位之間嘅依賴同任務緊急程度提出分配，再用儀表板同成本報告協助規劃。",
       "zh-CN": "HAECO 团队为 23 个飞机维修机位开发了原型。系统按机型约束、机位依赖关系和任务紧急程度给出分配建议，并通过看板与成本报告辅助规划。",
       "es": "El equipo de HAECO creó un prototipo para 23 puestos de mantenimiento. Propuso asignaciones según las restricciones de cada modelo de aeronave, las dependencias entre puestos y la urgencia, con paneles e informes de costes."
     },
+    "bayDashboard": {
+      "topic": "aws_hackathon",
+      "source": "hackathon.html#features",
+      "en": "The prototype included a rolling seven-day bay-utilisation timeline, charts by bay and work type, and CSV import for aircraft and task data.",
+      "zh-TW": "原型有滾動七日嘅機位使用時間線、按機位類型同工序分類嘅圖表，亦支援用 CSV 匯入飛機同任務資料。",
+      "zh-CN": "原型提供滚动七天的机位利用时间线、按机位和作业类型划分的图表，并支持通过 CSV 导入飞机和任务数据。",
+      "es": "El prototipo incluía un cronograma de uso de los puestos con una ventana de siete días, gráficos por tipo de puesto y de trabajo, e importación CSV de datos de aeronaves y tareas."
+    },
+    "bayStatus": {
+      "topic": "aws_hackathon",
+      "source": "hackathon.html#solution",
+      "details": ["bayAllocation"],
+      "en": "The public case study describes the Bay Management System as a prototype for aircraft maintenance planning. Live production use at HAECO is unconfirmed in the portfolio.",
+      "zh-TW": "公開案例有展示飛機維修機位管理原型。作品集未有確認 HAECO 有冇喺正式營運環境使用呢套系統。",
+      "zh-CN": "公开案例将飞机维修机位管理系统描述为原型。作品集尚未证实 HAECO 在正式运营环境中使用该系统。",
+      "es": "El caso público describe el sistema de gestión de puestos de mantenimiento de aeronaves como un prototipo. El portafolio no confirma su uso en operación real en HAECO."
+    },
     "awsAward": {
       "topic": "aws_hackathon",
-      "source": "hackathon.html",
+      "source": "hackathon.html#award",
+      "details": ["bayAllocation"],
       "en": "Jason’s HAECO team won the Grand Prize at AWS AI Hackathon Hong Kong 2025, which drew 130+ teams. Their entry was a prototype for planning aircraft maintenance bays.",
       "zh-TW": "Jason 所屬嘅 HAECO 團隊喺 2025 年 AWS AI Hackathon 香港賽事獲得總冠軍，當時有 130 多支隊伍參賽。得獎作品係飛機維修機位規劃原型。",
       "zh-CN": "Jason 所在的 HAECO 团队在 2025 年 AWS AI Hackathon 香港赛事中获总冠军，当时有 130 多支队伍参赛。获奖作品是飞机维修机位规划原型。",
@@ -291,7 +452,7 @@ window.JASON_ASSISTANT_KNOWLEDGE = {
       "openSf": "查看顺丰供应链经历"
     },
     "es": {
-      "sf_supply_chain": "Jason se incorporó al equipo de Inteligencia Digital de SF Supply Chain en junio de 2026. Terminó sus prácticas en agosto y continúa a tiempo parcial. Desarrolló y desplegó internamente DI Galaxy Portal y creó un agente de compras que aclara requisitos, investiga proveedores y productos, compara opciones y redacta solicitudes de cotización y correos. Compartió la responsabilidad de 2 de las 5 iniciativas departamentales de IA y formó a más de 70 gerentes.",
+      "sf_supply_chain": "Jason se incorporó al equipo de Inteligencia Digital de SF Supply Chain en junio de 2026. Terminó sus prácticas en agosto y continúa a tiempo parcial. Desarrolló y desplegó internamente DI Galaxy Portal y creó un agente de compras que aclara requisitos, investiga proveedores y productos, compara opciones y redacta solicitudes de cotización y correos. Colaboró con tres equipos para definir necesidades operativas, probar soluciones de IA y documentar el trabajo. También ayudó a impartir formación a más de 70 gerentes.",
       "handsel_project": "Handsel permite a creadores y marcas gestionar acuerdos, hitos, conciliación de ventas y pagos en un solo lugar. Jason desarrolló los ajustes de cuenta y la lista de acuerdos y mejoró la interfaz móvil. Handsel fue seleccionado para el programa Ideation de HKSTP.",
       "energy_project": "En el proyecto de HKUST de noviembre de 2026, Jason comparó pronósticos FNN, CNN y LSTM de precios eléctricos, creó un modelo CVXPY de planificación de GPU y desarrolló una habilidad reutilizable para verificar viabilidad y costes.",
       "fyp_project": "En mayo de 2026, el equipo de Jason en HKUST completó un sistema multiagente de apoyo a decisiones de inventario, desplegado con Docker y basado en AutoGen, RAG y registros de decisión trazables. La evaluación controlada frente a las referencias EOQ/ROP usó 34.207 registros de ventas de 50 productos en 10 escenarios de demanda. El coste operativo fue un 16,9 % menor y la tasa de satisfacción de la demanda fue del 94,8 %, con un objetivo del 95 %.",
@@ -527,11 +688,11 @@ window.JASON_ASSISTANT_KNOWLEDGE = {
       "type": "section_summary",
       "topic": "coop",
       "title": "Co-op Highlights",
-      "summary_short": "This section captures the headline outcomes of Jason's internship, including the hackathon win, Techathon leadership, Lean Day MC role, and media exposure.",
-      "summary_long": "The highlights section distills the internship into major achievements: winning the AWS AI Hackathon, leading HAECO's first Techathon planning, serving as MC at Lean Day, media interviews, attending re:Invent, and contributing to the 75th anniversary celebration.",
+      "summary_short": "Jason contributed to the winning hackathon team, prepared Techathon materials, hosted Lean Day and took part in media interviews.",
+      "summary_long": "Jason’s team won the AWS AI Hackathon Grand Prize. During his co-op, Jason prepared the framework and materials for HAECO’s first internal Techathon, hosted Lean Day, attended AWS re:Invent and contributed to the 75th anniversary celebration.",
       "facts": [
         "Hackathon Grand Prize",
-        "Techathon lead organizer",
+        "Prepared the framework and materials for the first internal Techathon",
         "Lean Day MC",
         "Four media interviews",
         "AWS re:Invent attendance"
@@ -912,15 +1073,14 @@ window.JASON_ASSISTANT_KNOWLEDGE = {
       "id": "techathon_organize",
       "type": "fact",
       "topic": "techathon",
-      "title": "HAECO Techathon Lead Organizer",
-      "summary_short": "Jason planned and organized HAECO's first Techathon, including framework design and GM pitch meetings.",
-      "summary_long": "The portfolio highlights Jason as the lead organizer behind HAECO's first Techathon. His work included building the event framework, planning the roadmap, and preparing material for GM-level pitch meetings.",
+      "title": "HAECO Techathon preparation",
+      "summary_short": "Jason prepared the framework and materials for HAECO’s first internal Techathon.",
+      "summary_long": "During his HAECO co-op, Jason prepared the framework and materials for the company’s first internal Techathon.",
       "facts": [
-        "Organized HAECO's first Techathon",
-        "Designed the event framework and roadmap",
-        "Prepared for three GM pitch meetings"
+        "Prepared the event framework",
+        "Prepared materials for HAECO’s first internal Techathon"
       ],
-      "keywords": ["techathon", "organizer", "framework", "gm pitch"],
+      "keywords": ["techathon", "preparation", "framework", "event materials"],
       "aliases": ["tell me about the techathon", "techathon", "創科馬拉松", "创科马拉松", "tecaton"],
       "page": "coop.html",
       "section": "highlights",

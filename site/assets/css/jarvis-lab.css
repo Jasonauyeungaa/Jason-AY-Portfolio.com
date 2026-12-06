@@ -1351,7 +1351,12 @@ a { color: inherit; }
 .map-route__title { font-size: 13px; font-weight: 650; line-height: 1.45; }
 .map-route__state { padding-top: 3px; font-family: "SFMono-Regular", Consolas, monospace; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; }
 
-.question-evidence { width: fit-content; min-height: 44px; }
+.question-evidence:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.65rem;
+}
+.question-evidence .return-action { width: fit-content; min-height: 44px; }
 
 .map-legend { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 20px; color: var(--lab-faint); font-size: 12px; }
 .map-legend > span { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 7px 10px; border: 1px solid var(--lab-line-soft); border-radius: 99px; background: rgba(255, 255, 255, 0.022); }

@@ -8,15 +8,14 @@ class JasonAssistant {
     this.knowledgeData = null;
     this.knowledgeBase = [];
     this.knowledgeIndex = null;
-    this.intentHistory = [];
     this.lastIntentPicks = {};
     this.chatEpoch = 0;
+    this.dotConversation = window.JasonDot ? new window.JasonDot.Conversation() : null;
+    this.dialogueReply = null;
+    this.quickSessionId = null;
     this.replyQueue = Promise.resolve();
     this.responseMode = this.runtimePrefs.botMode === 'detailed' ? 'detailed' : 'instant';
     this.currentLang = 'en';
-    this.eyeReactionTimer = null;
-    this.pointerX = window.innerWidth * 0.5;
-    this.pointerY = window.innerHeight * 0.5;
     this.page = document.body?.dataset.page || 'home';
     this.domContext = window.PortfolioDomContext ? new window.PortfolioDomContext({ page: this.page }) : null;
     this.engine = window.JasonAssistantEngine ? new window.JasonAssistantEngine({
@@ -102,14 +101,15 @@ class JasonAssistant {
   updateChatUI() {
     const chatTitle = document.getElementById('chatTitle');
     const chatStatus = document.getElementById('chatStatus');
-    const suggestionsTitle = document.getElementById('suggestionsTitle');
     const chatInput = document.getElementById('chatInput');
     const chatInputNote = document.getElementById('chatInputNote');
     
     if (chatTitle) chatTitle.textContent = this.t('chatTitle');
     if (chatStatus) chatStatus.textContent = this.t('chatStatus');
-    if (suggestionsTitle) suggestionsTitle.textContent = this.t('suggestedQuestions');
-    if (chatInput) chatInput.placeholder = this.t('inputPlaceholder');
+    if (chatInput) {
+      chatInput.placeholder = this.t('inputPlaceholder');
+      chatInput.setAttribute('aria-label', chatInput.placeholder);
+    }
     if (chatInputNote) chatInputNote.textContent = this.t('inputNote');
     const quickInput = document.getElementById('chatQuickInput');
     if (quickInput) {
@@ -127,12 +127,17 @@ class JasonAssistant {
     const grid = document.getElementById('suggestionsGrid');
     if (!grid) return;
     grid.innerHTML = '';
-    const queries = this.getInitialChipQueries();
+    const dotPrompts = window.JasonDot?.copy(this.currentLang).prompts;
+    const guide = window.JasonDotGuide?.intro(this.currentLang);
+    const queries = guide?.choices || dotPrompts?.map(prompt => ({ display: prompt, response: prompt })) || this.getInitialChipQueries();
+    document.getElementById('suggestionsTitle').textContent = guide?.question || this.t('suggestedQuestions');
     queries.forEach((q) => {
       const btn = document.createElement('button');
       btn.className = 'suggestion-chip';
+      btn.type = 'button';
       btn.textContent = q.display;
       btn.dataset.query = q.response || q.display;
+      if (guide) btn.dataset.dotPrompt = '';
       grid.appendChild(btn);
     });
   }
@@ -938,7 +943,7 @@ class JasonAssistant {
   }
 
   updateDynamicSuggestionButtons() {
-    document.querySelectorAll('.suggest-wrap').forEach((wrap) => {
+    document.querySelectorAll('.suggest-wrap:not([data-dot-guided])').forEach((wrap) => {
       const buttons = Array.from(wrap.querySelectorAll('.suggest-btn'));
       const contextSectionId = buttons[0]?.dataset.contextSectionId || this.getCurrentSectionId() || '';
       const originals = buttons.map((button) => button.dataset.originalSuggestion || button.textContent.trim());
@@ -1023,7 +1028,7 @@ class JasonAssistant {
         hackathonScaleText: "🏆 **AWS Hackathon Scale**\n\nJason's team won the Grand Prize among **130+ teams** in AWS AI Hackathon Hong Kong 2025.",
         hackathonWhenText: "📅 **AWS AI Hackathon Hong Kong 2025**\n\nThe portfolio identifies this achievement as **AWS AI Hackathon Hong Kong 2025**.\n\nThe project itself was built in **14 days** for the competition.",
         projectsText: "🚀 **Featured Projects**\n\n**1. HAECO Bay Management System** 🏆\n• Grand Prize Winner - AWS AI Hackathon\n• AI-based aircraft bay scheduling\n• Built in 14 days\n\n**2. Inventory Control Research**\n• HKUST Final Year Project\n• JIT, Monte Carlo, AutoML, Multi-Agent Systems\n\n**3. Christmas Effects Study**\n• Data Science project analyzing livestock pricing\n\n**4. YouTube Database System**\n• SQLite database design and implementation",
-        awardsText: "🏆 **Awards & Achievements**\n\n• **Grand Prize Winner** - AWS AI Hackathon Hong Kong 2025 (130+ teams)\n• **Master of Ceremony** - HAECO Lean Day 2025\n• **Lead Organizer** - HAECO Techathon 2026\n• **Academic Excellence Award** - Earlier Education\n• **Principal's Honor List** - Earlier Education\n• **Class Representative** - Data Science (80+ students)\n• **Certificate of Outstanding Achievement** - HAECO 2025",
+        awardsText: "🏆 **Awards & Achievements**\n\n• **Grand Prize Winner** - AWS AI Hackathon Hong Kong 2025 (130+ teams)\n• **Master of Ceremony** - HAECO Lean Day 2025\n• **Techathon** - Prepared the framework and materials for HAECO’s first internal event\n• **Academic Excellence Award** - Earlier Education\n• **Principal's Honor List** - Earlier Education\n• **Class Representative** - Data Science (80+ students)\n• **Certificate of Outstanding Achievement** - HAECO 2025",
         githubText: "💻 **Jason's GitHub**\n\nJason's GitHub is a good place to look at code work and technical repositories.\n\nIf you want the portfolio's formal summary instead, open the resume from the contact section.",
         contactText: "📬 **Get in Touch with Jason**\n\nThe fastest route is the message form in the contact section.\n\nUse it for collaboration, internship, project, or innovation conversations.\n\n📄 **CV:** View it from the same section for formal details.",
         defaultText: "I'm Jason's AI assistant.\n\nI can help you learn about:\n\n• **AWS Hackathon**\n• **HAECO Co-op**\n• **Skills**\n• **Education**\n• **Experience**\n• **Fun Facts**\n• **Contact**\n• **Time & Date**\n• **Chat Stats**"
@@ -1160,7 +1165,7 @@ class JasonAssistant {
     const translations = {
       en: {
         greeting: ['Good morning', 'Good afternoon', 'Good evening'],
-        intro: "I'm Jason Bot — Jason's portfolio assistant. I can explain the section you're reading, find verified project evidence, compare experience, or help you prepare a message. For the cinematic guided story, open JASE.",
+        intro: "I'm Jason Dot — Jason's portfolio assistant. I can explain the section you're reading, find verified project evidence, compare experience, or help you prepare a message. For the cinematic guided story, open JASE.",
         aboutIntro: "Jason Au-Yeung is a final-year HKUST Industrial Engineering and Engineering Management student, with expected graduation in January 2027. He develops AI and automation for operations. At SF Supply Chain, he deployed the internal DI Galaxy Portal and delivered AI training to 70+ managers. At HAECO, he contributed to the 23-bay aircraft maintenance prototype that won the AWS AI Hackathon Hong Kong 2025 Grand Prize as a team.",
         ready: 'I can give quick summaries, connect the dots, or point you to the right part of the portfolio.',
         ask: 'Ask about the section on screen, or anything else in the portfolio.',
@@ -1241,7 +1246,7 @@ class JasonAssistant {
         awardsTitle: 'Awards & Achievements',
         award1: '**Grand Prize Winner** - AWS AI Hackathon Hong Kong 2025 (130+ teams)',
         award2: '**Master of Ceremony** - HAECO Lean Day 2025',
-        award3: '**Lead Organizer** - HAECO Techathon 2026',
+        award3: '**Techathon** - Prepared the framework and materials for HAECO’s first internal event',
         award4: '**Academic Excellence Award** - Earlier Education',
         award5: '**Principal\'s Honor List** - Earlier Education',
         award6: '**Class Representative** - Data Science (80+ students)',
@@ -1265,8 +1270,8 @@ class JasonAssistant {
         fullPortfolio: 'View Full Portfolio',
         askAnything: 'Ask me anything!',
         // Chat UI
-        chatTitle: 'Jason Bot',
-        chatStatus: 'Online • Following your reading',
+        chatTitle: 'Jason Dot',
+        chatStatus: 'Portfolio assistant',
         chatKicker: 'Portfolio Intelligence',
         chatBlurb: "Grounded in Jason's portfolio content.",
         suggestedQuestions: 'Suggested prompts',
@@ -1277,8 +1282,8 @@ class JasonAssistant {
         suggestionTime: 'What time?',
         suggestionChatTime: 'Chat time',
         inputPlaceholder: 'Ask me anything about Jason...',
-        quickAsk: 'Ask Jason Bot about this page',
-        quickSend: 'Send to Jason Bot',
+        quickAsk: 'Ask Jason Dot about this page',
+        quickSend: 'Send to Jason Dot',
         inputNote: "I answer from this portfolio. Jason's CV is still the best source for formal details.",
         // Suggestion queries (what gets sent when clicked)
         queryAbout: 'Tell me about Jason',
@@ -1290,7 +1295,7 @@ class JasonAssistant {
       },
       'zh-TW': {
         greeting: ['早安', '午安', '晚安'],
-        intro: '我係 Jason Bot，Jason 嘅作品集助手。我可以解釋你而家睇緊嘅內容、搵已核實嘅項目證據、比較經驗，或者幫你準備聯絡訊息。想用故事方式由我帶住睇，可以開 JASE。',
+        intro: '我係 Jason Dot，Jason 嘅作品集助手。我可以解釋你而家睇緊嘅內容、搵已核實嘅項目證據、比較經驗，或者幫你準備聯絡訊息。想用故事方式由我帶住睇，可以開 JASE。',
         aboutIntro: "Jason Au-Yeung 係香港科技大學工業工程及工程管理應屆學生，預計 2027 年 1 月畢業。佢開發 AI 同自動化工具支援營運。喺順豐供應鏈，佢部署咗公司內部嘅 DI Galaxy Portal，亦為 70 多位經理提供 AI 培訓。喺港機，佢參與開發用於 23 個飛機維修機位嘅原型，團隊喺 2025 AWS AI Hackathon 香港賽事奪得總冠軍。",
         ready: '我可以幫你快速總結、串連重點，或直接帶你看最值得先了解的部分。',
         ask: '你可以直接問目前螢幕上的部分，或作品集裡的任何內容。',
@@ -1395,8 +1400,8 @@ class JasonAssistant {
         fullPortfolio: '查看完整作品集',
         askAnything: '問我任何問題！',
         // Chat UI
-        chatTitle: 'Jason Bot',
-        chatStatus: '在線 • 正在跟著你的閱讀位置',
+        chatTitle: 'Jason Dot',
+        chatStatus: '作品集助理',
         chatKicker: '作品集智能助理',
         chatBlurb: '答案基於Jason網站內容。',
         suggestedQuestions: '建議提示',
@@ -1407,8 +1412,8 @@ class JasonAssistant {
         suggestionTime: '現在幾點？',
         suggestionChatTime: '聊天時間',
         inputPlaceholder: '問我任何關於Jason的問題...',
-        quickAsk: '問 Jason Bot 呢頁嘅內容',
-        quickSend: '傳送畀 Jason Bot',
+        quickAsk: '問 Jason Dot 呢頁嘅內容',
+        quickSend: '傳送畀 Jason Dot',
         inputNote: '我的回答以這個作品集內容為主；正式資料仍以 Jason 的履歷最準確。',
         // Suggestion queries
         queryAbout: '告訴我關於Jason',
@@ -1420,7 +1425,7 @@ class JasonAssistant {
       },
       'zh-CN': {
         greeting: ['早安', '午安', '晚安'],
-        intro: '我是 Jason Bot，Jason 的作品集助手。我可以解释你正在阅读的内容、查找已核实的项目证据、比较经验，或者帮你准备联系消息。想用故事方式浏览，可以打开 JASE。',
+        intro: '我是 Jason Dot，Jason 的作品集助手。我可以解释你正在阅读的内容、查找已核实的项目证据、比较经验，或者帮你准备联系消息。想用故事方式浏览，可以打开 JASE。',
         aboutIntro: "Jason Au-Yeung 是香港科技大学工业工程及工程管理应届学生，预计 2027 年 1 月毕业。他为运营开发 AI 和自动化工具。在顺丰供应链，他部署了公司内部的 DI Galaxy Portal，并为 70 多名经理提供 AI 培训。在港机，他参与开发用于 23 个飞机维修机位的原型，团队获得了 2025 AWS AI Hackathon 香港赛区总冠军。",
         ready: '我可以帮你快速总结、串起重点，或直接带你看最值得先了解的部分。',
         ask: '你可以直接问当前屏幕上的部分，或作品集里的任何内容。',
@@ -1525,8 +1530,8 @@ class JasonAssistant {
         fullPortfolio: '查看完整作品集',
         askAnything: '问我任何问题！',
         // Chat UI
-        chatTitle: 'Jason Bot',
-        chatStatus: '在线 • 正在跟着你的阅读位置',
+        chatTitle: 'Jason Dot',
+        chatStatus: '作品集助理',
         chatKicker: '作品集智能助理',
         chatBlurb: '回答基于Jason网站内容。',
         suggestedQuestions: '建议提示',
@@ -1537,8 +1542,8 @@ class JasonAssistant {
         suggestionTime: '现在几点？',
         suggestionChatTime: '聊天时间',
         inputPlaceholder: '问我任何关于Jason的问题...',
-        quickAsk: '问 Jason Bot 这页的内容',
-        quickSend: '发送给 Jason Bot',
+        quickAsk: '问 Jason Dot 这页的内容',
+        quickSend: '发送给 Jason Dot',
         inputNote: '我的回答以这个作品集内容为主；正式资料仍以 Jason 的履历最准确。',
         // Suggestion queries
         queryAbout: '告诉我关于Jason',
@@ -1550,7 +1555,7 @@ class JasonAssistant {
       },
       es: {
         greeting: ['Buenos días', 'Buenas tardes', 'Buenas noches'],
-        intro: 'Soy Jason Bot, el asistente del portafolio de Jason. Puedo explicar la sección que lees, buscar pruebas verificadas, comparar experiencias o ayudarte a preparar un mensaje. Para una visita narrativa, abre JASE.',
+        intro: 'Soy Jason Dot, el asistente del portafolio de Jason. Puedo explicar la sección que lees, buscar pruebas verificadas, comparar experiencias o ayudarte a preparar un mensaje. Para una visita narrativa, abre JASE.',
         aboutIntro: "Jason Au-Yeung cursa el último año de Ingeniería Industrial y Gestión de Ingeniería en HKUST y prevé graduarse en enero de 2027. Desarrolla IA y automatización para operaciones. En SF Supply Chain desplegó internamente DI Galaxy Portal y formó a más de 70 gerentes en IA. En HAECO contribuyó al prototipo para 23 bahías de mantenimiento cuyo equipo ganó el Gran Premio del AWS AI Hackathon Hong Kong 2025.",
         ready: 'Puedo darte resúmenes rápidos, conectar ideas o llevarte a la parte correcta del portafolio.',
         ask: 'Pregúntame por la sección que tienes en pantalla o por cualquier parte del portafolio.',
@@ -1655,8 +1660,8 @@ class JasonAssistant {
         fullPortfolio: 'Ver Portafolio Completo',
         askAnything: '¡Pregúntame lo que quieras!',
         // Chat UI
-        chatTitle: 'Jason Bot',
-        chatStatus: 'En línea • Siguiendo tu lectura',
+        chatTitle: 'Jason Dot',
+        chatStatus: 'Asistente del portafolio',
         chatKicker: 'Inteligencia del portafolio',
         chatBlurb: 'Respuestas basadas en el sitio de Jason.',
         suggestedQuestions: 'Sugerencias',
@@ -1668,7 +1673,7 @@ class JasonAssistant {
         suggestionChatTime: 'Tiempo de chat',
         inputPlaceholder: 'Pregúntame sobre Jason...',
         quickAsk: 'Pregunta sobre esta página',
-        quickSend: 'Enviar a Jason Bot',
+        quickSend: 'Enviar a Jason Dot',
         inputNote: 'Respondo desde este portafolio. El CV de Jason sigue siendo la fuente más precisa para datos formales.',
         // Suggestion queries
         queryAbout: 'Cuéntame sobre Jason',
@@ -1906,17 +1911,6 @@ class JasonAssistant {
     return chosen;
   }
   
-  trackIntent(intent) {
-    this.intentHistory.push(intent);
-    if (this.intentHistory.length > 6) this.intentHistory.shift();
-  }
-  
-  isLooping() {
-    if (this.intentHistory.length < 3) return false;
-    const recent = this.intentHistory.slice(-3);
-    return recent.every(i => i === recent[0]);
-  }
-  
   getConversationTime() {
     const now = new Date();
     const diff = Math.floor((now - this.conversationStart) / 1000);
@@ -2029,6 +2023,8 @@ class JasonAssistant {
   }
 
   buildClarificationResponse() {
+    const dot = window.JasonDot?.copy(this.currentLang);
+    if (dot) return { text: dot.uncertain, unanswered: true, actions: [], suggestions: dot.prompts };
     const copy = this.getClarificationCopy();
     return {
       text: `🤔 **${copy.title}**\n\n${copy.body}`,
@@ -2036,45 +2032,6 @@ class JasonAssistant {
       actions: [],
       suggestions: ['Tell me about Jason', 'What did Jason do at HAECO?', 'What is the Bay Management System?', 'Summarize this page']
     };
-  }
-
-  getLoopCopy() {
-    const copy = {
-      en: {
-        title: "I'm still not fully sure which direction you want.",
-        variants: [
-          'Try one of these clearer prompts:',
-          'These options should help me answer more precisely:',
-          'Pick one of these and I can respond more directly:'
-        ],
-      },
-      'zh-TW': {
-        title: '我仲未完全確定你想問邊個方向。',
-        variants: [
-          '你可以試下用以下其中一個問法：',
-          '以下幾個問題會令我更容易答得準確：',
-          '揀其中一個方向，我可以答得更直接：'
-        ],
-      },
-      'zh-CN': {
-        title: '我还不太确定你想问哪个方向。',
-        variants: [
-          '你可以试试下面其中一种问法：',
-          '下面这些问题会让我更容易答准确：',
-          '选一个方向，我可以回答得更直接：'
-        ],
-      },
-      es: {
-        title: 'Todavía no tengo claro qué dirección quieres tomar.',
-        variants: [
-          'Prueba una de estas preguntas más claras:',
-          'Estas opciones me ayudarán a responder con más precision:',
-          'Elige una de estas y te respondo de forma más directa:'
-        ],
-      }
-    };
-
-    return copy[this.currentLang] || copy.en;
   }
 
   isFunFactRequest(message = '') {
@@ -2088,44 +2045,31 @@ class JasonAssistant {
     return /(fun fact|another fun fact|tell me a fun fact|趣事|有趣的事|有趣的事情|dato curioso|dato interesante)/.test(normalized);
   }
   
-  handleLoop(intent, snippets) {
-    const copy = this.getLoopCopy();
-    const examples = [
-      'Techathon details',
-      "What are Jason's skills?",
-      "View Jason's resume"
-    ].map((query) => `• ${this.localizePromptQuery(query)}`).join('\n');
-
-    return {
-      text: `🤔 **${copy.title}**\n\n${this.pickVariant(`loop_${this.currentLang}`, copy.variants)}\n\n${examples}`,
-      unanswered: intent === 'general',
-      actions: [],
-      suggestions: ['Techathon details', 'Skills overview', 'Education background', 'Fun fact']
-    };
-  }
-
   init() {
-    // Jason Bot has its own full-page interface. Keep the shared engine and
+    // Jason Dot has its own full-page interface. Keep the shared engine and
     // personality available without creating a second hidden floating widget.
-    if (this.page === 'jasonbot') {
-      this.trackEyes(this.pointerX, this.pointerY);
-      return;
-    }
+    if (this.page === 'jasonbot') return;
     this.createChatUI();
     this.attachEvents();
     window.addEventListener('site:localdataclear', () => this.resetFloatChat());
-    this.trackEyes(this.pointerX, this.pointerY);
+    window.addEventListener('site:dotcontextchange', () => {
+      if (!this.messageCount) this.renderInitialSuggestionChips();
+    });
+    window.JasonDotGuide?.refreshControls();
     this.showWelcomeMessage();
     this.renderInitialSuggestionChips();
   }
 
   resetFloatChat() {
     this.chatEpoch++;
+    this.quickSessionId = null;
+    this.dotConversation = window.JasonDot ? new window.JasonDot.Conversation() : null;
+    window.JasonDotContact?.reset();
     this.lastPortfolioTopic = '';
+    this.dialogueReply = null;
     this.replyQueue = Promise.resolve();
     this.conversationStart = new Date();
     this.messageCount = 0;
-    this.intentHistory = [];
     this.lastIntentPicks = {};
     if (this.engine) {
       this.engine = new window.JasonAssistantEngine({ page: this.page, domContext: this.domContext });
@@ -2136,58 +2080,39 @@ class JasonAssistant {
       const input = document.getElementById(id);
       if (input) input.value = '';
     }
-    this.hideAutocomplete();
+    this.autocomplete?.close();
+    this.quickAutocomplete?.close();
     const messages = document.getElementById('chatMessages');
     if (messages) {
       messages.replaceChildren();
       this.showWelcomeMessage();
+      const prompts = document.getElementById('chatSuggestions');
+      if (prompts) prompts.style.display = '';
+      this.renderInitialSuggestionChips();
     }
-  }
-
-  getEyeMarkup(extraClass = '') {
-    return `
-      <span class="chat-bot-shell is-orb ${extraClass}" data-reaction="idle">
-        <span class="chat-bot-antenna" aria-hidden="true"></span>
-        <span class="chat-toggle-bot" aria-hidden="true"></span>
-        <span class="chat-bot-body" aria-hidden="true"></span>
-        <span class="chat-bot-feet" aria-hidden="true"><span></span><span></span></span>
-        <span class="chat-bot-brows" aria-hidden="true">
-          <span class="bot-brow"></span>
-          <span class="bot-brow"></span>
-        </span>
-        <span class="chat-bot-cheek bot-cheek-left" aria-hidden="true"></span>
-        <span class="chat-bot-cheek bot-cheek-right" aria-hidden="true"></span>
-        <span class="chat-eyes" aria-hidden="true">
-          <span class="bot-eye"><span class="bot-eye-core"></span></span>
-          <span class="bot-eye"><span class="bot-eye-core"></span></span>
-        </span>
-        <span class="chat-bot-mouth" aria-hidden="true"></span>
-      </span>
-    `;
   }
 
   createChatUI() {
     const chatHTML = `
       <form id="chatQuickBar" class="chat-quickbar" aria-label="${this.t('chatTitle')}">
-        <img class="chat-quickbar-mark" src="assets/images/logos/web-logo/icon-transparent.png" width="24" height="24" alt="" />
-        <input type="text" id="chatQuickInput" class="chat-quickbar-input"
-          placeholder="${this.t('quickAsk')}" aria-label="${this.t('quickAsk')}" autocomplete="off" enterkeyhint="send" />
+        <span class="dot-mark chat-quickbar-mark" aria-hidden="true"></span>
+        <div class="dot-completion-field">
+          <input type="text" id="chatQuickInput" class="chat-quickbar-input"
+            placeholder="${this.t('quickAsk')}" aria-label="${this.t('quickAsk')}" autocomplete="off" enterkeyhint="send" />
+        </div>
         <button id="chatQuickExpand" class="chat-quickbar-expand" type="submit"
           aria-label="${this.t('quickSend')}" aria-controls="chatWindow" aria-haspopup="dialog" data-ui-icon="send"></button>
       </form>
 
       <div id="chatBackdrop" class="chat-backdrop"></div>
 
-      <div id="chatWindow" class="chat-window" role="dialog" aria-labelledby="chatTitle" aria-hidden="true">
+      <div id="chatWindow" class="chat-window" role="dialog" aria-labelledby="chatTitle" aria-hidden="true" data-activity="idle">
             <div class="chat-header">
           <div class="chat-header-info">
-            <div class="chat-avatar">
-              ${this.getEyeMarkup('chat-avatar-face')}
-            </div>
+            <span class="chat-avatar dot-mark dot-motion-mark" aria-hidden="true"></span>
             <div class="chat-header-copy">
               <div class="chat-title-row">
                 <h3 id="chatTitle">${this.t('chatTitle')}</h3>
-                <span class="chat-online-dot" aria-hidden="true"></span>
               </div>
               <p class="chat-status" id="chatStatus">${this.t('chatStatus')}</p>
             </div>
@@ -2210,12 +2135,17 @@ class JasonAssistant {
 
         <div class="chat-input-area">
           <div class="chat-input-shell">
-            <input type="text" id="chatInput" class="chat-input" placeholder="${this.t('inputPlaceholder')}" />
+            <div class="dot-completion-field">
+              <input type="text" id="chatInput" class="chat-input" autocomplete="off" aria-label="${this.t('inputPlaceholder')}" placeholder="${this.t('inputPlaceholder')}" />
+            </div>
             <button id="chatSend" class="chat-send" aria-label="Send message">
               <span>➤</span>
             </button>
           </div>
-          <p class="chat-input-note" id="chatInputNote">${this.t('inputNote')}</p>
+          <div class="chat-input-tools">
+            <p class="chat-input-note" id="chatInputNote">${this.t('inputNote')}</p>
+            <button class="dot-context-control" type="button" data-dot-context-toggle hidden></button>
+          </div>
           <p class="chat-input-note" data-ai-fallback-notice hidden></p>
         </div>
       </div>
@@ -2242,6 +2172,8 @@ class JasonAssistant {
     const backdrop = document.getElementById('chatBackdrop');
     const quickBar = document.getElementById('chatQuickBar');
     const quickInput = document.getElementById('chatQuickInput');
+    this.quickAutocomplete = window.JasonDotAutocomplete?.bind(quickInput, quickBar);
+    this.autocomplete = window.JasonDotAutocomplete?.bind(input, input.closest('.chat-input-shell'));
 
     document.querySelectorAll('#chatWindow [data-bot-mode]').forEach((button) => {
       button.addEventListener('click', () => this.setResponseMode(button.dataset.botMode));
@@ -2256,7 +2188,7 @@ class JasonAssistant {
       const question = quickInput.value.trim();
       const contextSectionId = this.getCurrentSectionId();
       const opener = document.activeElement === quickInput ? quickInput : (event.submitter || quickInput);
-      this.openChat(opener);
+      this.openChat(opener, { editing: Boolean(question) });
       if (question) {
         quickInput.value = '';
         this.handleSend({ displayMessage: question, contextSectionId });
@@ -2281,43 +2213,19 @@ class JasonAssistant {
     });
 
     document.addEventListener('keydown', (event) => {
+      if (event.defaultPrevented || document.body.classList.contains('search-open') || document.getElementById('jbContactSheet')?.open) return;
       if (event.key === 'Escape' && chatWindow.classList.contains('active')) {
         this.closeChat();
       }
     });
 
-    document.addEventListener('mousemove', (event) => {
-      this.pointerX = event.clientX;
-      this.pointerY = event.clientY;
-      if (this.eyeFrame) return;
-      this.eyeFrame = window.requestAnimationFrame(() => {
-        this.eyeFrame = null;
-        this.trackEyes(this.pointerX, this.pointerY);
-      });
-    }, { passive: true });
-
     send.addEventListener('click', () => this.handleSend());
 
-    input.addEventListener('keypress', (event) => {
-      if (event.key === 'Enter') this.handleSend();
-    });
-
-    input.addEventListener('focus', () => {
-      this.focusEyesOnElement(input);
-      this.setReaction('curious', 420);
-    });
-
-    input.addEventListener('input', (event) => {
-      this.focusEyesOnElement(input);
-      this.setReaction(event.target.value.trim() ? 'thinking' : 'idle', event.target.value.trim() ? 420 : 0);
-      this.handleAutocomplete(event);
-    });
-
-    input.addEventListener('blur', () => {
-      window.setTimeout(() => {
-        this.hideAutocomplete();
-        this.setReaction('idle');
-      }, 120);
+    input.addEventListener('keydown', (event) => {
+      if (!event.defaultPrevented && event.key === 'Enter' && !event.isComposing && event.keyCode !== 229) {
+        event.preventDefault();
+        this.handleSend();
+      }
     });
 
     // Event delegation — chips are re-rendered on language change, so bind to the grid
@@ -2327,6 +2235,14 @@ class JasonAssistant {
         const chip = e.target.closest('.suggestion-chip');
         if (!chip) return;
         const queryKey = chip.dataset.query;
+        if (chip.hasAttribute('data-dot-prompt')) {
+          this.handleSend({ displayMessage: chip.textContent, responseMessage: queryKey });
+          return;
+        }
+        if (window.JasonDot?.copy(this.currentLang).prompts.includes(queryKey)) {
+          this.handleSend(queryKey);
+          return;
+        }
         const translated = this.t(queryKey);
         const rawQuery = (translated && translated !== queryKey) ? translated : queryKey;
         const payload = this.buildSuggestionPayload(rawQuery, this.getCurrentSectionId() || '');
@@ -2339,20 +2255,21 @@ class JasonAssistant {
     }
   }
 
-  openChat(opener = document.activeElement) {
+  openChat(opener = document.activeElement, { editing = false } = {}) {
     const chatWindow = document.getElementById('chatWindow');
     const backdrop = document.getElementById('chatBackdrop');
     const input = document.getElementById('chatInput');
     if (!chatWindow || !input || chatWindow.classList.contains('active')) return;
 
+    this.resetFloatChat();
     this.chatOpener = opener;
     chatWindow.classList.add('active');
     chatWindow.setAttribute('aria-hidden', 'false');
     backdrop.classList.add('active');
     document.body.classList.add('chat-open');
-    this.focusEyesOnElement(input);
-    this.setReaction('happy', 720);
-    input.focus({ preventScroll: true });
+    const focusTarget = editing || !window.matchMedia('(pointer: coarse)').matches
+      ? input : chatWindow.querySelector('.chat-close');
+    focusTarget?.focus({ preventScroll: true });
   }
 
   closeChat() {
@@ -2363,90 +2280,11 @@ class JasonAssistant {
     chatWindow.setAttribute('aria-hidden', 'true');
     backdrop.classList.remove('active');
     document.body.classList.remove('chat-open');
-    this.hideAutocomplete();
-    this.setReaction('idle');
+    this.autocomplete?.close();
+    this.quickAutocomplete?.close();
     const focusTarget = this.chatOpener?.isConnected ? this.chatOpener : document.getElementById('chatQuickInput');
     focusTarget?.focus({ preventScroll: true });
     this.chatOpener = null;
-  }
-
-  trackEyes(clientX, clientY) {
-    this.pointerX = clientX;
-    this.pointerY = clientY;
-
-    if (!this.botShells || !this.botShells.length) {
-      this.botShells = Array.from(document.querySelectorAll('.chat-bot-shell'));
-    }
-
-    this.botShells.forEach((shell) => {
-      const head = shell.querySelector('.chat-toggle-bot');
-      const rect = head?.getBoundingClientRect() || shell.getBoundingClientRect();
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
-      const offsetX = Math.max(-3, Math.min(3, (clientX - centerX) / 18));
-      const offsetY = Math.max(-2.5, Math.min(2.5, (clientY - centerY) / 22));
-      shell.style.setProperty('--eye-shift-x', `${offsetX}px`);
-      shell.style.setProperty('--eye-shift-y', `${offsetY}px`);
-    });
-  }
-
-  focusEyesOnElement(element) {
-    if (!element) return;
-
-    const rect = element.getBoundingClientRect();
-    this.trackEyes(rect.left + rect.width * 0.72, rect.top + rect.height * 0.5);
-  }
-
-  setReaction(reaction = 'idle', duration = 0) {
-    if (this.eyeReactionTimer) {
-      clearTimeout(this.eyeReactionTimer);
-      this.eyeReactionTimer = null;
-    }
-
-    document.querySelectorAll('.chat-bot-shell').forEach((shell) => {
-      shell.dataset.reaction = reaction;
-      shell.classList.toggle('is-reacting', reaction !== 'idle');
-    });
-
-    if (reaction !== 'idle' && duration > 0) {
-      this.eyeReactionTimer = window.setTimeout(() => {
-        this.setReaction('idle');
-      }, duration);
-    }
-  }
-
-  getResponseReaction(message, response) {
-    const msg = this.normalize(message);
-
-    if (/(bye|goodbye|see you|再見|再见|adios|hasta luego)/.test(msg)) {
-      return 'sad';
-    }
-
-    if (/(hello|hi|hey|你好|您好|hola|thanks|thank you|多謝|谢谢|gracias)/.test(msg)) {
-      return 'happy';
-    }
-
-    if (/didn t get a strong match|i can still help with|我可以總結目前頁面|我可以总结当前页面|puedo resumir la pagina/i.test(this.normalize(response.text))) {
-      return 'questionable';
-    }
-
-    if (/i m not fully sure|i am not fully sure|did you want|我未完全確定|我还不太确定|todavia no estoy totalmente seguro/i.test(this.normalize(response.text))) {
-      return 'questionable';
-    }
-
-    if (/i can help you learn about|我可以幫你了解|我可以帮你了解|puedo ayudarte a conocer/i.test(response.text)) {
-      return 'curious';
-    }
-
-    if (/section summary|page summary|部分摘要|頁面摘要|页面摘要|resumen de la seccion|resumen de la pagina/i.test(this.normalize(response.text))) {
-      return 'thinking';
-    }
-
-    if (/(what|how|why|tell me about|explain|which|where|who|什麼|什么|為什麼|为什么|怎樣|怎么|cuentame|explica|por que|cual)/.test(msg)) {
-      return 'curious';
-    }
-
-    return 'happy';
   }
 
   getCareerReply(topic, lang = this.currentLang) {
@@ -2469,7 +2307,7 @@ class JasonAssistant {
     const entry = knowledge?.entries?.find(item => item.id === topic);
     if (!text || !entry?.url) return null;
     return {
-      text,
+      text, topic, verified: true,
       actions: [{ text: reply[evidenceLabels[topic]], link: entry.url }],
       suggestions: []
     };
@@ -2501,15 +2339,6 @@ class JasonAssistant {
       return this.getCareerReply('education_hkust', lang);
     }
     return null;
-  }
-
-  getAssistantResponseDelay(message = '') {
-    if (this.responseMode === 'instant') return 60;
-    const msg = `${message}`.trim();
-    const wordCount = msg ? msg.split(/\s+/).length : 0;
-    const shortPrompt = wordCount <= 4 || msg.length <= 24;
-    const delay = 140 + Math.min(260, Math.round(msg.length * 3.5));
-    return shortPrompt ? Math.min(delay, 220) : Math.min(delay + 80, 420);
   }
 
   getModeLabel(mode) {
@@ -2599,47 +2428,94 @@ class JasonAssistant {
 
     if (!message) return;
 
-    const contactRequest = this.isContactIntent(responseMessage);
-    const privateTurn = contactRequest || this.containsSensitiveChatText(message) || this.containsSensitiveChatText(responseMessage);
+    const lang = this.currentLang;
+    const dot = window.JasonDot;
+    const guided = window.JasonDotGuide?.purpose(responseMessage, lang);
+    if (guided) this.dotConversation?.offerResults([]);
+    const command = guided || this.dotConversation?.respond(responseMessage, lang, {
+      messageCount: this.messageCount + 1,
+      createdAt: this.conversationStart
+    });
+    if (command?.newChat) {
+      this.resetFloatChat();
+      input.focus();
+      return;
+    }
+    const contactRequest = !command && this.isContactIntent(responseMessage);
+    const privateTurn = Boolean(command?.privateTurn || contactRequest || this.containsSensitiveChatText(message) || this.containsSensitiveChatText(responseMessage));
     this.messageCount++;
-    this.addMessage(message, 'user', [], [], { privateTurn });
+    this.addMessage(command?.display || message, 'user', [], [], { privateTurn });
     input.value = '';
 
     document.getElementById('chatSuggestions').style.display = 'none';
-    this.hideAutocomplete();
+    this.autocomplete?.close();
+    this.quickAutocomplete?.close();
 
     if (contactRequest) {
       const reply = this.getReplyCopy();
+      this.dialogueReply = null;
       this.addMessage(reply.contactText, 'assistant', [{ text: reply.sendEmail, action: 'nav:contact' }], [], { privateTurn: true });
       return;
     }
 
     const epoch = this.chatEpoch;
-    const delay = this.getAssistantResponseDelay(responseMessage);
+    const selectedMode = this.responseMode;
     this.replyQueue = this.replyQueue.then(async () => {
       if (epoch !== this.chatEpoch) return;
-      this.showTyping();
+      const previous = this.dialogueReply;
+      const guide = window.JasonDotGuide;
+      const turn = !command && !privateTurn ? guide?.resolve(responseMessage, lang, previous) : null;
+      const lookup = turn?.question || responseMessage;
+      const mode = this.engine?.answerMode(lookup, selectedMode) || 'short';
       let response;
+      let progressTimer;
       try {
-        await new Promise(resolve => setTimeout(resolve, delay));
-        if (epoch !== this.chatEpoch) return;
-        const lang = this.currentLang;
-        response = this.generateResponse(responseMessage, contextSectionId || null);
-        if (response.unanswered && !privateTurn) {
-          const fallback = window.JasonAiFallback;
-          const page = { home: 'index', sf: 'sf-supply-chain' }[this.page] || this.page;
-          const answer = await fallback?.answer(responseMessage, { lang, page });
-          if (answer) response = { text: `**${fallback.text(lang).label}**\n\n${answer}`, actions: [], suggestions: [] };
+        const prepared = command || turn?.reply;
+        response = prepared || this.generateResponse(lookup, contextSectionId || null, this.engine, { lang, mode });
+        if (command?.effect) {
+          if (command.effect.type === 'navigate' && window.location.pathname.endsWith('/' + command.effect.href.split('#')[0])) this.closeChat();
+          if (!dot.runEffect(command.effect, { opener: input })) {
+            const form = command.effect.type === 'contact';
+            response = { text: form ? dot.copy(lang).contactProblem : dot.copy(lang).problem, actions: command.actions };
+            if (form) response.actions = [{ text: dot.copy(lang).contactPrompt, link: 'index.html#contact' }];
+          }
         }
+        const fallback = window.JasonAiFallback;
+        if (!prepared && response.unanswered && !privateTurn && !turn?.followUp) {
+          progressTimer = window.setTimeout(() => {
+            if (epoch === this.chatEpoch) this.showTyping();
+          }, 180);
+          const guidedReply = await guide?.intentReply(responseMessage, lang);
+          if (guidedReply) response = guidedReply;
+          else if (epoch === this.chatEpoch && selectedMode === 'detailed' && mode === 'detailed' && fallback?.enabled) {
+            const page = { home: 'index', sf: 'sf-supply-chain' }[this.page] || this.page;
+            const answer = await fallback.answer(responseMessage, { lang, page });
+            if (answer) response = {
+              text: '**' + fallback.text(lang).label + '**\n\n' + answer.text,
+              actions: answer.sources.map(source => ({ text: source.label, link: source.href })),
+              suggestions: []
+            };
+          }
+        }
+        if (response.unanswered && guide) response = guide.unclear(lang);
       } finally {
+        window.clearTimeout(progressTimer);
         if (epoch === this.chatEpoch) this.hideTyping();
       }
       if (epoch !== this.chatEpoch) return;
-      this.addMessage(response.text, 'assistant', response.actions, response.suggestions, { privateTurn });
-      this.setReaction(this.getResponseReaction(responseMessage, response), 1200);
+      response = guide?.continueReply(response, lang, previous) || response;
+      if (response.actions && guide) response.actions = response.actions.map(action => ({
+        ...action, text: guide.sourceLabel(action.link, action.text, lang)
+      }));
+      if (!privateTurn && !command && response.verified && this.dotConversation) {
+        this.dotConversation.offerResults((response.actions || []).map(action => ({ href: action.link, label: action.text })));
+      }
+      this.dialogueReply = privateTurn ? null : response;
+      this.addMessage(response.text, 'assistant', response.actions, response.suggestions, { privateTurn, followUp: response.followUp });
       if (!privateTurn) this.syncToBotPageSessions();
     }).catch(() => {
       if (epoch !== this.chatEpoch) return;
+      this.dialogueReply = null;
       const reply = this.buildClarificationResponse();
       this.addMessage(reply.text, 'assistant', reply.actions, reply.suggestions, { privateTurn });
     });
@@ -2822,13 +2698,6 @@ class JasonAssistant {
     if (Object.keys(intentScores).length > 0) {
       intent = Object.entries(intentScores)
         .sort((a, b) => b[1] - a[1])[0][0];
-    }
-    
-    this.trackIntent(intent);
-    
-    // Check for loop
-    if (this.isLooping()) {
-      return this.handleLoop(intent, snippets);
     }
     
     // Greeting responses
@@ -3117,7 +2986,7 @@ class JasonAssistant {
     return /(github|git hub|resume|cv|curriculum|currículum|履歷|履历|英文履歷|中文履歷|英文履历|中文履历|contact|email|聯絡|联络|電郵|电邮|correo)/.test(normalized);
   }
 
-  getEngineResponse(message, contextSectionId = null, engine = this.engine) {
+  getEngineResponse(message, contextSectionId = null, engine = this.engine, { lang = this.currentLang, mode } = {}) {
     if (!engine?.respond) return null;
 
     const canonicalMessage = this.getCanonicalAssistantQuery(message);
@@ -3125,22 +2994,11 @@ class JasonAssistant {
       return null;
     }
 
-    const dynamicMatch = this.matchDynamicAssistantQuery(message) || this.matchDynamicAssistantQuery(canonicalMessage);
     const summaryIntent = engine.detectSummaryIntent?.(message) || engine.detectSummaryIntent?.(canonicalMessage) || null;
-    const hasContextualFallback = this.currentLang !== 'en'
+    const hasContextualFallback = lang !== 'en'
       && Boolean(contextSectionId || this.getCurrentSectionId())
       && !this.isGlobalAssistantQuery(canonicalMessage)
       && (this.matchDynamicAssistantQuery(message) || this.isSectionFocusedQuery(message) || canonicalMessage !== message);
-
-    const canUseLocalizedEngine = summaryIntent
-      || dynamicMatch?.type === 'section_summary'
-      || dynamicMatch?.type === 'section_focus'
-      || dynamicMatch?.type === 'page_summary'
-      || hasContextualFallback;
-
-    if (this.currentLang !== 'en' && !canUseLocalizedEngine) {
-      return null;
-    }
 
     let engineMessage = canonicalMessage;
     if (hasContextualFallback && !summaryIntent) {
@@ -3149,10 +3007,10 @@ class JasonAssistant {
 
     const response = engine.respond({
       message: engineMessage,
-      lang: this.currentLang,
+      lang,
       currentPage: window.location.pathname.split('/').pop() || 'index.html',
       currentSectionId: contextSectionId || this.getCurrentSectionId(),
-      requestedMode: this.responseMode === 'detailed' ? 'detailed' : 'short'
+      requestedMode: mode || this.responseMode
     });
 
     if (!response?.handled) return null;
@@ -3160,15 +3018,17 @@ class JasonAssistant {
     return {
       text: response.text,
       actions: response.actions || [],
-      suggestions: response.suggestions || []
+      suggestions: response.suggestions || [],
+      topic: response.topic || '',
+      unanswered: response.unanswered === true
     };
   }
 
-  generateResponse(message, contextSectionId = null, engine = this.engine) {
-    const lang = this.currentLang;
+  generateResponse(message, contextSectionId = null, engine = this.engine, { lang = this.currentLang, mode } = {}) {
     const floatChat = engine === this.engine;
-    const verified = engine?.verifiedPortfolioReply(message, lang, floatChat ? this.lastPortfolioTopic : '');
-    if (floatChat) this.lastPortfolioTopic = verified?.topic || '';
+    const requestedMode = mode || this.responseMode;
+    const verified = engine?.verifiedPortfolioReply(message, lang, floatChat ? this.lastPortfolioTopic : '', requestedMode);
+    if (floatChat && verified?.topic) this.lastPortfolioTopic = verified.topic;
     if (verified) return verified;
 
     if (this.isFunFactRequest(message)) {
@@ -3176,7 +3036,10 @@ class JasonAssistant {
     }
 
     const careerReply = this.getDirectCareerReply(message, lang);
-    if (careerReply) return careerReply;
+    if (careerReply) {
+      if (floatChat) this.lastPortfolioTopic = careerReply.topic;
+      return careerReply;
+    }
 
     // Utility questions (math, date calculations) belong to the legacy handler;
     // don't let knowledge retrieval hijack them.
@@ -3190,14 +3053,11 @@ class JasonAssistant {
       return this.generateLegacyResponse(message);
     }
 
-    // CJK input while the UI is in English matches the knowledge index poorly;
-    // the legacy handler has full multilingual keyword coverage.
-    if (this.currentLang === 'en' && /[㐀-鿿]/u.test(message)) {
-      return this.generateLegacyResponse(message);
+    const engineResponse = this.getEngineResponse(message, contextSectionId, engine, { lang, mode: requestedMode });
+    if (engineResponse) {
+      if (floatChat && engineResponse.topic) this.lastPortfolioTopic = engineResponse.topic;
+      return engineResponse;
     }
-
-    const engineResponse = this.getEngineResponse(message, contextSectionId, engine);
-    if (engineResponse) return engineResponse;
     return this.generateLegacyResponse(message);
   }
 
@@ -3255,7 +3115,7 @@ class JasonAssistant {
     return blocks.join('');
   }
 
-  addMessage(text, sender, actions = [], suggestions = [], { privateTurn = false } = {}) {
+  addMessage(text, sender, actions = [], suggestions = [], { privateTurn = false, followUp } = {}) {
     const messagesDiv = document.getElementById('chatMessages');
     const messageDiv = document.createElement('div');
     const senderClass = sender === 'bot' ? 'assistant' : sender;
@@ -3277,28 +3137,35 @@ class JasonAssistant {
         '</div>';
     }
     
+    const next = senderClass === 'assistant' && followUp?.text && Array.isArray(followUp.choices) ? followUp : null;
+    if (next) suggestions = next.choices;
     let suggestHTML = '';
     if (senderClass === 'assistant' && suggestions.length > 0) {
-      const contextSectionId = this.getCurrentSectionId() || '';
-      const payloads = this.normalizeSuggestionPayloads(suggestions, contextSectionId);
-      suggestHTML = '<div class="suggest-wrap">' +
+      const guided = suggestions.every(item => typeof item?.display === 'string' && typeof item?.response === 'string');
+      const contextSectionId = guided ? '' : this.getCurrentSectionId() || '';
+      const payloads = guided ? suggestions : this.normalizeSuggestionPayloads(suggestions, contextSectionId);
+      suggestHTML = (guided ? '<div class="suggest-wrap" data-dot-guided>' : '<div class="suggest-wrap">') +
         payloads.map((payload, index) => {
-          const original = payload.sourceQuery || suggestions[index] || payload.display;
-          return `<button class="suggest-btn" data-original-suggestion="${this.escapeHtml(original)}" data-context-section-id="${this.escapeHtml(payload.contextSectionId)}" data-q="${this.escapeHtml(payload.response)}">${this.escapeHtml(this.stripEmoji(payload.display).trim())}</button>`;
+          const original = guided ? payload.display : (payload.sourceQuery || suggestions[index] || payload.display);
+          return `<button type="button" class="suggest-btn" data-original-suggestion="${this.escapeHtml(original)}" data-context-section-id="${this.escapeHtml(payload.contextSectionId || '')}" data-q="${this.escapeHtml(payload.response)}">${this.escapeHtml(this.stripEmoji(payload.display).trim())}</button>`;
         }).join('') +
         '</div>';
     }
     
+    const continuation = next ? `<div class="dot-follow-up"><p>${this.escapeHtml(next.text)}</p>${suggestHTML}</div>` : suggestHTML;
     messageDiv.innerHTML = `
       <div class="message-content">${this.formatMessageText(text)}</div>
       ${actionsHTML}
-      ${suggestHTML}
+      ${continuation}
     `;
     
     messagesDiv.appendChild(messageDiv);
+    const chatWindow = messagesDiv.closest('.chat-window');
+    chatWindow.dataset.activity = senderClass === 'assistant' && this.messageCount ? 'replied' : 'idle';
     
     if (senderClass === 'assistant') {
-      messageDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+      messageDiv.scrollIntoView({ behavior, block: 'nearest' });
       messageDiv.querySelectorAll('.bot-action-btn').forEach((btn) => {
         const action = actions[Number(btn.dataset.actionIndex)];
         if (!action || !action.action) return;
@@ -3332,12 +3199,19 @@ class JasonAssistant {
 
       const messages = [];
       msgEls.forEach((el) => {
-        const text = el.textContent?.trim();
+        const text = el.querySelector('.message-content')?.textContent?.trim();
         if (!text || el.dataset.privateTurn === 'true' || this.containsSensitiveChatText(text)) return;
         const sender = el.classList.contains('user') ? 'user' : 'assistant';
-        messages.push({ text, sender, time: Date.now() });
+        const suggestions = Array.from(el.querySelectorAll('.message-actions a')).flatMap(link => {
+          const url = link.getAttribute('href');
+          const external = url === 'https://www.hkstp.org/en/programmes/ideation';
+          return external || window.JasonDot?.validLink(url)
+            ? [{ display: link.textContent.trim(), action: 'open-url', url, external }] : [];
+        });
+        messages.push({ text, sender, time: Date.now(), suggestions });
       });
-      if (!messages.length) return;
+      const firstUser = messages.find(message => message.sender === 'user');
+      if (!firstUser) return;
 
       // Load existing sessions and drop anything untouched for 30 days
       let sessions = window.JPStore.get('sessions', []);
@@ -3350,11 +3224,12 @@ class JasonAssistant {
       sessions = sessions.filter((s) => Date.now() - lastTouch(s) < SESSION_TTL_MS);
 
       // Find or create the float-chat session
-      let floatSession = sessions.find(s => s.id === 'jb_float_chat');
+      this.quickSessionId ||= 'jb_quick_' + crypto.randomUUID();
+      let floatSession = sessions.find(s => s.id === this.quickSessionId);
       if (!floatSession) {
         floatSession = {
-          id: 'jb_float_chat',
-          title: 'Float Chat',
+          id: this.quickSessionId,
+          title: firstUser.text.slice(0, 40),
           messages: [],
           createdAt: new Date().toISOString()
         };
@@ -3374,226 +3249,28 @@ class JasonAssistant {
 
   showTyping() {
     const messagesDiv = document.getElementById('chatMessages');
+    messagesDiv.closest('.chat-window').dataset.activity = 'waiting';
     const typingDiv = document.createElement('div');
     typingDiv.className = 'chat-message assistant typing-indicator';
     typingDiv.id = 'typingIndicator';
-    typingDiv.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
+    typingDiv.setAttribute('role', 'status');
+    typingDiv.innerHTML = '<span class="sr-only"></span><div aria-hidden="true" class="typing-dots"><span></span><span></span><span></span></div>';
+    typingDiv.querySelector('.sr-only').textContent = this.t('jb.thinking');
     messagesDiv.appendChild(typingDiv);
     messagesDiv.scrollTop = messagesDiv.scrollHeight;
-    this.setReaction('thinking', 1100);
   }
 
   hideTyping() {
     const typing = document.getElementById('typingIndicator');
-    if (typing) typing.remove();
+    if (typing) {
+      typing.closest('.chat-window').dataset.activity = 'idle';
+      typing.remove();
+    }
   }
 
-  handleAutocomplete(e) {
-    const input = e.target.value.toLowerCase().trim();
-    if (input.length < 2) {
-      this.hideAutocomplete();
-      return;
-    }
-    
-    const suggestions = this.getAutocompleteSuggestions(input);
-    if (suggestions.length > 0) {
-      this.showAutocomplete(suggestions);
-    } else {
-      this.hideAutocomplete();
-    }
-  }
-  
-  getAutocompleteSuggestions(input) {
-    const queries = {
-      en: [
-        'I want to talk to Jason',
-        'I want to send an email to Jason',
-        'How can I contact Jason?',
-        'Leave a message for Jason',
-        'Talk to Jason',
-        'How do I reach Jason?',
-        'Send Jason a message',
-        'Tell me about Jason',
-        'What is the AWS Hackathon project?',
-        'What did Jason do at HAECO?',
-        'Tell me a fun fact',
-        'What time is it?',
-        'How long have we been talking?',
-        'What are Jason\'s skills?',
-        'What is Jason\'s education?',
-        'Show me Jason\'s projects',
-        'What awards did Jason win?',
-        'How can I contact Jason?',
-        'What is Jason\'s experience?',
-        'Tell me about the Techathon',
-        'What is Lean Day?',
-        'Show me the Co-op experience',
-        'What programming languages does Jason know?',
-        'What AI tools does Jason use?',
-        'Where did Jason study?',
-        'What is Jason\'s Final Year Project?',
-        'Tell me about HAECO',
-        'What is the Bay Management System?',
-        'How many teams were in the hackathon?',
-        'When was the AWS Hackathon?',
-        "What is Jason's GitHub?",
-        "View Jason's resume",
-        'View Jason\'s English resume',
-        'View Jason\'s Chinese resume'
-      ],
-      'zh-TW': [
-        '告訴我關於Jason',
-        'AWS黑客松項目是什麼？',
-        'Jason在港機做了什麼？',
-        '告訴我一個趣事',
-        '現在幾點？',
-        '我們聊了多久？',
-        'Jason的技能是什麼？',
-        'Jason的教育背景是什麼？',
-        '顯示Jason的項目',
-        'Jason獲得了什麼獎項？',
-        '如何聯絡Jason？',
-        'Jason的經驗是什麼？',
-        '告訴我關於創科馬拉松',
-        '什麼是精益日？',
-        '顯示Co-op經驗',
-        'Jason會什麼編程語言？',
-        'Jason使用什麼AI工具？',
-        'Jason在哪裡學習？',
-        'Jason的畢業專題是什麼？',
-        '告訴我關於港機',
-        '什麼是機位管理系統？',
-        '黑客松有多少隊伍？',
-        'AWS黑客松是什麼時候？',
-        'Jason 的 GitHub 是什麼？',
-        '查看Jason的履歷',
-        '查看Jason的英文履歷',
-        '查看Jason的中文履歷'
-      ],
-      'zh-CN': [
-        '告诉我关于Jason',
-        'AWS黑客松项目是什么？',
-        'Jason在港机做了什么？',
-        '告诉我一个趣事',
-        '现在几点？',
-        '我们聊了多久？',
-        'Jason的技能是什么？',
-        'Jason的教育背景是什么？',
-        '显示Jason的项目',
-        'Jason获得了什么奖项？',
-        '如何联络Jason？',
-        'Jason的经验是什么？',
-        '告诉我关于创科马拉松',
-        '什么是精益日？',
-        '显示Co-op经验',
-        'Jason会什么编程语言？',
-        'Jason使用什么AI工具？',
-        'Jason在哪里学习？',
-        'Jason的毕业专题是什么？',
-        '告诉我关于港机',
-        '什么是机位管理系统？',
-        '黑客松有多少队伍？',
-        'AWS黑客松是什么时候？',
-        'Jason 的 GitHub 是什么？',
-        '查看Jason的履历',
-        '查看Jason的英文履历',
-        '查看Jason的中文履历'
-      ],
-      es: [
-        'Cuéntame sobre Jason',
-        '¿Cuál es el proyecto del AWS Hackathon?',
-        '¿Qué hizo Jason en HAECO?',
-        'Cuéntame un dato curioso',
-        '¿Qué hora es?',
-        '¿Cuánto tiempo hemos estado hablando?',
-        '¿Cuáles son las habilidades de Jason?',
-        '¿Cuál es la educación de Jason?',
-        'Muéstrame los proyectos de Jason',
-        '¿Qué premios ganó Jason?',
-        '¿Cómo puedo contactar a Jason?',
-        '¿Cuál es la experiencia de Jason?',
-        'Cuéntame sobre el Techathon',
-        '¿Qué es el Lean Day?',
-        'Muéstrame la experiencia Co-op',
-        '¿Qué lenguajes de programación conoce Jason?',
-        '¿Qué herramientas de IA usa Jason?',
-        '¿Dónde estudió Jason?',
-        '¿Cuál es el Proyecto Final de Jason?',
-        'Cuéntame sobre HAECO',
-        '¿Qué es el Sistema de Gestión de Bahías?',
-        '¿Cuántos equipos había en el hackathon?',
-        '¿Cuándo fue el AWS Hackathon?',
-        '¿Cuál es el GitHub de Jason?',
-        'Ver el CV de Jason',
-        'Ver CV de Jason en inglés',
-        'Ver CV de Jason en chino'
-      ]
-    };
-    
-    const langQueries = queries[this.currentLang] || queries.en;
-    const fallbackSuggestions = langQueries.filter(q => q.toLowerCase().includes(input));
-    const engineSuggestions = this.engine?.getAutocompleteSuggestions
-      ? this.engine.getAutocompleteSuggestions({
-          input,
-          lang: this.currentLang,
-          currentSectionId: this.getCurrentSectionId()
-        })
-      : [];
-
-    return [...new Set([...engineSuggestions, ...fallbackSuggestions])]
-      .map((suggestion) => ({
-        original: suggestion,
-        payload: this.buildSuggestionPayload(suggestion, this.getCurrentSectionId() || '')
-      }))
-      .filter(({ original, payload }) => this.shouldDisplayLocalizedSuggestion(original, payload.display))
-      .map(({ payload }) => payload)
-      .slice(0, 6);
-  }
-  
-  showAutocomplete(suggestions) {
-    let dropdown = document.getElementById('autocompleteDropdown');
-    if (!dropdown) {
-      dropdown = document.createElement('div');
-      dropdown.id = 'autocompleteDropdown';
-      dropdown.className = 'autocomplete-dropdown';
-      document.querySelector('.chat-input-shell').appendChild(dropdown);
-    }
-    
-    dropdown.innerHTML = suggestions.map((suggestion) => {
-      const item = typeof suggestion === 'string'
-        ? this.buildSuggestionPayload(suggestion, this.getCurrentSectionId() || '')
-        : suggestion;
-      return `<div class="autocomplete-item" data-text="${item.display}" data-response="${item.response}" data-context-section-id="${item.contextSectionId || ''}">${item.display}</div>`;
-    }
-    ).join('');
-    
-    dropdown.querySelectorAll('.autocomplete-item').forEach(item => {
-      item.addEventListener('click', () => {
-        this.hideAutocomplete();
-        this.handleSend({
-          displayMessage: item.dataset.text,
-          responseMessage: item.dataset.response || item.dataset.text,
-          contextSectionId: item.dataset.contextSectionId || ''
-        });
-      });
-    });
-    
-    dropdown.style.display = 'block';
-  }
-  
-  hideAutocomplete() {
-    const dropdown = document.getElementById('autocompleteDropdown');
-    if (dropdown) dropdown.style.display = 'none';
-  }
-  
   showWelcomeMessage() {
-    const greeting = this.getTimeBasedGreeting();
-    const funFact = this.getRandomFunFact();
-    this.addMessage(
-      `${greeting}. ${this.t('intro')}\n\n${this.t('ready')}\n\n**${this.t('funFact')}**\n${funFact}\n\n${this.t('askAnything')}`,
-      'assistant'
-    );
-    this.setReaction('happy', 1000);
+    const greeting = window.JasonDot?.copy(this.currentLang).welcome || this.t('intro');
+    this.addMessage(greeting, 'assistant');
   }
 }
 

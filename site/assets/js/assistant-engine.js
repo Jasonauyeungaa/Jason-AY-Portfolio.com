@@ -346,39 +346,137 @@
   }
 
   class JasonAssistantEngine {
-    // Match specific facts before broader story or document retrieval.
-    verifiedPortfolioReply(message, lang, previousTopic = '') {
+    answerMode(message, requestedMode = 'short') {
       const query = this.normalize(message);
-      const knowledge = window.JASON_ASSISTANT_KNOWLEDGE;
+      if (/\b(?:briefly|in short|keep it short|tldr|muy breve|en pocas palabras)\b|簡短啲|简短一点|簡單講|简单说/.test(query)) return 'short';
+      if (/^(?:more|mas|多啲|更多)$|\b(?:in detail|tell me more|go deeper|more detail|mas detalle|mas detalles|cuentame mas)\b|詳細講|详细说|講多啲|再講|多一點|讲详细点/.test(query)) return 'detailed';
+      return requestedMode === 'detailed' ? 'detailed' : 'short';
+    }
+
+    portfolioEvidenceReply(topic, key, lang, mode) {
+      const knowledge = this.knowledge || window.JASON_ASSISTANT_KNOWLEDGE;
+      const detail = key || knowledge?.topicDefaults?.[topic] || '';
+      const focused = knowledge?.focusedReplies?.[detail];
+      const translated = knowledge?.careerReplies?.[lang] || knowledge?.careerReplies?.en || {};
+      const text = focused ? (focused[lang] || focused.en) : translated[topic];
+      if (!text) return null;
+
+      const sourceCopy = {
+        en: ['See the source', 'Related work', 'HKSTP programme'],
+        'zh-TW': ['睇相關作品', '睇補充資料', '香港科技園計劃'],
+        'zh-CN': ['查看相关作品', '查看补充资料', '香港科技园计划'],
+        es: ['Ver la fuente', 'Ver trabajo relacionado', 'Programa de HKSTP']
+      };
+      const label = sourceCopy[lang] || sourceCopy.en;
+      const subject = focused?.topic ?? topic;
+      const link = focused?.source || knowledge.entries.find(entry => entry.id === subject)?.url;
+      const actions = [];
+      const addSource = (href, title, external = false) => {
+        if (href && !actions.some(action => action.link === href)) actions.push({ text: title, link: href, external });
+      };
+      addSource(link, label[0]);
+      addSource(focused?.relatedSource, label[1]);
+      if (key === 'awardsOverview') addSource('index.html#education', translated.openEducation);
+      addSource(focused?.programme, label[2], true);
+
+      const details = [];
+      const coveredDetails = detail ? [detail] : [];
+      if (mode === 'detailed') {
+        for (const detailKey of focused?.details || []) {
+          const evidence = knowledge.focusedReplies[detailKey];
+          const extra = evidence?.[lang] || evidence?.en;
+          if (!extra || extra === text || details.includes(extra)) continue;
+          details.push(extra);
+          coveredDetails.push(detailKey);
+          addSource(evidence.source, label[1]);
+          addSource(evidence.programme, label[2], true);
+        }
+      }
+      return {
+        text: details.length ? text + '\n\n' + details.map(fact => '- ' + fact).join('\n') : text,
+        topic: subject, detail, coveredDetails, verified: true, actions,
+        suggestions: knowledge.careerFollowups?.[subject]?.[lang] || []
+      };
+    }
+
+    portfolioLimitReply(lang) {
+      const lines = {
+        en: ['The public portfolio doesn’t cover that detail. You can ask Jason directly if you need to confirm it.', 'Contact Jason'],
+        'zh-TW': ['公開作品集冇交代呢個細節。如果想確認，可以直接問 Jason。', '聯絡 Jason'],
+        'zh-CN': ['公开作品集没有说明这个细节。如需确认，可以直接联系 Jason。', '联系 Jason'],
+        es: ['Ese dato no figura en el portafolio público. Puedes preguntarle directamente a Jason para confirmarlo.', 'Contactar a Jason']
+      };
+      const [text, label] = lines[lang] || lines.en;
+      return { text, topic: '', verified: true, actions: [{ text: label, link: 'index.html#contact' }], suggestions: [] };
+    }
+
+    // Match specific facts before broader story or document retrieval.
+    verifiedPortfolioReply(message, lang, previousTopic = '', requestedMode = 'short') {
+      const query = this.normalize(message)
+        .replace(/\b(?:hceo|haecco)\b/g, 'haeco')
+        .replace(/\b(?:hackaton|hackthon)\b/g, 'hackathon')
+        .replace(/\b(?:sfds c|sfdcs)\b/g, 'sfdsc');
+      const knowledge = this.knowledge || window.JASON_ASSISTANT_KNOWLEDGE;
       if (!query || !knowledge?.focusedReplies) return null;
+      const mode = this.answerMode(message, requestedMode);
       const namesCompany = /\bc4t\b|\bsolutions engineer\b|ingenier[oa] de soluciones|解[決决]方案工程[師师]/u.test(query);
       const namesHandsel = /\bhandsel\b|信[約约]/u.test(query);
       const namesProgramme = /\b(?:hkstp|ideation|science (?:and technology )?parks?)\b|科技[園园]/u.test(query);
       const asksFunding = /\b(?:fund(?:ing|ed|s)?|grant|financial support|receiv(?:e|ed)|disburse\w*|paid|100 000)\b|financia|apoyo|recib|資助|资助|撥款|拨款|收到/u.test(query);
       const asksProgramme = namesProgramme || /\b(?:programme|program|cohort|mentorship)\b|plan de ideacion|計劃|计划|入選|入选|批次/u.test(query);
       const contextualFunding = asksFunding && /^(?:and |what |how |did |was |is |has |幾多|有冇|收咗|多少|有没有|(?:y )?cuanto)/u.test(query);
-      const contextualProgramme = previousTopic === 'handsel_project' && (asksProgramme || contextualFunding);
+      const contextualProgramme = previousTopic === 'handsel_project' && (asksProgramme || contextualFunding
+        || /^(?:and )?(?:how much.*(?:get|paid|receive)|did they get)|實際收咗幾多|实际收到多少|cuanto recibio/.test(query));
       const asksBroaderRole = namesCompany && /\b(?:beyond|besides|apart from|outside of|other than|mas alla|aparte de|ademas de)\b|除[咗了]|以外/u.test(query);
+      const compares = /\b(?:compare|comparison|differ\w*|vs|versus|comparar|compara|diferencia)\b|比較|比较|分別|区别|區別|對比|对比/.test(query);
       const startupTopic = namesProgramme || (namesHandsel && !asksBroaderRole) || (namesCompany && asksFunding)
         ? 'handsel_project' : namesCompany ? 'c4t_labs' : '';
       const subjectPatterns = {
         sf_supply_chain: /\bsf(?: supply chain)?\b|sfdsc|di galaxy|procurement|agente de compras|順豐|顺丰|採購|采购/,
-        fyp_project: /\binventory\b|\bfyp\b|final year|inventario|proyecto final|庫存|库存|畢業專題|毕业专题/,
+        fyp_project: /\b(?:inventory|fyp|eoq|autogen)\b|final year|inventario|proyecto final|庫存|库存|畢業專題|毕业专题/,
         energy_project: /\bgpu\b|cvxpy|electricity price|precios electricos|電價預測|电价预测/,
-        aws_hackathon: /hackathon|23 (?:maintenance )?bays?|bay (?:management|allocation|assignment)|機位(?:管理|安排|分配)|机位(?:管理|安排|分配)|黑客松|bahias/,
-        haeco: /haeco|techathon|港機|港机/,
-        education_hkust: /higher diploma|hku space|diploma superior|高級文憑|高级文凭/
+        aws_hackathon: /hackathon|23 (?:maintenance )?bays?|bay (?:management|allocation|assignment|scheduling)|機位(?:管理|安排|分配)|机位(?:管理|安排|分配)|黑客松|bahias/,
+        haeco: /\bhaeco\b|\btechathon\b|\blean day\b|^(?:co op|coop|cooperative placement)(?: experience| internship)?$|港機|港机|精益日/,
+        education_hkust: /higher diploma|hku space|diploma superior|高級文憑|高级文凭|\b(?:what (?:did|does) (?:jason|he) study|que estudio? jason|que estudia jason|academic background|expected graduation)\b|讀咩|讀緊咩|读什么专业|读什么|修讀咩|學歷|学历/
       };
       const subjects = Object.keys(subjectPatterns).filter(id => subjectPatterns[id].test(query));
       if (startupTopic) subjects.push(startupTopic);
-      // HAECO is also the team behind the bay prototype, so prefer the project.
-      const explicit = subjects.filter(id => id !== 'haeco' || !subjects.includes('aws_hackathon'));
-      if (explicit.length > 1) return null;
-      const followUp = /^(?:and\s+)?(?:tell me more|go deeper|explain (?:that|more)|(?:what (?:were|was) (?:the|its) )?results?|when did (?:he|they|it) start|how much (?:less|lower|was saved)|how (?:did|does) (?:that|it) work|more detail|what (?:did|was) (?:he|his)|what about (?:the|his)|講多啲|再講|詳細啲|結果|幾時開始|慳咗幾多|多一點|再說|结果|什么时候开始|讲详细点|cuentame mas|mas detalles|y el resultado|cuando empezo|cuanto ahorro)\b|^(?:講多啲|再講|詳細啲|結果|幾時開始|慳咗幾多|多一點|再說|结果|什么时候开始|讲详细点)/u.test(query);
-      const topic = explicit[0] || (contextualProgramme ? 'handsel_project' : followUp ? previousTopic : '');
+      if (compares && namesCompany && namesHandsel && startupTopic === 'handsel_project') subjects.push('c4t_labs');
+      // HAECO also built the bay prototype. Keep both subjects only in an explicit comparison.
+      const explicit = subjects.filter(id => compares || id !== 'haeco' || !subjects.includes('aws_hackathon'));
+      const asksPrivateOrUnsupported = /\b(?:salary|personal phone|private email|home address|equity stake|shareholding|visa sponsorship|pilot licen[cs]e|repair (?:aircraft|planes)|fly (?:a |an |the )?(?:plane|aircraft|747)|vision model|headcount)\b|人工幾多|薪[酬資资水]|私人電[話邮郵]|私人电话|住址|持股|股權|股权|飛機師|飞行执照|模型架構|模型架构|salario|telefono personal|domicilio|licencia de piloto/.test(query)
+        || /\bhow many\b.*\b(?:employs?|employees|staff)\b/.test(query);
+      if (asksPrivateOrUnsupported) return this.portfolioLimitReply(lang);
+      if (explicit.length <= 2 && namesCompany && namesHandsel && !asksBroaderRole && (compares || /\b(?:part of|relationship|same|related to|pertenece|relacion)\b|關係|关系|有關|有关/.test(query))) {
+        return this.portfolioEvidenceReply('c4t_labs', 'c4tHandsel', lang, mode);
+      }
+      if (explicit.length > 1) {
+        if (!compares) return null;
+        const replies = explicit.map(topic => this.portfolioEvidenceReply(topic, '', lang, mode));
+        if (replies.some(reply => !reply)) return null;
+        const primary = replies.flatMap(reply => reply.actions.slice(0, 1));
+        const related = replies.flatMap(reply => reply.actions.slice(1));
+        const seen = new Set();
+        const actions = [...primary, ...related].filter(action => {
+          if (seen.has(action.link)) return false;
+          seen.add(action.link);
+          return true;
+        });
+        return {
+          text: replies.map(reply => reply.text).join('\n\n'), topic: 'portfolio_comparison',
+          comparedTopics: explicit, verified: true, actions
+        };
+      }
+      const followUp = /^(?:and\s+)?(?:tell me more|go deeper|explain (?:that|more)|(?:what (?:were|was) (?:the|its) )?results?|when did (?:he|they|it) start|how much (?:less|lower|was saved)|how (?:did|does) (?:that|it) work|was it (?:deployed|released)|did it (?:reach|meet|hit)|more detail|what (?:did|was) (?:he|his)|what about (?:the|his)|cuentame mas|mas detalles|y el resultado|cuando empezo|cuanto ahorro)\b|^(?:講多啲|再講|詳細啲|結果|幾時開始|慳咗幾多|有冇達標|有冇上線|佢做咗|多一點|再說|结果|什么时候开始|达标了吗|上线了吗|讲详细点)/u.test(query);
+      const contextTopic = previousTopic === 'portfolio_comparison' ? '' : previousTopic;
+      const asksForMore = followUp || /^(?:more|mas|多啲|更多)$/.test(query);
+      const topic = explicit[0] || (contextualProgramme ? 'handsel_project' : asksForMore ? contextTopic : '');
       const asksAwards = /\b(?:awards?|honou?rs?|achievements?|recognitions?|premios?|logros?)\b|獎項|奖项|榮譽|荣誉|成就/u.test(query);
       const asksGrandPrize = /\b(?:grand prize|gran premio)\b|總冠軍|总冠军/u.test(query);
-      if (followUp && !topic && !asksAwards && !asksGrandPrize) {
+      if (!topic && /^(?:(?:so )?what (?:did|does|has) jason (?:do|done)|what is jason s (?:experience|work experience)|tell me about jason s (?:work|experience)|jason (?:喺.*)?(?:做過咩|做過啲咩|做过什么|做什么)(?:工作)?|(?:que hizo|en que trabaja) jason)$/u.test(query)) {
+        return this.portfolioEvidenceReply('experience_summary', 'workOverview', lang, mode);
+      }
+      if (asksForMore && !topic && !asksAwards && !asksGrandPrize) {
         const clarify = {
           en: 'Which part would you like to know more about? You can ask about SF Supply Chain, HAECO, Handsel or the inventory project.',
           'zh-TW': '你想聽多啲邊部分？可以問順豐供應鏈、HAECO、Handsel 或庫存項目。',
@@ -387,47 +485,36 @@
         };
         return { text: clarify[lang] || clarify.en, topic: '', actions: [], verified: true };
       }
-      const asksDate = /\b(?:when|start|started|date|fecha|empezo|incorporo)\b|幾時|何時|开始|開始|什么时候|何时/.test(query);
-      const asksCost = /result|cost|budget|saved|lower|fill rate|outcome|ahorro|resultado|coste|成本|慳|結果|结果|滿足率|满足率/.test(query);
+      const asksDate = /\b(?:when|start|started|date|finish\w*|ended|cuando|fecha|empezo|incorporo|termino)\b|幾時|何時|开始|開始|什么时候|何时/.test(query);
+      const asksCost = /result|cost|budget|sav(?:e|ed|ing)|lower|fill rate|target|outcome|ahorro|resultado|coste|objetivo|成本|慳|結果|结果|達標|达标|滿足率|满足率/.test(query);
+      const asksTraining = /\b(?:train\w*|formacion|formo|capacita\w*)\b|培訓|培训/.test(query);
       let detail = '';
       if (/\b(?:available|availability|start work|can (?:he|jason) start working|disponibilidad|disponible)\b|幾時可以返工|可以到職|可以到岗|求職安排|求职安排/.test(query)) detail = 'availability';
       else if (/higher diploma|hku space|diploma superior|高級文憑|高级文凭/.test(query)) detail = 'higherDiploma';
       else if (!topic && /\b(?:technical skills|programming skills|pytorch|ai tools|habilidades tecnicas)\b|技術技能|技术技能|編程技能|编程技能|技術能力|技术能力/u.test(query)) detail = 'technicalSkills';
       else if (/\btechathon\b/.test(query)) detail = 'haecoTechathon';
-      else if (/(?:how many|cuantos|幾多|多少).*(?:manager|gerente|經理|经理)|(?:managers?|gerentes?|經理|经理).*(?:trained|formacion|培訓|培训)/.test(query)
-        || (topic === 'sf_supply_chain' && /\btraining\b|\bformacion\b|培訓|培训/.test(query))) detail = 'sfTraining';
+      else if (/\blean day\b|精益日/.test(query)) detail = 'haecoLeanDay';
+      else if (asksTraining && (topic === 'sf_supply_chain'
+        || (!topic && /\b(?:managers?|gerentes?)\b|經理|经理/.test(query)))) detail = 'sfTraining';
       else if (topic === 'sf_supply_chain' && asksDate) detail = 'sfDates';
       else if (topic === 'sf_supply_chain' && /procurement|agente de compras|採購|采购|\brfq\b/.test(query)) detail = 'sfProcurement';
-      else if (topic === 'sf_supply_chain' && /initiative|co own|how many teams|iniciativa|項目.*負責|项目.*负责/.test(query)) detail = 'sfInitiatives';
-      else if (topic === 'sf_supply_chain' && followUp && /tell me more|go deeper|more detail|講多啲|多一點|讲详细点|cuentame mas|mas detalles/.test(query)) detail = 'sfInitiatives';
-      else if (topic === 'handsel_project' && (asksFunding || asksProgramme)) detail = 'handselFunding';
+      else if (topic === 'sf_supply_chain' && /di galaxy|portal/.test(query)) detail = 'sfPortal';
+      else if (topic === 'sf_supply_chain' && /initiative|co own|how many teams|other teams|cross team|iniciativa|項目.*負責|项目.*负责/.test(query)) detail = 'sfInitiatives';
+      else if (topic === 'handsel_project' && (asksFunding || asksProgramme || contextualProgramme)) detail = 'handselFunding';
       else if (topic === 'c4t_labs') detail = 'c4tRole';
-      else if (topic === 'fyp_project' && (asksCost || followUp || /\bsav(?:e|ed|ing|ings)\b|省咗|节省/u.test(query))) detail = 'inventoryResults';
-      else if (topic === 'aws_hackathon' && /bay|allocat|constraint|bahia|機位|机位/.test(query)) detail = 'bayAllocation';
-      else if ((topic === 'aws_hackathon' && (asksAwards || asksGrandPrize)) || (!topic && asksGrandPrize)) detail = 'awsAward';
+      else if (topic === 'fyp_project' && (asksCost || /省咗|节省/.test(query))) detail = 'inventoryResults';
+      else if (topic === 'fyp_project' && /\b(?:data|records|dataset|scenarios?|baseline|benchmarks?|datos|escenarios)\b|數據|数据|基準|基准|情境|情景|記錄|记录/.test(query)) detail = 'inventoryMethod';
+      else if (topic === 'aws_hackathon' && /\b(?:production|deploy\w*|live system|deployed|launch)\b|上線|上线|正式使用|投入營運|投入运营|produccion/.test(query)) detail = 'bayStatus';
+      else if ((topic === 'aws_hackathon' && (asksAwards || asksGrandPrize || /\b(?:outcome|results?|won|gan[oó]|resultado)\b|成果|結果|结果/.test(query))) || (!topic && asksGrandPrize)) detail = 'awsAward';
+      else if (topic === 'aws_hackathon' && /(?:how|method|algorith|constraint|assign|allocat)|點樣|如何|分配|约束|約束|como|restriccion/.test(query)) detail = 'bayAllocation';
       else if (asksAwards && (!topic || topic === 'awards_summary')) detail = 'awardsOverview';
-      else if (followUp && topic === 'aws_hackathon') detail = 'bayAllocation';
-      else if (followUp && topic === 'haeco') detail = 'haecoTechathon';
-
-      const focused = knowledge.focusedReplies[detail];
-      const translated = knowledge.careerReplies[lang] || knowledge.careerReplies.en;
-      const text = focused ? (focused[lang] || focused.en) : translated[topic];
-      if (!text) return null;
-      // Ambiguous references to a numbered project deserve options, not a guess.
-      if (!focused && followUp && /(?:second|third|segundo|tercer|第二|第三).*(?:project|proyecto|項目|项目)/.test(query)) return null;
-      const subject = focused ? focused.topic : topic;
-      const link = focused?.source || knowledge.entries.find(entry => entry.id === subject)?.url;
-      const label = { en: 'See the source', 'zh-TW': '睇相關作品', 'zh-CN': '查看相关作品', es: 'Ver la fuente' };
-      const actions = link ? [{ text: label[lang] || label.en, link }] : [];
-      if (detail === 'awardsOverview') actions.push({ text: translated.openEducation, link: 'index.html#education' });
-      if (focused?.programme) {
-        const programmeLabel = { en: 'HKSTP programme', 'zh-TW': '香港科技園計劃', 'zh-CN': '香港科技园计划', es: 'Programa de HKSTP' };
-        actions.push({ text: programmeLabel[lang] || programmeLabel.en, link: focused.programme, external: true });
+      else if (!topic && /\b(?:cv|curriculum vitae|download.*resume|preview.*resume)\b|履[歷历]|[簡简][歷历]/.test(query)) {
+        return this.portfolioEvidenceReply('resume_cv', '', lang, mode);
       }
-      return {
-        text, topic: subject, detail, verified: true, actions,
-        suggestions: knowledge.careerFollowups?.[subject]?.[lang] || []
-      };
+      else if (followUp && topic === 'aws_hackathon') detail = 'bayAllocation';
+      // Ambiguous references to a numbered project deserve options, not a guess.
+      if (!detail && followUp && /(?:second|third|segundo|tercer|第二|第三).*(?:project|proyecto|項目|项目)/.test(query)) return null;
+      return this.portfolioEvidenceReply(topic, detail, lang, mode);
     }
 
     static detectCjkLanguage(text, preferred = 'zh-TW') {
@@ -446,7 +533,7 @@
       this.page = page || document.body?.dataset.page || 'home';
       this.domContext = domContext || new PortfolioDomContext({ page: this.page });
       this.entries = [];
-      this.entryIndex = [];
+      this.entryIndex = null;
       this.suggestedQueries = {};
       this.memory = {
         lastEntries: [],
@@ -457,27 +544,10 @@
     }
 
     setKnowledge(data = {}) {
+      this.knowledge = data;
       this.entries = Array.isArray(data.entries) ? data.entries.slice() : [];
       this.suggestedQueries = data.suggestedQueries || {};
-      this.entryIndex = this.entries.map((entry) => ({
-        entry,
-        haystack: this.normalize([
-          entry.title,
-          entry.summary_short,
-          entry.summary_long,
-          ...(entry.facts || []),
-          ...(entry.keywords || []),
-          ...(entry.aliases || [])
-        ].join(' ')),
-        tokens: this.tokenize([
-          entry.title,
-          entry.summary_short,
-          entry.summary_long,
-          ...(entry.facts || []),
-          ...(entry.keywords || []),
-          ...(entry.aliases || [])
-        ].join(' '))
-      }));
+      this.entryIndex = null;
     }
 
     getCopy(lang = 'en') {
@@ -485,7 +555,7 @@
         en: {
           sectionSummary: 'Section Summary',
           pageSummary: 'Page Summary',
-          assistantIntroTitle: 'About Jason Bot',
+          assistantIntroTitle: 'About Jason Dot',
           quickTake: 'Quick take',
           keyPoints: 'Key points',
           relatedLinks: 'Open related section',
@@ -499,7 +569,7 @@
           promptAction: 'Summarize this section',
           pagePromptQuestion: 'Want the quick summary of this page?',
           pagePromptAction: 'Summarize this page',
-          assistantIntro: "I'm Jason Bot, the portfolio question-and-answer assistant. I answer from this site's verified knowledge and can help you find projects, experience, skills and contact details. JASE means Jason Adaptive Story Engine; it is the separate interactive guide that shapes Jason's story around each visitor.",
+          assistantIntro: "I'm Jason Dot, the portfolio question-and-answer assistant. I answer from this site's verified knowledge and can help you find projects, experience, skills and contact details. JASE means Jason Adaptive Story Engine; it is the separate interactive guide that shapes Jason's story around each visitor.",
           assistantFollowup: 'Try asking about HAECO, the hackathon project, skills, education, or the section you are looking at now.',
           openPage: 'Open page',
           openSection: 'Open section'
@@ -522,8 +592,8 @@
           pagePromptAction: '總結這一頁',
           openPage: '打開頁面',
           openSection: '打開部分',
-          assistantIntroTitle: '關於 Jason Bot',
-          assistantIntro: '我係 Jason Bot，專門負責作品集問答。我會根據網站已核實嘅知識，幫你搵項目、經驗、技能同聯絡資料。JASE 全名係 Jason Adaptive Story Engine，係另一個會按訪客目的編排 Jason 故事嘅互動導覽。',
+          assistantIntroTitle: '關於 Jason Dot',
+          assistantIntro: '我係 Jason Dot，專門負責作品集問答。我會根據網站已核實嘅知識，幫你搵項目、經驗、技能同聯絡資料。JASE 全名係 Jason Adaptive Story Engine，係另一個會按訪客目的編排 Jason 故事嘅互動導覽。',
           assistantFollowup: '試試問關於 HAECO、黑客松項目、技能、教育，或你正在看的這一部分。'
         },
         'zh-CN': {
@@ -544,8 +614,8 @@
           pagePromptAction: '总结这一页',
           openPage: '打开页面',
           openSection: '打开部分',
-          assistantIntroTitle: '关于 Jason Bot',
-          assistantIntro: '我是 Jason Bot，负责作品集问答。我会根据网站已核实的知识，帮你查找项目、经验、技能和联络资料。JASE 全名是 Jason Adaptive Story Engine，是另一个会按访客目的编排 Jason 故事的互动导览。',
+          assistantIntroTitle: '关于 Jason Dot',
+          assistantIntro: '我是 Jason Dot，负责作品集问答。我会根据网站已核实的知识，帮你查找项目、经验、技能和联络资料。JASE 全名是 Jason Adaptive Story Engine，是另一个会按访客目的编排 Jason 故事的互动导览。',
           assistantFollowup: '试试问关于 HAECO、黑客松项目、技能、教育，或你正在看的这一部分。'
         },
         es: {
@@ -566,8 +636,8 @@
           pagePromptAction: 'Resume esta página',
           openPage: 'Abrir página',
           openSection: 'Abrir sección',
-          assistantIntroTitle: 'Acerca de Jason Bot',
-          assistantIntro: 'Soy Jason Bot, el asistente de preguntas del portafolio. Respondo con el conocimiento verificado de este sitio. JASE significa Jason Adaptive Story Engine y es la guía interactiva separada que adapta la historia de Jason a cada visitante.',
+          assistantIntroTitle: 'Acerca de Jason Dot',
+          assistantIntro: 'Soy Jason Dot, el asistente de preguntas del portafolio. Respondo con el conocimiento verificado de este sitio. JASE significa Jason Adaptive Story Engine y es la guía interactiva separada que adapta la historia de Jason a cada visitante.',
           assistantFollowup: 'Prueba a preguntar sobre HAECO, el proyecto del hackathon, habilidades, educación o la sección que estás viendo ahora.'
         }
       };
@@ -578,22 +648,22 @@
       const jaseIdentity = {
         en: {
           assistantIntroTitle: 'About JASE',
-          assistantIntro: "I'm JASE — the Jason Adaptive Story Engine. I guide each visitor through a verified, adaptive story about Jason. Jason Bot remains the separate quick question-and-answer assistant across the portfolio.",
+          assistantIntro: "I'm JASE — the Jason Adaptive Story Engine. I guide each visitor through a verified, adaptive story about Jason. Jason Dot remains the separate quick question-and-answer assistant across the portfolio.",
           assistantFollowup: 'Tell me why you are here, ask about Jason, or choose a guided route.'
         },
         'zh-TW': {
           assistantIntroTitle: '關於 JASE',
-          assistantIntro: '我係 JASE，即係 Jason Adaptive Story Engine。我會按每位訪客嘅目的，用已核實內容編排一條認識 Jason 嘅互動故事。Jason Bot 就係全站另一個快速問答助手。',
+          assistantIntro: '我係 JASE，即係 Jason Adaptive Story Engine。我會按每位訪客嘅目的，用已核實內容編排一條認識 Jason 嘅互動故事。Jason Dot 就係全站另一個快速問答助手。',
           assistantFollowup: '你可以話我知今次嚟嘅目的、直接問 Jason，或者揀一條導覽路線。'
         },
         'zh-CN': {
           assistantIntroTitle: '关于 JASE',
-          assistantIntro: '我是 JASE，即 Jason Adaptive Story Engine。我会按每位访客的目的，用已核实内容编排一条认识 Jason 的互动故事。Jason Bot 是全站另一个快速问答助手。',
+          assistantIntro: '我是 JASE，即 Jason Adaptive Story Engine。我会按每位访客的目的，用已核实内容编排一条认识 Jason 的互动故事。Jason Dot 是全站另一个快速问答助手。',
           assistantFollowup: '你可以告诉我这次到访的目的、直接询问 Jason，或选择一条导览路线。'
         },
         es: {
           assistantIntroTitle: 'Acerca de JASE',
-          assistantIntro: 'Soy JASE, el Jason Adaptive Story Engine. Creo una historia interactiva y verificada sobre Jason según el objetivo de cada visitante. Jason Bot es el asistente de preguntas separado del resto del portafolio.',
+          assistantIntro: 'Soy JASE, el Jason Adaptive Story Engine. Creo una historia interactiva y verificada sobre Jason según el objetivo de cada visitante. Jason Dot es el asistente de preguntas separado del resto del portafolio.',
           assistantFollowup: 'Dime qué te trae, pregunta por Jason o elige una ruta guiada.'
         }
       };
@@ -611,7 +681,14 @@
     }
 
     tokenize(text = '') {
-      return (this.normalize(text).match(/[\p{L}\p{N}]+/gu) || [])
+      const normalized = this.normalize(text);
+      if (/\p{Script=Han}/u.test(normalized) && typeof Intl.Segmenter === 'function') {
+        this.wordSegmenter ||= new Intl.Segmenter('zh', { granularity: 'word' });
+        return Array.from(this.wordSegmenter.segment(normalized))
+          .filter(part => part.isWordLike && part.segment.length > 1)
+          .map(part => part.segment);
+      }
+      return (normalized.match(/[\p{L}\p{N}]+/gu) || [])
         .filter((token) => token.length > 1);
     }
 
@@ -957,16 +1034,6 @@
       return /(^time$|^date$|^clock$|what time|current time|time now|what day|what date|today s date|today date|chat stats|conversation time|聊天時間|聊天时间|幾點|几点|現在幾點|现在几点|幾號|几号|日期|時間|时间|qué hora|hora actual|fecha)/.test(norm);
     }
 
-    detectMode(norm) {
-      if (/(short|brief|quick|tl dr|tldr|簡短|简短|快速|short version|版本短|resumen corto|breve)/.test(norm)) {
-        return 'short';
-      }
-      if (/(detail|detailed|more|tell me more|expand|technical|how does|why did|deeper|詳細|详细|更多|技術|技术|mas detalle|detallado)/.test(norm)) {
-        return 'detailed';
-      }
-      return 'normal';
-    }
-
     detectSummaryIntent(norm) {
       if (/(summarize|summary|overview|what is this page about|quick summary|what is this|what am i looking at|what happened here|總結|总结|摘要|概覽|概览|resume|resumen)/.test(norm)) {
         if (/(section|this section|part|here|this area|部分|這個部分|这个部分|呢部分|本部分|seccion)/.test(norm)) {
@@ -1107,7 +1174,7 @@
           'show', 'give', 'know', 'want', 'like', 'explain', 'question', 'his', 'her', 'their', 'its',
           'of', 'for', 'to', 'in', 'on', 'at', 'and', 'or', 'with', 'from',
           'you', 'your', 'i', 'my', 'we', 'us', 'he', 'she', 'they', 'it',
-          'de', 'la', 'el', 'los', 'las', 'que', 'es', 'son', 'cual', 'cuales',
+          'jason', 'de', 'la', 'el', 'los', 'las', 'que', 'es', 'son', 'cual', 'cuales',
           'como', 'sobre', 'y', 'o', 'un', 'una', 'en', 'por', 'para'
         ]);
       }
@@ -1135,6 +1202,7 @@
           score += 5.2;
           return;
         }
+        if (stopwords.has(aliasNorm)) return;
         // Very short aliases (like the language "R") must match as whole words,
         // otherwise they substring-match almost any sentence.
         if (aliasNorm.length <= 2) {
@@ -1164,7 +1232,7 @@
       });
 
       // Long questions need direct evidence, not a context bonus on one generic term.
-      if (latin && queryTokens.length >= 3 && !explicitMatch &&
+      if (latin && queryTokens.length >= 2 && !explicitMatch &&
           (exactHits < 2 || overlap / queryTokens.length < 0.4)) return 0;
 
       if (queryTokens.length > 0) {
@@ -1210,9 +1278,6 @@
       if (entry.page === context.currentPage) score += 0.7;
       if (entry.section === context.currentSectionId) score += 1.1;
 
-      if (context.mode === 'detailed' && entry.facts?.length) score += 0.4;
-      if (context.mode === 'short' && entry.summary_short) score += 0.2;
-
       if (context.summaryIntent === 'section_summary' && entry.type === 'section_summary') score += 1.5;
       if (context.summaryIntent === 'page_summary' && entry.type === 'page_summary') score += 1.5;
 
@@ -1228,6 +1293,13 @@
     }
 
     retrieveEntries(query, context = {}) {
+      this.entryIndex ||= this.entries.map(entry => {
+        const text = [
+          entry.title, entry.summary_short, entry.summary_long,
+          ...(entry.facts || []), ...(entry.keywords || []), ...(entry.aliases || [])
+        ].join(' ');
+        return { entry, haystack: this.normalize(text), tokens: this.tokenize(text) };
+      });
       return this.entryIndex
         .map((entryIndex) => ({
           entry: entryIndex.entry,
@@ -1301,134 +1373,51 @@
       return exps.map((value) => value / total);
     }
 
-    pickVariant(slotKey, variants = []) {
-      if (!variants.length) return '';
-      if (variants.length === 1) return variants[0];
-      if (!this.memory.lastVariants) this.memory.lastVariants = {};
-      const last = this.memory.lastVariants[slotKey];
-      const pool = variants.filter((variant) => variant !== last);
-      const choice = pool[Math.floor(Math.random() * pool.length)];
-      this.memory.lastVariants[slotKey] = choice;
-      return choice;
-    }
-
-    sampleFacts(facts = [], count = 3) {
-      if (facts.length <= count) return facts.slice();
-      // Always keep the strongest (first) fact, then randomize the rest so
-      // repeated questions surface different supporting details.
-      const rest = facts.slice(1);
-      for (let i = rest.length - 1; i > 0; i -= 1) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [rest[i], rest[j]] = [rest[j], rest[i]];
-      }
-      return [facts[0], ...rest.slice(0, count - 1)];
-    }
-
-    getComposerCopy(lang = 'en') {
-      const copy = {
-        en: {
-          openers: [
-            'Here is the short version.',
-            'Good question — this is what stands out.',
-            'Quick rundown for you.',
-            'Happy to cover that.',
-            'This part gets asked about a lot — here you go.'
-          ],
-          keyPointLabels: ['Key points', 'What matters most', 'Highlights', 'At a glance'],
-          closers: [
-            'Want more detail on any of these?',
-            'Ask a follow-up if you want to go deeper.',
-            'I can expand on any point above.',
-            'Happy to dig into any part of this.'
-          ],
-          alsoRelated: 'If you actually meant {title}, just say so and I will switch over.'
-        },
-        'zh-TW': {
-          openers: ['以下係重點整理。', '好問題，呢部分嘅重點係咁。', '幫你快速整理咗。', '呢個部分好多人問，一齊睇下。'],
-          keyPointLabels: ['重點', '最重要嘅係', '快速一覽'],
-          closers: ['想深入邊一點都可以再問我。', '有興趣嘅話我可以講多啲。', '想知更多細節可以繼續問。'],
-          alsoRelated: '如果你其實想問「{title}」，話我知我即刻轉過去。'
-        },
-        'zh-CN': {
-          openers: ['以下是重点整理。', '好问题，这部分的重点如下。', '帮你快速整理了一下。', '这个部分很多人问，一起看看。'],
-          keyPointLabels: ['重点', '最重要的是', '快速一览'],
-          closers: ['想深入哪一点都可以再问我。', '有兴趣的话我可以讲更多。', '想知道更多细节可以继续问。'],
-          alsoRelated: '如果你其实想问“{title}”，告诉我我马上切换。'
-        },
-        es: {
-          openers: ['Aquí va la versión corta.', 'Buena pregunta, esto es lo esencial.', 'Te lo resumo rápido.', 'Esta parte se pregunta mucho, aquí la tienes.'],
-          keyPointLabels: ['Puntos clave', 'Lo más importante', 'De un vistazo'],
-          closers: ['¿Quieres más detalle de alguno de estos puntos?', 'Pregunta lo que quieras profundizar.', 'Puedo ampliar cualquier punto.'],
-          alsoRelated: 'Si en realidad querías saber de {title}, dímelo y cambio de tema.'
-        }
-      };
-
-      return copy[lang] || copy.en;
-    }
-
     composeEntryResponse(matches, lang, context = {}) {
+      const lead = matches[0]?.entry;
+      if (!lead) return { handled: false };
+      const entries = [lead];
+      const mode = context.mode || 'short';
+      const curated = this.portfolioEvidenceReply(lead.id, '', lang, mode);
+      if (curated) return { ...curated, handled: true, entries };
+
       const copy = this.getCopy(lang);
-      const composer = this.getComposerCopy(lang);
-      const entries = matches.map((item) => item.entry);
-      const probabilities = this.softmax(matches.map((item) => item.score));
-      const confidence = probabilities[0] || 0;
-      const lead = entries[0];
-      const support = entries.slice(1, 3);
-      const mode = context.mode || 'normal';
-      const factPool = this.unique([
-        ...(lead.facts || []),
-        ...support.flatMap((entry) => entry.facts || [])
-      ]);
-      const factCount = mode === 'detailed' ? 4 : (mode === 'short' ? 2 : 2 + (Math.random() < 0.5 ? 1 : 0));
-      const facts = this.sampleFacts(factPool, factCount);
-
-      const useLongSummary = mode !== 'short' && (confidence >= 0.5 || Math.random() < 0.5);
-      const summary = useLongSummary
-        ? (lead.summary_long || lead.summary_short)
-        : (lead.summary_short || lead.summary_long);
-
-      const lines = [];
-      lines.push(`**${lead.title}**`);
-      lines.push('');
-      if (mode !== 'short') {
-        lines.push(this.pickVariant(`opener:${lang}`, composer.openers));
-        lines.push('');
-      }
-      lines.push(summary);
-
-      if (facts.length) {
-        lines.push('');
-        lines.push(`**${this.pickVariant(`keyLabel:${lang}`, composer.keyPointLabels)}**`);
-        facts.forEach((fact) => lines.push(`- ${fact}`));
+      if (lang !== 'en') {
+        if (!lead.url) return { handled: false };
+        const open = {
+          'zh-TW': '我未搵到直接回答呢條問題嘅資料。你可以睇呢個相關部分。',
+          'zh-CN': '我没找到能直接回答这个问题的资料。你可以查看这个相关部分。',
+          es: 'No encontré datos que respondan directamente. Puedes consultar esta sección relacionada.'
+        };
+        return {
+          handled: true,
+          unanswered: true,
+          text: open[lang] || copy.noMatch,
+          actions: [{ text: copy.openSection, link: lead.url }],
+          suggestions: this.buildSuggestions(entries, lang, context),
+          entries
+        };
       }
 
-      // When the runner-up interpretation is nearly as likely, say so instead of
-      // silently guessing — the probability gap decides whether to mention it.
-      const runnerUp = entries[1];
-      if (runnerUp && probabilities[1] >= confidence * 0.72 && runnerUp.topic !== lead.topic) {
-        lines.push('');
-        lines.push(composer.alsoRelated.replace('{title}', runnerUp.title));
+      const summary = lead.summary_short || lead.summary_long || lead.title;
+      const lines = [summary];
+      if (mode === 'detailed') {
+        const terms = this.tokenize(context.query || '').filter(term => !this.getStopwords().has(term));
+        const facts = this.unique(lead.facts || [])
+          .filter(fact => !this.normalize(summary).includes(this.normalize(fact)))
+          .map(fact => ({ fact, hits: terms.filter(term => this.tokenize(fact).includes(term)).length }))
+          .sort((a, b) => b.hits - a.hits)
+          .slice(0, 3);
+        if (facts.length) lines.push('', ...facts.map(({ fact }) => '- ' + fact));
+        else if (lead.summary_long && lead.summary_long !== summary) lines[0] = lead.summary_long;
       }
-
-      if (context.currentSectionId && lead.section === context.currentSectionId) {
-        lines.push('');
-        lines.push(copy.basedOnCurrentSection);
-      } else if (lead.page === context.currentPage) {
-        lines.push('');
-        lines.push(copy.basedOnCurrentPage);
-      }
-
-      if (mode !== 'short') {
-        lines.push('');
-        lines.push(this.pickVariant(`closer:${lang}`, composer.closers));
-      }
-
       return {
         handled: true,
         text: lines.join('\n'),
         actions: this.buildActions(entries, lang),
         suggestions: this.buildSuggestions(entries, lang, context),
-        confidence,
+        confidence: this.softmax(matches.map(item => item.score))[0] || 0,
+        topic: lead.id,
         entries
       };
     }
@@ -1536,10 +1525,7 @@
       const norm = this.normalize(message);
       if (!norm || this.isSmallTalk(norm) || this.isUtilityQuery(norm)) return null;
 
-      const detectedMode = this.detectMode(norm);
-      const mode = detectedMode !== 'normal'
-        ? detectedMode
-        : (requestedMode === 'short' || requestedMode === 'detailed' ? requestedMode : 'normal');
+      const mode = this.answerMode(message, requestedMode);
       const summaryIntent = this.detectSummaryIntent(norm);
       const sectionFocusIntent = this.detectSectionFocusIntent(norm);
       const directIntent = this.detectDirectIntent(norm);
@@ -1612,7 +1598,7 @@
       }
 
       const context = {
-        mode,
+        mode, query: norm,
         summaryIntent,
         currentPage,
         currentSectionId,

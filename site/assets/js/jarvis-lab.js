@@ -2546,18 +2546,20 @@ const handleRuleInterrupt = async (question, { allowRemote = false } = {}) => {
 
   let answer = response.answer;
   let assisted = false;
-  if (allowRemote && response.unhandled && typeof window.JasonAiFallback?.answer === 'function') {
+  const fallback = window.JasonAiFallback;
+  if (allowRemote && response.unhandled && fallback?.enabled) {
     setOrbState('thinking');
     orb.setSpeaking(false);
     let reply;
     try {
-      reply = await window.JasonAiFallback.answer(question, { lang: state.language, page: 'jase' });
+      reply = await fallback.answer(question, { lang: state.language, page: 'jase' });
     } catch (_) {
       reply = null;
     }
     if (token !== state.nodeToken) return;
-    if (typeof reply === 'string' && reply.trim()) {
-      answer = `${ui('aiAssistedReply')} ${reply.trim()}`;
+    if (reply) {
+      answer = ui('aiAssistedReply') + ' ' + reply.text;
+      setQuestionEvidence({ sources: reply.sources.map(source => ({ text: source.label, link: source.href })) });
       assisted = true;
     }
   }
@@ -2700,9 +2702,20 @@ const topicChapters = { aws_hackathon: 'aws-project', sf_supply_chain: 'sf', fyp
 const detailChapters = { handselFunding: 'ideation', sfProcurement: 'procurement' };
 
 const setQuestionEvidence = (reply) => {
-  const link = reply?.source;
-  setHidden(elements.questionEvidence, !link);
-  if (link) elements.questionEvidence.href = link;
+  const sources = reply?.sources || (reply?.source ? [{ link: reply.source, text: ui('openEvidence') }] : []);
+  const links = sources.filter(source => source.link).map(source => {
+    const link = document.createElement('a');
+    link.className = 'return-action';
+    link.href = source.link;
+    link.textContent = source.text || ui('openEvidence');
+    if (source.external) {
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    }
+    return link;
+  });
+  elements.questionEvidence.replaceChildren(...links);
+  setHidden(elements.questionEvidence, !links.length);
 };
 
 const getBasicAssistantResponse = (question) => {
@@ -2716,10 +2729,10 @@ const getBasicAssistantResponse = (question) => {
   const previousTopic = basicAssistant.lastTopic || chapterTopics[state.nodeId];
   const verified = basicAssistant.engine?.verifiedPortfolioReply(question, state.language, previousTopic);
   if (verified) return {
-    answer: verified.text,
-    target: detailChapters[verified.detail] || topicChapters[verified.topic] || findIntent(question),
+    answer: cleanAssistantText(verified.text),
+    target: verified.topic && !verified.comparedTopics ? detailChapters[verified.detail] || topicChapters[verified.topic] || findIntent(question) : null,
     topic: verified.topic,
-    source: verified.actions[0]?.link,
+    sources: verified.actions,
     verified: true
   };
   if (/\b(?:fly (?:a|an) (?:plane|aircraft)|pilot licen[cs]e|would jason fit|job offer)\b/i.test(question)) {
@@ -2759,7 +2772,7 @@ const getBasicAssistantResponse = (question) => {
     return { answer: composeHybridAnswer(question, target), target, source: story.nodes[target].card.link };
   }
   if (response?.handled && response.text) {
-    return { answer: cleanAssistantText(response.text), target };
+    return { answer: cleanAssistantText(response.text), target, topic: response.topic, sources: response.actions, unhandled: response.unanswered };
   }
   return {
     answer: target ? composeHybridAnswer(question, target) : ui('unknown'),
@@ -2905,7 +2918,9 @@ const handleInterrupt = async (query) => {
     handleAliveInterrupt(normalized);
     return;
   }
-  await handleRuleInterrupt(normalized, { allowRemote: true });
+  const detailed = window.JasonRuntimePrefs?.botMode === 'detailed'
+    && basicAssistant.engine?.answerMode(normalized, 'short') === 'detailed';
+  await handleRuleInterrupt(normalized, { allowRemote: detailed });
 };
 
 const returnToStory = () => {

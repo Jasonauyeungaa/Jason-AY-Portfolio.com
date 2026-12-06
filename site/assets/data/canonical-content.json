@@ -1,9 +1,9 @@
 {
   "_meta": {
-    "version": "2026-12-04",
+    "version": "2026-12-05",
     "description": "Public portfolio content aligned to Jason’s 2027 CV.",
     "languages": ["en", "zh-TW", "zh-CN", "es"],
-    "last_updated": "2026-12-04"
+    "last_updated": "2026-12-05"
   },
 
   "profile": {
@@ -33,7 +33,7 @@
         "dates": "Nov 2026 – Present",
         "meta": "",
         "bullets": [
-          "I design and develop solutions across the company’s projects and help run the startup with the team."
+          "Jason designs and develops solutions across the company’s projects and helps run the startup with the team."
         ],
         "tags": [
           "Solution design",
@@ -45,7 +45,7 @@
         "dates": "2026 年 11 月至今",
         "meta": "",
         "bullets": [
-          "我負責公司唔同項目嘅方案設計同開發，亦同團隊一齊處理初創公司嘅日常營運。"
+          "Jason 負責公司唔同項目嘅方案設計同開發，亦同團隊一齊處理初創公司嘅日常營運。"
         ],
         "tags": [
           "Solution design",
@@ -57,7 +57,7 @@
         "dates": "2026 年 11 月至今",
         "meta": "",
         "bullets": [
-          "我负责公司不同项目的方案设计和开发，并与团队一起支持初创公司的日常运营。"
+          "Jason 负责公司不同项目的方案设计和开发，并与团队一起支持初创公司的日常运营。"
         ],
         "tags": [
           "Solution design",
@@ -69,7 +69,7 @@
         "dates": "Nov. 2026 – actualidad",
         "meta": "",
         "bullets": [
-          "Diseño y desarrollo soluciones para distintos proyectos de la empresa y colaboro con el equipo en la gestión diaria de la startup."
+          "Jason diseña y desarrolla soluciones para distintos proyectos de la empresa y colabora con el equipo en la gestión diaria de la startup."
         ],
         "tags": [
           "Solution design",
@@ -490,7 +490,6 @@
         "en": {
           "role": "BEng in Industrial Engineering and Engineering Management",
           "dates": "2023 - Jan 2027 (expected)",
-          "meta": "Big Data Technology minor study",
           "bullets": [
             "Relevant coursework: Deep Learning for Decision Analytics, Generative AI and LLMs for Operations Research, Data-Driven Optimization, Demand and Supply Analytics, Routing and Fleet Management, and System Simulation."
           ]
@@ -498,7 +497,6 @@
         "zh-TW": {
           "role": "工業工程及工程管理工學士",
           "dates": "2023年至2027年1月（預計）",
-          "meta": "大數據科技副修課程",
           "bullets": [
             "相關課程包括決策分析深度學習、運籌學的生成式 AI 與大型語言模型、數據驅動優化、供求分析、路線與車隊管理，以及系統模擬。"
           ]
@@ -506,7 +504,6 @@
         "zh-CN": {
           "role": "工业工程及工程管理工学学士",
           "dates": "2023年至2027年1月（预计）",
-          "meta": "大数据技术辅修课程",
           "bullets": [
             "相关课程包括决策分析深度学习、运筹学的生成式 AI 与大型语言模型、数据驱动优化、供需分析、路线与车队管理，以及系统仿真。"
           ]
@@ -514,7 +511,6 @@
         "es": {
           "role": "Licenciatura en Ingeniería Industrial y Gestión de Ingeniería",
           "dates": "2023 - ene 2027 (previsto)",
-          "meta": "Estudios complementarios en Tecnología de Big Data",
           "bullets": [
             "Cursos relevantes: aprendizaje profundo para análisis de decisiones, IA generativa y LLM para investigación operativa, optimización basada en datos, análisis de oferta y demanda, rutas y gestión de flotas, y simulación de sistemas."
           ]

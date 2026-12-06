@@ -1,19 +1,20 @@
-// Jason Bot — practical portfolio agent with verified retrieval and local sessions
+// Jason Dot — practical portfolio agent with verified retrieval and local sessions
 (() => {
   const MAX_SESSIONS = 5;
   const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+  const ACTIVE_SESSION_KEY = 'dot-active-session';
 
   // ---- State ----
   let sessions = [];
   let activeId = null;
   const sessionEngines = new Map();
-  let aliveWorker = null;
-  let aliveLoad = null;
-  let aliveMode = null;
-  let aliveRequestId = 0;
-  const alivePending = new Map();
+  const conversations = new Map();
   const pendingReplies = new Set();
+  const visibleProgress = new Set();
   const verifiedIntentLastPick = new Map();
+  let completions;
+  let renderedSession = null;
+  let renderedHistory = [];
 
   // ---- DOM ----
   const $ = (sel) => document.querySelector(sel);
@@ -37,17 +38,10 @@
     chatMessages: $('#jbChatMessages'),
     chatInput: $('#jbChatInput'),
     chatSend: $('#jbChatSend'),
+    promptQuestion: $('#jbPromptQuestion'),
     quickChips: $('#jbQuickChips'),
     main: $('#jbMain'),
-    modeButtons: $$('.jb-mode-switch [data-bot-mode]'),
-    contactSheet: $('#jbContactSheet'),
-    contactForm: $('#jbContactForm'),
-    contactReview: $('#jbContactReview'),
-    contactPreview: $('#jbContactPreview'),
-    contactPreviewBody: $('#jbContactPreviewBody'),
-    contactEdit: $('#jbContactEdit'),
-    contactSend: $('#jbContactSend'),
-    contactStatus: $('#jbContactStatus')
+    modeButtons: $$('.jb-mode-switch [data-bot-mode]')
   };
 
   const narrowLayout = window.matchMedia('(max-width: 768px)');
@@ -105,22 +99,29 @@
 
   function saveSessions(changedId = activeId) {
     if (!window.JPStore) return;
-    // Cap at MAX_SESSIONS
-    if (sessions.length > MAX_SESSIONS) {
-      sessions = sessions.slice(-MAX_SESSIONS);
-    }
     const active = sessions.find(s => s.id === changedId);
     if (active) active.updatedAt = Date.now();
-    // Storage full — drop oldest sessions until the write fits (keep at least the newest)
-    const storedSessions = () => sessions.map(session => ({
+    const storedSessions = sessions.map(session => ({
       ...session, messages: session.messages.filter(message => !message.privateTurn)
-    })).filter(session => session.messages.length);
-    while (!window.JPStore.set('sessions', storedSessions()) && sessions.length > 1) {
-      sessions.shift();
+    })).filter(session => session.messages.length).slice(-MAX_SESSIONS);
+    while (!window.JPStore.set('sessions', storedSessions) && storedSessions.length > 1) {
+      storedSessions.shift();
     }
-    for (const id of sessionEngines.keys()) {
-      if (!sessions.some(session => session.id === id)) sessionEngines.delete(id);
+    const storedIds = new Set(storedSessions.map(session => session.id));
+    sessions = sessions.filter(session => session.id === activeId || pendingReplies.has(session.id) || storedIds.has(session.id));
+    for (const map of [sessionEngines, conversations]) {
+      for (const id of map.keys()) {
+        if (!sessions.some(session => session.id === id)) map.delete(id);
+      }
     }
+  }
+
+  function selectSession(id) {
+    if (id !== activeId) window.JasonDotContact?.reset();
+    activeId = id;
+    const storage = { storage: 'session' };
+    if (id) window.JPStore?.set(ACTIVE_SESSION_KEY, id, storage);
+    else window.JPStore?.remove(ACTIVE_SESSION_KEY, storage);
   }
 
   function createSession(title = 'New Chat') {
@@ -220,13 +221,7 @@
     return null;
   }
 
-  function getVerifiedComparisonResponse(message, lang) {
-    const norm = normalizeVerifiedQuery(message);
-    const asksCompare = /(compare|comparison|difference|versus|\bvs\b|比較|比较|對比|对比|comparar|diferencia)/.test(norm);
-    const hasHaeco = /(haeco|港機|港机)/.test(norm);
-    const hasSf = /(sf supply|sfdsc|順豐|顺丰|供應鏈|供应链|\bsf\b)/.test(norm);
-    if (!asksCompare || !hasHaeco || !hasSf) return null;
-
+  function getHaecoSfComparison(lang, mode) {
     const comparisons = {
       en: {
         summary: "Here is how Jason’s completed HAECO co-op compares with his ongoing Digital Intelligence work at SF Supply Chain.",
@@ -292,7 +287,12 @@
     const copy = comparisons[lang] || comparisons.en;
     return {
       text: copy.summary,
-      comparison: { title: copy.title, columns: copy.columns, rows: copy.rows },
+      topic: 'portfolio_comparison',
+      comparison: {
+        title: copy.title,
+        columns: copy.columns,
+        rows: mode === 'detailed' ? copy.rows : copy.rows.filter((_, index) => [0, 4, 5].includes(index))
+      },
       suggestions: [
         { display: copy.evidence[0], action: 'open-url', url: 'coop.html' },
         { display: copy.evidence[1], action: 'open-url', url: 'sf-supply-chain.html' }
@@ -354,8 +354,8 @@
     const copy = {
       en: {
         jase: [
-          'JASE stands for Jason Adaptive Story Engine. It is the guided, story-led way to explore Jason’s verified portfolio; Jason Bot is the open question-and-answer assistant.',
-          'Jason Adaptive Story Engine is the full name of JASE. Choose it for a guided portfolio route, while Jason Bot is better for direct questions and comparisons.'
+          'JASE stands for Jason Adaptive Story Engine. It is the guided, story-led way to explore Jason’s verified portfolio; Jason Dot is the open question-and-answer assistant.',
+          'Jason Adaptive Story Engine is the full name of JASE. Choose it for a guided portfolio route, while Jason Dot is better for direct questions and comparisons.'
         ],
         best: [
           "Start with the HAECO Bay Management System if you want an example of resource planning under constraints. It was a prototype for an aircraft maintenance facility with 23 bays.",
@@ -363,42 +363,42 @@
           "For an example with a live team demo, see the HAECO prototype. The team presented it after a 14-day build and won the 2025 AWS AI Hackathon Hong Kong Grand Prize."
         ],
         built: 'Jason’s most visible build is the HAECO Bay Management System prototype. He also built a multi-agent FYP pipeline for inventory decisions and co-created SF’s interactive JavaScript AI-training experience.',
-        haeco: 'At HAECO, Jason was a Technology Innovation Co-op Intern in the Transformation & Technology Department from Sep 2025 to Jan 2026. He planned the first internal Techathon, supported stakeholder and Lean Excellence work, and represented HAECO in the winning AWS AI Hackathon team.',
+        haeco: 'At HAECO, Jason was a Technology Innovation Co-op Intern in the Transformation & Technology Department from Sep 2025 to Jan 2026. He prepared the framework and materials for HAECO’s first internal Techathon, supported stakeholder and Lean Excellence work, and represented HAECO in the winning AWS AI Hackathon team.',
         hackathon: "Jason contributed to a web prototype for aircraft maintenance allocation at HAECO’s 23-bay facility. He worked on constraint-based allocation, cost reporting, utilization dashboards and data exports. The team won the AWS AI Hackathon Hong Kong 2025 Grand Prize in a field of 130+ teams.",
-        leadership: 'Jason’s leadership evidence includes planning HAECO’s first internal Techathon, serving as MC for Lean Day, leading the hackathon demo and visual story, and co-designing SF’s AI-adoption training experience.',
+        leadership: 'Jason’s leadership evidence includes preparing the framework and materials for HAECO’s first internal Techathon, serving as MC for Lean Day, leading the hackathon demo and visual story, and co-designing SF’s AI-adoption training experience.',
         skills: 'Jason’s verified skill groups are AI engineering, programming and data, and operations analytics. Public examples include AI agents, multi-agent systems, RAG, MCP, Python, R, SQL, JavaScript, Docker, optimisation, simulation and inventory control.',
         profile: "Jason is a final-year Industrial Engineering and Engineering Management student at HKUST, with expected graduation in January 2027. His work includes a maintenance planning prototype, internal AI tools, inventory analysis and campus IT support."
       },
       'zh-TW': {
-        jase: ['JASE 全名係 Jason Adaptive Story Engine，係用故事路線帶你睇 Jason 已核實作品嘅導覽；Jason Bot 就負責自由問答同比較。', 'JASE 即係 Jason Adaptive Story Engine。想有人按目的帶住睇就用 JASE；想直接問經驗、項目或技能就用 Jason Bot。'],
+        jase: ['JASE 全名係 Jason Adaptive Story Engine，係用故事路線帶你睇 Jason 已核實作品嘅導覽；Jason Dot 就負責自由問答同比較。', 'JASE 即係 Jason Adaptive Story Engine。想有人按目的帶住睇就用 JASE；想直接問經驗、項目或技能就用 Jason Dot。'],
         best: [
           "想睇資源規劃，可以先睇 HAECO Bay Management System。團隊為設有 23 個機位嘅飛機維修設施開發原型。",
           "飛機機位規劃原型展示團隊點樣按維修限制分配機位，並提供成本報告同使用率儀表板。",
           "想睇團隊示範，可以睇 HAECO 原型。團隊開發咗 14 日後展示原型，並獲 2025 年 AWS AI Hackathon 香港總冠軍。"
         ],
         built: 'Jason 最具體嘅 build 係 HAECO 機位管理系統原型；另外亦建立庫存決策 multi-agent FYP pipeline，同 Melvin 共同製作 SF 互動 JavaScript AI 培訓體驗。',
-        haeco: 'Jason 喺 2025 年 9 月至 2026 年 1 月擔任 HAECO 轉型及科技部 Technology Innovation Co-op Intern，規劃首個內部 Techathon、協調持份者及 Lean Excellence 工作，並代表 HAECO 參加及贏得 AWS AI Hackathon 香港 2025。',
+        haeco: 'Jason 喺 2025 年 9 月至 2026 年 1 月擔任 HAECO 轉型及科技部 Technology Innovation Co-op Intern，為首個內部 Techathon 準備框架同材料、協調持份者及 Lean Excellence 工作，並代表 HAECO 參加及贏得 AWS AI Hackathon 香港 2025。',
         hackathon: "Jason 參與開發 HAECO 23 個飛機維修機位嘅分配原型，負責部分限制條件分配功能、成本報告、使用率儀表板同資料匯出。團隊喺有 130 多隊參加嘅 2025 AWS AI Hackathon 香港賽事奪得總冠軍。",
         leadership: 'Jason 嘅領導力證據包括準備 HAECO 首屆內部 Techathon 嘅框架同材料、擔任 Lean Day 司儀、主導 hackathon demo 同視覺敘事，以及共同設計 SF AI 應用培訓。',
         skills: 'Jason 已公開核實嘅能力分為 AI engineering、programming & data 同 operations analytics，包括 AI agents、multi-agent systems、RAG、MCP、Python、R、SQL、JavaScript、Docker、優化、模擬同庫存控制。',
         profile: "Jason 就讀香港科技大學工業工程及工程管理，預計 2027 年 1 月畢業。佢嘅工作包括維修規劃原型、內部 AI 工具、庫存分析同校園 IT 支援。"
       },
       'zh-CN': {
-        jase: ['JASE 全名是 Jason Adaptive Story Engine，是按故事路线介绍 Jason 已核实作品的导览；Jason Bot 则负责自由问答和比较。', 'JASE 就是 Jason Adaptive Story Engine。需要按目的引导浏览可使用 JASE；需要直接询问经历、项目或技能可使用 Jason Bot。'],
+        jase: ['JASE 全名是 Jason Adaptive Story Engine，是按故事路线介绍 Jason 已核实作品的导览；Jason Dot 则负责自由问答和比较。', 'JASE 就是 Jason Adaptive Story Engine。需要按目的引导浏览可使用 JASE；需要直接询问经历、项目或技能可使用 Jason Dot。'],
         best: [
           "如想了解约束条件下的资源规划，可以先看 HAECO Bay Management System。这是适用于 23 个机位的飞机维修规划原型。",
           "机位规划原型展示团队如何按维修约束分配机位，并提供成本报告和利用率看板。",
           "如想查看团队演示，可以打开 HAECO 原型案例。团队开发 14 天后展示原型，并获得 2025 年 AWS AI Hackathon 香港总冠军。"
         ],
         built: 'Jason 最具代表性的开发成果是 HAECO 机位管理系统原型；此外还建立库存决策 multi-agent 毕业项目管道，并与 Melvin 共同制作 SF 互动 JavaScript AI 培训体验。',
-        haeco: 'Jason 于 2025 年 9 月至 2026 年 1 月担任 HAECO 转型及科技部 Technology Innovation Co-op Intern，规划首个内部 Techathon、协调相关人员及 Lean Excellence 工作，并代表 HAECO 参加及赢得 AWS AI Hackathon 香港 2025。',
+        haeco: 'Jason 于 2025 年 9 月至 2026 年 1 月担任 HAECO 转型及科技部 Technology Innovation Co-op Intern，为首届内部 Techathon 准备框架和材料、协调相关人员及 Lean Excellence 工作，并代表 HAECO 参加及赢得 AWS AI Hackathon 香港 2025。',
         hackathon: "Jason 参与开发用于 HAECO 23 个飞机维修机位的分配原型，负责部分约束分配、成本报告、利用率看板和数据导出功能。团队在有 130 多支队伍参赛的 2025 AWS AI Hackathon 香港赛区获得总冠军。",
         leadership: 'Jason 的领导力证据包括准备 HAECO 首届内部 Techathon 的框架和材料、担任 Lean Day 司仪、主导黑客松演示和视觉叙事，以及共同设计 SF AI 应用培训。',
         skills: 'Jason 已公开核实的能力分为 AI 工程、编程与数据和运营分析，包括 AI agents、multi-agent systems、RAG、MCP、Python、R、SQL、JavaScript、Docker、优化、模拟和库存控制。',
         profile: "Jason 就读于香港科技大学工业工程及工程管理专业，预计 2027 年 1 月毕业。他的工作包括维修规划原型、内部 AI 工具、库存分析和校园 IT 支持。"
       },
       es: {
-        jase: ['JASE significa Jason Adaptive Story Engine. Es la visita guiada por la historia verificada de Jason; Jason Bot sirve para preguntas abiertas y comparaciones.', 'El nombre completo de JASE es Jason Adaptive Story Engine. Úsalo para una ruta guiada y usa Jason Bot cuando quieras preguntar directamente por experiencias, proyectos o habilidades.'],
+        jase: ['JASE significa Jason Adaptive Story Engine. Es la visita guiada por la historia verificada de Jason; Jason Dot sirve para preguntas abiertas y comparaciones.', 'El nombre completo de JASE es Jason Adaptive Story Engine. Úsalo para una ruta guiada y usa Jason Dot cuando quieras preguntar directamente por experiencias, proyectos o habilidades.'],
         best: [
           "Para un ejemplo de planificación con restricciones, consulta el Bay Management System de HAECO. Fue un prototipo para una instalación con 23 puestos de mantenimiento.",
           "El proyecto de planificación de puestos muestra cómo el equipo convirtió las restricciones de mantenimiento en asignaciones, informes de costes y paneles de utilización.",
@@ -407,7 +407,7 @@
         built: 'La creación más visible de Jason es el prototipo Bay Management System de HAECO. También desarrolló un pipeline multiagente para decisiones de inventario y codiseñó la experiencia JavaScript de capacitación de IA de SF.',
         haeco: 'Jason fue practicante Co-op de Innovación Tecnológica en Transformación y Tecnología de HAECO entre sep 2025 y ene 2026. Preparó el marco y los materiales del primer Techathon interno, apoyó el trabajo con participantes y Lean Excellence, y representó a HAECO en el equipo ganador del AWS AI Hackathon.',
         hackathon: "Jason contribuyó al prototipo web para asignar aeronaves a las 23 bahías de mantenimiento de HAECO. Trabajó en la asignación con restricciones, los informes de costes, los paneles de utilización y la exportación de datos. Su equipo ganó el Gran Premio del AWS AI Hackathon Hong Kong 2025, con más de 130 equipos participantes.",
-        leadership: 'Las pruebas de liderazgo de Jason incluyen planificar el primer Techathon interno de HAECO, ejercer de MC en Lean Day, liderar la demo y la narrativa del hackathon y codiseñar la capacitación de adopción de IA de SF.',
+        leadership: 'Las pruebas de liderazgo de Jason incluyen preparar el marco y los materiales del primer Techathon interno de HAECO, ejercer de MC en Lean Day, liderar la demo y la narrativa del hackathon y codiseñar la capacitación de adopción de IA de SF.',
         skills: 'Las competencias verificadas de Jason se agrupan en ingeniería de IA, programación y datos, y analítica de operaciones. Incluyen agentes de IA, sistemas multiagente, RAG, MCP, Python, R, SQL, JavaScript, Docker, optimización, simulación e inventario.',
         profile: "Jason cursa el último año de Ingeniería Industrial y Gestión de Ingeniería en HKUST y prevé graduarse en enero de 2027. Ha trabajado en un prototipo de planificación de mantenimiento, herramientas internas de IA, análisis de inventario y soporte informático."
       }
@@ -439,20 +439,22 @@
     };
   }
 
-  function asChatReply(reply, lang) {
+  function asChatReply(reply, lang, previous) {
     if (!reply) return null;
+    const guide = window.JasonDotGuide;
+    reply = guide?.continueReply(reply, lang, previous) || reply;
     const sources = (reply.actions || [])
       .filter(action => action?.link)
-      .map(action => ({ display: action.text, action: 'open-url', url: action.link, external: action.external === true }));
+      .map(action => ({ display: guide?.sourceLabel(action.link, action.text, lang) || action.text, action: 'open-url', url: action.link, external: action.external === true }));
     return {
       text: reply.text, suggestions: [...sources, ...(reply.suggestions || [])].slice(0, 5),
-      lang, topic: reply.topic || '', verified: reply.verified === true, unanswered: reply.unanswered === true
+      lang, topic: reply.topic || '', verified: reply.verified === true, unanswered: reply.unanswered === true,
+      followUp: reply.followUp, coveredDetails: reply.coveredDetails, readDetails: reply.readDetails
     };
   }
 
   // Unified response — delegates to the same assistant.js pipeline the float chat uses
-  function getBotResponse(userMessage, sessionId) {
-    const lang = window.JasonRuntimePrefs?.language || 'en';
+  function getBotResponse(userMessage, sessionId, lang, mode) {
     const unavailable = () => ({
       text: window.JasonI18n?.translate?.('jb.replyUnavailable') || 'Something went wrong. Please try again.',
       suggestions: [],
@@ -464,13 +466,13 @@
       return unavailable();
     }
     try {
-      const comparisonResponse = getVerifiedComparisonResponse(userMessage, lang);
-      if (comparisonResponse) return comparisonResponse;
       const engine = getSessionEngine(sessionId);
       const session = sessions.find(item => item.id === sessionId);
-      const previous = session?.messages.at(-2);
-      const contextualReply = engine?.verifiedPortfolioReply(userMessage, lang, previous?.topic);
-      if (contextualReply) return asChatReply(contextualReply, lang);
+      const previous = session?.messages.slice(-5, -1).findLast(message => message.sender === 'assistant' && message.topic && !message.privateTurn);
+      const contextualReply = engine?.verifiedPortfolioReply(userMessage, lang, previous?.topic, mode);
+      const compared = contextualReply?.comparedTopics;
+      if (compared?.length === 2 && compared.includes('haeco') && compared.includes('sf_supply_chain')) return getHaecoSfComparison(lang, mode);
+      if (contextualReply) return asChatReply(contextualReply, lang, previous);
       const careerReply = asChatReply(ai.getDirectCareerReply?.(userMessage, lang), lang);
       if (careerReply) return careerReply;
       const verifiedResponse = getVerifiedPortfolioResponse(userMessage, lang);
@@ -498,107 +500,16 @@
         message: userMessage,
         lang,
         currentPage: 'jasonbot.html',
-        requestedMode: ai.responseMode === 'detailed' ? 'detailed' : 'short'
+        requestedMode: mode
       });
       if (knowledgeResponse?.handled && knowledgeResponse.text) {
         return asChatReply(knowledgeResponse, lang);
       }
-      const response = ai.generateResponse(userMessage, '', engine) || ai.buildClarificationResponse();
-      return {
-        text: response.text,
-        suggestions: asChatReply(response, lang)?.suggestions || [],
-        unanswered: response?.unanswered === true,
-        lang
-      };
+      const response = ai.generateResponse(userMessage, '', engine, { lang, mode }) || ai.buildClarificationResponse();
+      return asChatReply(response, lang);
     } catch (e) {
       return unavailable();
     }
-  }
-
-  function getAlivePreference() {
-    const prefs = window.JPStore?.get?.('jase-prefs', {}, { storage: 'local' }) || {};
-    return prefs.aliveEnabled && ['alive', 'advanced', 'deep'].includes(prefs.aliveMode) ? 'alive' : null;
-  }
-
-  function ensureAliveWorker() {
-    if (aliveWorker && aliveMode === 'alive' && aliveLoad) return aliveLoad;
-    aliveWorker?.terminate();
-    aliveMode = 'alive';
-    aliveWorker = new Worker('assets/js/jarvis-alive-worker.js?v=20260717canonical8', { type: 'module', name: 'jase-chat-alive' });
-    aliveLoad = new Promise((resolve, reject) => {
-      const onMessage = (event) => {
-        const message = event.data || {};
-        if (message.type === 'ready') resolve();
-        if (message.type === 'error' && message.stage === 'load') reject(new Error(message.message));
-        if (message.requestId && alivePending.has(message.requestId)) {
-          if (message.type === 'complete') {
-            alivePending.get(message.requestId).resolve(String(message.text || '').trim());
-            alivePending.delete(message.requestId);
-          } else if (message.type === 'error') {
-            alivePending.get(message.requestId).reject(new Error(message.message));
-            alivePending.delete(message.requestId);
-          }
-        }
-      };
-      aliveWorker.addEventListener('message', onMessage);
-      aliveWorker.addEventListener('error', () => reject(new Error('Enhanced answer mode could not start.')), { once: true });
-      aliveWorker.postMessage({ type: 'load' });
-    });
-    return aliveLoad;
-  }
-
-  async function enhanceWithAlive(question, verifiedAnswer, lang) {
-    const mode = getAlivePreference();
-    if (!mode || !verifiedAnswer) return null;
-    await ensureAliveWorker();
-    const languageRules = {
-      en: 'Use concise natural English.',
-      'zh-TW': '用自然香港廣東話繁體中文。',
-      'zh-CN': '使用简洁自然的简体中文。',
-      es: 'Usa español natural y conciso.'
-    };
-    const requestId = ++aliveRequestId;
-    const result = new Promise((resolve, reject) => alivePending.set(requestId, { resolve, reject }));
-    aliveWorker.postMessage({
-      type: 'generate',
-      requestId,
-      messages: [
-        {
-          role: 'system',
-          content: `You are Jason Bot, Jason's portfolio agent. ${languageRules[lang] || languageRules.en} Rewrite only the verified answer below so it sounds natural. Keep every fact unchanged. Add no facts, dates, claims, links or advice. Return only the rewritten answer.`
-        },
-        { role: 'user', content: `Question: ${question}\n\nVERIFIED ANSWER:\n${verifiedAnswer}` }
-      ]
-    });
-    return result;
-  }
-
-  function replaceAssistantMessage(sessionId, message, enhancedText) {
-    const session = sessions.find((item) => item.id === sessionId);
-    if (!session || !session.messages.includes(message) || !enhancedText || enhancedText === message.text) return;
-    const originalText = message.text;
-
-    const candidate = String(enhancedText)
-      .replace(/<think>[\s\S]*?<\/think>/gi, '')
-      .replace(/<\/?(?:analysis|final|assistant|system|user)>/gi, '')
-      .replace(/[*_]{1,3}/g, '')
-      .trim();
-    if (!candidate) return;
-
-    // Alive Mode may improve tone, but it must never expand the verified facts.
-    const numberTokens = (value) => String(value).match(/\d+(?:[.,]\d+)?/g) || [];
-    const verifiedNumbers = new Set(numberTokens(originalText));
-    const introducesNumber = numberTokens(candidate).some((token) => !verifiedNumbers.has(token));
-    const minimumLength = Math.floor(String(originalText).length * 0.65);
-    const maximumLength = Math.max(
-      Math.ceil(String(originalText).length * 1.2),
-      String(originalText).length + 42
-    );
-    if (introducesNumber || candidate.length < minimumLength || candidate.length > maximumLength) return;
-
-    message.text = candidate;
-    saveSessions(sessionId);
-    if (activeId === sessionId) renderMessages({ scroll: 'preserve' });
   }
 
   // ---- Render ----
@@ -626,28 +537,58 @@
     const waiting = pendingReplies.has(activeId);
     dom.chatSend.disabled = waiting;
     dom.composer.dataset.activity = waiting ? 'waiting' : scroll === 'reply' ? 'replied' : 'idle';
-    log.innerHTML = history.map(m => {
+    const appendOnly = renderedSession === activeId && renderedHistory.length <= history.length
+      && renderedHistory.every((message, index) => message === history[index]);
+    if (appendOnly) log.querySelector('.jb-pending')?.remove();
+    else log.replaceChildren();
+    const fragment = document.createDocumentFragment();
+    let latest;
+    history.slice(appendOnly ? renderedHistory.length : 0).forEach(m => {
       const cls = m.sender === 'user' ? 'user' : (m.sender === 'system' ? 'system' : 'assistant');
       const comparison = m.sender === 'assistant' ? renderComparisonMatrix(m.comparison) : '';
-      return `<div class="jb-chat-msg ${cls}">${formatMsg(m.text)}${comparison}</div>`;
-    }).join('');
-    const messages = Array.from(log.children);
-    history.forEach((message, index) => {
-      const actions = renderSuggestions(message.suggestions);
-      if (actions) messages[index].after(actions);
+      latest = document.createElement('div');
+      latest.className = `jb-chat-msg ${cls}`;
+      latest.innerHTML = formatMsg(m.text) + comparison;
+      if (m.sender === 'assistant') {
+        const mark = document.createElement('span');
+        mark.className = 'dot-mark jb-reply-mark';
+        mark.setAttribute('aria-hidden', 'true');
+        latest.prepend(mark);
+      }
+      fragment.appendChild(latest);
+      const actions = renderSuggestions(m.suggestions);
+      if (actions) fragment.appendChild(actions);
+      if (m.followUp?.text && Array.isArray(m.followUp.choices)) {
+        const next = document.createElement('div');
+        next.className = 'dot-follow-up';
+        const question = document.createElement('p');
+        question.textContent = m.followUp.text;
+        next.appendChild(question);
+        const choices = renderSuggestions(m.followUp.choices);
+        if (choices) next.appendChild(choices);
+        fragment.appendChild(next);
+      }
     });
-    if (waiting) {
+    if (scroll === 'reply') latest?.classList.add('jb-just-arrived');
+    log.appendChild(fragment);
+    renderedSession = activeId;
+    renderedHistory = history.slice();
+    if (visibleProgress.has(activeId)) {
       const status = document.createElement('div');
       status.className = 'jb-chat-msg assistant jb-pending';
+      status.setAttribute('role', 'status');
       status.textContent = translate('jb.thinking', 'Checking the portfolio…');
       log.appendChild(status);
     }
-    const latest = messages.at(-1);
-    if (scroll === 'reply') latest?.classList.add('jb-just-arrived');
     if (scroll === 'preserve') log.scrollTop = previousTop;
     else if (scroll === 'reply' && latest?.offsetHeight > log.clientHeight * 0.85) {
       log.scrollTop += latest.getBoundingClientRect().top - log.getBoundingClientRect().top - 16;
     } else log.scrollTop = log.scrollHeight;
+  }
+
+  function followsLatestReply() {
+    const log = dom.chatMessages;
+    return log.scrollHeight - log.scrollTop - log.clientHeight < 64;
   }
 
   function renderSuggestions(suggestions) {
@@ -659,7 +600,8 @@
         const url = String(q.url || '');
         const local = /^(?:[a-z0-9-]+\.html)(?:#[\w-]+)?$/i.test(url);
         const programme = q.external && url === 'https://www.hkstp.org/en/programmes/ideation';
-        if (!local && !programme) return;
+        const email = url === window.JasonDotGuide?.emailHref;
+        if (!local && !programme && !email) return;
         const link = document.createElement('a');
         link.className = 'jb-msg-suggest-btn';
         link.href = url;
@@ -673,18 +615,19 @@
       }
       const btn = document.createElement('button');
       btn.className = 'jb-msg-suggest-btn';
+      if (q?.response) btn.classList.add('jb-guided-choice');
       btn.type = 'button';
       btn.textContent = typeof q === 'string' ? q : (q.display || q.response || q);
       btn.addEventListener('click', () => {
         if (q && typeof q === 'object' && q.action === 'open-contact') {
-          openContactCopilot();
+          window.JasonDot?.runEffect({ type: 'contact' }, { opener: btn });
           return;
         }
         if (q && typeof q === 'object' && q.action === 'open-search') {
-          document.getElementById('siteSearchToggle')?.click();
+          window.JasonPortfolioSearch?.open('', btn);
           return;
         }
-        sendMessage(btn.textContent);
+        sendMessage(q?.response || btn.textContent, btn.textContent);
       });
       wrap.appendChild(btn);
     });
@@ -701,30 +644,32 @@
     dom.chatEmpty.hidden = false;
     dom.chatActive.hidden = true;
     dom.chatMessages.replaceChildren();
+    renderedSession = null;
+    renderedHistory = [];
     dom.chatSend.disabled = false;
     dom.composer.dataset.activity = 'idle';
+    completions?.close();
     renderDynamicChips();
   }
 
   function renderDynamicChips() {
-    if (!dom.quickChips) return;
     const lang = window.JasonRuntimePrefs?.language || document.documentElement.lang || 'en';
-    const pools = {
-      en: ['Create a recruiter brief', 'Compare HAECO and SF', 'Preview Jason’s CV'],
-      'zh-TW': ['整一份招聘摘要', '比較 HAECO 同順豐', '預覽 Jason 嘅履歷'],
-      'zh-CN': ['生成招聘摘要', '比较 HAECO 和顺丰', '预览 Jason 的简历'],
-      es: ['Crear un resumen para reclutadores', 'Comparar HAECO y SF', 'Ver el CV de Jason']
-    };
-    dom.quickChips.innerHTML = (pools[lang] || pools.en).map(query =>
-      `<button class="jb-chip" type="button" data-query="${escHtml(query)}">${escHtml(query)}</button>`
-    ).join('');
+    const guide = window.JasonDotGuide?.intro(lang);
+    const choices = guide?.choices || (window.JasonDot?.copy(lang).prompts || []).map(response => ({ display: response, response }));
+    if (guide) dom.promptQuestion.textContent = guide.question;
+    dom.quickChips.replaceChildren(...choices.map(choice => {
+      const button = document.createElement('button');
+      button.className = 'jb-chip';
+      button.type = 'button';
+      button.dataset.query = choice.response;
+      button.textContent = choice.display;
+      return button;
+    }));
   }
 
   // ---- Actions ----
   function newSession() {
-    const s = createSession();
-    sessions.push(s);
-    activeId = s.id;
+    selectSession(null);
     saveSessions();
     dom.chatInput.value = '';
     resizeComposer();
@@ -734,7 +679,7 @@
   }
 
   function switchSession(id) {
-    activeId = id;
+    selectSession(id);
     renderSidebar();
     const s = sessions.find(s => s.id === id);
     if (s && s.messages.length > 0) {
@@ -748,14 +693,8 @@
     e?.stopPropagation();
     sessions = sessions.filter(s => s.id !== id);
     if (activeId === id) {
-      activeId = sessions.length ? sessions[sessions.length - 1].id : null;
-      if (activeId) {
-        const s = sessions.find(s => s.id === activeId);
-        if (s && s.messages.length > 0) switchToChat();
-        else switchToEmpty();
-      } else {
-        switchToEmpty();
-      }
+      selectSession(null);
+      switchToEmpty();
     }
     saveSessions();
     renderSidebar();
@@ -765,8 +704,9 @@
     if (!sessions.length) return;
     if (!confirm('Delete all chat sessions? This cannot be undone.')) return;
     sessions = [];
-    activeId = null;
+    selectSession(null);
     sessionEngines.clear();
+    conversations.clear();
     window.JPStore?.remove('sessions', { storage: 'local' });
     window.JPStore?.remove('sessions', { storage: 'session' });
     updateSaveToggleUI();
@@ -799,147 +739,107 @@
     dom.saveToggle.classList.toggle('is-saved', isSaved);
   }
 
-  function sendMessage(text) {
+  function sendMessage(text, label = '') {
     const question = text?.trim();
     if (!question || pendingReplies.has(activeId)) return false;
+    const lang = window.JasonRuntimePrefs?.language || 'en';
+    const dot = window.JasonDot;
+    const currentSession = sessions.find(session => session.id === activeId);
+    const previous = currentSession?.messages.at(-1);
+    let conversation = conversations.get(activeId);
+    if (!conversation && dot) {
+      conversation = new dot.Conversation();
+      const previous = currentSession?.messages.at(-1);
+      if (Array.isArray(previous?.dotResults)) conversation.offerResults(previous.dotResults);
+    }
+    const guided = window.JasonDotGuide?.purpose(question, lang);
+    if (guided) conversation?.offerResults([]);
+    const command = guided || conversation?.respond(question, lang, {
+      messageCount: (currentSession?.messages.filter(message => message.sender === 'user').length || 0) + 1,
+      createdAt: currentSession?.createdAt
+    });
+    if (command?.newChat) {
+      newSession();
+      return true;
+    }
     if (!activeId) {
       const session = createSession();
       sessions.push(session);
-      activeId = session.id;
+      selectSession(session.id);
     }
 
     const sessionId = activeId;
-    const detailed = window.jasonAI?.responseMode === 'detailed';
-    const privateTurn = window.jasonAI?.containsSensitiveChatText(question) === true;
+    if (conversation) conversations.set(sessionId, conversation);
+    const engine = getSessionEngine(sessionId);
+    const selectedMode = window.jasonAI?.responseMode;
+    const privateTurn = Boolean(command?.privateTurn || window.jasonAI?.isContactIntent(question) || window.jasonAI?.containsSensitiveChatText(question));
+    const guide = window.JasonDotGuide;
+    const turn = !command && !privateTurn ? guide?.resolve(question, lang, previous) : null;
+    const lookup = turn?.question || question;
+    const mode = engine?.answerMode(lookup, selectedMode) || 'short';
     pendingReplies.add(sessionId);
-    addMessageToSession(question, 'user', { privateTurn }, sessionId);
+    addMessageToSession(command?.display || label || question, 'user', { privateTurn }, sessionId);
     switchToChat();
     renderSidebar();
 
     setTimeout(async () => {
       let response;
+      let progressTimer;
       try {
         if (!sessions.some(session => session.id === sessionId)) return;
-        response = getBotResponse(question, sessionId);
-        const fallback = window.JasonAiFallback;
-        if (response.unanswered && !privateTurn && !getAlivePreference()) {
-          const answer = await fallback?.answer(question, { lang: response.lang, page: 'jasonbot' });
-          if (answer) response = {
-            ...response, text: `**${fallback.text(response.lang).label}**\n\n${answer}`, suggestions: [], assisted: true
-          };
+        const prepared = command || turn?.reply;
+        response = prepared ? asChatReply(prepared, lang, previous) : getBotResponse(lookup, sessionId, lang, mode);
+        if (command?.effect && activeId === sessionId && !dot.runEffect(command.effect, { opener: dom.chatInput })) {
+          const form = command.effect.type === 'contact';
+          response.text = form ? dot.copy(lang).contactProblem : dot.copy(lang).problem;
+          if (form) response.suggestions = [{ display: dot.copy(lang).contactPrompt, action: 'open-url', url: 'index.html#contact' }];
         }
+        const fallback = window.JasonAiFallback;
+        if (!prepared && response.unanswered && !privateTurn && !turn?.followUp) {
+          progressTimer = window.setTimeout(() => {
+            visibleProgress.add(sessionId);
+            if (activeId === sessionId) {
+              renderMessages({ scroll: followsLatestReply() ? 'latest' : 'preserve' });
+            }
+          }, 180);
+          const guidedReply = await guide?.intentReply(question, lang);
+          if (guidedReply) response = asChatReply(guidedReply, lang);
+          else if (selectedMode === 'detailed' && mode === 'detailed' && fallback?.enabled) {
+            const answer = await fallback.answer(question, { lang: response.lang, page: 'jasonbot' });
+            if (answer) response = {
+              ...response,
+              text: '**' + fallback.text(lang).label + '**\n\n' + answer.text,
+              suggestions: answer.sources.map(source => ({ display: source.label, action: 'open-url', url: source.href })),
+              unanswered: false
+            };
+          }
+        }
+        if (response.unanswered && guide) response = asChatReply(guide.unclear(lang), lang);
+      } catch {
+        response ||= asChatReply(window.jasonAI?.buildClarificationResponse(), lang);
       } finally {
+        window.clearTimeout(progressTimer);
         pendingReplies.delete(sessionId);
+        visibleProgress.delete(sessionId);
+      }
+      let results = command?.results;
+      if (!privateTurn && !command && response.verified && conversation) {
+        results = conversation.offerResults((response.suggestions || [])
+          .filter(suggestion => suggestion?.action === 'open-url')
+          .map(suggestion => ({ href: suggestion.url, label: suggestion.display })));
       }
       const reply = addMessageToSession(response.text, 'assistant', {
-        comparison: response.comparison || null, suggestions: response.suggestions || [], lang: response.lang, topic: response.topic || '', privateTurn
+        comparison: response.comparison || null, suggestions: response.suggestions || [], lang: response.lang,
+        followUp: response.followUp, coveredDetails: response.coveredDetails, readDetails: response.readDetails,
+        topic: response.topic || '', dotResults: privateTurn ? undefined : results, privateTurn
       }, sessionId);
       if (!reply) return;
       if (activeId === sessionId) {
-        const log = dom.chatMessages;
-        const followsLatest = log.scrollHeight - log.scrollTop - log.clientHeight < 64;
-        renderMessages({ scroll: followsLatest ? 'reply' : 'preserve' });
+        renderMessages({ scroll: followsLatestReply() ? 'reply' : 'preserve' });
         renderSidebar();
-      }
-      if (detailed && !privateTurn && !response.verified && !response.comparison && !response.unanswered && !response.assisted) {
-        enhanceWithAlive(question, reply.text, response.lang)
-          .then(enhanced => replaceAssistantMessage(sessionId, reply, enhanced))
-          .catch(() => { /* The verified answer remains visible. */ });
       }
     }, 0);
     return true;
-  }
-
-  // ---- Contact co-pilot ----
-  let contactReturnFocus = null;
-
-  function setContactStatus(text, state = '') {
-    if (!dom.contactStatus) return;
-    dom.contactStatus.textContent = text;
-    if (state) dom.contactStatus.dataset.state = state;
-    else delete dom.contactStatus.dataset.state;
-  }
-
-  function syncContactMetadata() {
-    if (!dom.contactForm) return;
-    const fields = dom.contactForm.elements;
-    fields.language.value = window.JasonRuntimePrefs?.language || document.documentElement.lang || 'en';
-    fields.return_url.value = window.location.href.split('#')[0];
-  }
-
-  function syncContactPurposeOther() {
-    const fields = dom.contactForm.elements;
-    const other = fields.purpose.value === 'other';
-    fields.purpose_other.required = other;
-    fields.purpose_other.closest('label').hidden = !other;
-    if (!other) fields.purpose_other.value = '';
-  }
-
-  function openContactCopilot(prefill = '') {
-    if (!dom.contactSheet || !dom.contactForm) return;
-    contactReturnFocus = document.activeElement;
-    syncContactMetadata();
-    if (prefill && !dom.contactForm.elements.message.value) dom.contactForm.elements.message.value = prefill;
-    dom.contactPreview.hidden = true;
-    dom.contactSheet.hidden = false;
-    syncContactPurposeOther();
-    document.body.classList.add('jb-contact-open');
-    setContactStatus('Nothing is sent until you review and confirm.');
-    window.setTimeout(() => dom.contactForm.elements.name?.focus(), 60);
-  }
-
-  function closeContactCopilot() {
-    if (!dom.contactSheet) return;
-    dom.contactSheet.hidden = true;
-    document.body.classList.remove('jb-contact-open');
-    contactReturnFocus?.focus?.();
-  }
-
-  function reviewContactMessage() {
-    if (!dom.contactForm || !dom.contactPreview || !dom.contactPreviewBody) return;
-    if (!dom.contactForm.reportValidity()) {
-      setContactStatus('Please complete the required details before review.', 'error');
-      return;
-    }
-    syncContactMetadata();
-    const fields = dom.contactForm.elements;
-    const purposeLabel = fields.purpose.options[fields.purpose.selectedIndex]?.text || fields.purpose.value;
-    dom.contactPreviewBody.innerHTML = `<dl>
-      <dt>Name</dt><dd>${escHtml(fields.name.value.trim())}</dd>
-      <dt>Email</dt><dd>${escHtml(fields.email.value.trim())}</dd>
-      <dt>Purpose</dt><dd>${escHtml(fields.purpose.value === 'other' ? fields.purpose_other.value.trim() : purposeLabel)}</dd>
-      <dt>Organisation</dt><dd>${escHtml(fields.organisation.value.trim() || '—')}</dd>
-      <dt>Message</dt><dd>${escHtml(fields.message.value.trim())}</dd>
-    </dl>`;
-    dom.contactPreview.hidden = false;
-    window.JasonSite.prepareContactChallenge(dom.contactForm).catch(() => {});
-    setContactStatus('Review complete. Confirm only when every detail is correct.');
-    dom.contactPreview.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    dom.contactSend?.focus();
-  }
-
-  async function submitContactMessage(event) {
-    event.preventDefault();
-    if (!dom.contactForm?.reportValidity()) return;
-    if (dom.contactPreview?.hidden) {
-      reviewContactMessage();
-      return;
-    }
-    if (dom.contactSend.disabled) return;
-    dom.contactSend.disabled = true;
-    setContactStatus('Sending your message…', 'info');
-    try {
-      syncContactMetadata();
-      await window.JasonSite.submitContact(dom.contactForm);
-      dom.contactForm.reset();
-      syncContactPurposeOther();
-      dom.contactPreview.hidden = true;
-      setContactStatus(window.JasonI18n.translate('contact.form.status.success'), 'success');
-    } catch (error) {
-      setContactStatus(window.JasonSite.contactStatus(error), 'error');
-    } finally {
-      dom.contactSend.disabled = false;
-    }
   }
 
   // ---- Helpers ----
@@ -1006,6 +906,7 @@
   }
 
   function bindEvents() {
+    completions = window.JasonDotAutocomplete?.bind(dom.chatInput, dom.composer);
     dom.modeButtons.forEach(button => {
       button.addEventListener('click', () => {
         window.jasonAI?.setResponseMode?.(button.dataset.botMode);
@@ -1014,7 +915,6 @@
       });
     });
     window.addEventListener('site:botmodechange', event => syncMode(event.detail?.mode));
-    window.addEventListener('pagehide', () => aliveWorker?.terminate());
     dom.newChatBtn?.addEventListener('click', newSession);
     dom.clearAllBtn?.addEventListener('click', clearAll);
     dom.saveToggle?.addEventListener('click', toggleSave);
@@ -1060,7 +960,7 @@
     window.visualViewport?.addEventListener('resize', syncComposerViewport, { passive: true });
     window.visualViewport?.addEventListener('scroll', syncComposerViewport, { passive: true });
     dom.chatInput.addEventListener('keydown', event => {
-      if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+      if (!event.defaultPrevented && event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {
         event.preventDefault();
         dom.composer.requestSubmit();
       }
@@ -1070,37 +970,24 @@
     dom.quickChips?.addEventListener('click', (e) => {
       const chip = e.target.closest('.jb-chip');
       if (!chip) return;
-      sendMessage(chip.dataset.query);
+      sendMessage(chip.dataset.query, chip.textContent);
     });
 
-    document.querySelectorAll('[data-jb-contact-close]').forEach((button) => {
-      button.addEventListener('click', closeContactCopilot);
-    });
-    dom.contactReview?.addEventListener('click', reviewContactMessage);
-    dom.contactEdit?.addEventListener('click', () => {
-      dom.contactPreview.hidden = true;
-      setContactStatus('Edit the message, then review it again.');
-      dom.contactForm?.elements.message?.focus();
-    });
-    dom.contactForm?.addEventListener('input', () => {
-      if (!dom.contactPreview.hidden) dom.contactPreview.hidden = true;
-    });
-    dom.contactForm?.elements.purpose.addEventListener('change', syncContactPurposeOther);
-    dom.contactForm?.addEventListener('submit', submitContactMessage);
-    if (dom.contactSend) dom.contactSend.disabled = false;
     document.addEventListener('keydown', event => {
-      if (event.key !== 'Escape') return;
-      if (dom.contactSheet && !dom.contactSheet.hidden) closeContactCopilot();
-      else if (dom.sidebar.classList.contains('is-open')) setSidebarOpen(false, { restoreFocus: true });
+      if (event.defaultPrevented || event.key !== 'Escape') return;
+      if (document.getElementById('jbContactSheet')?.open) return;
+      if (dom.sidebar.classList.contains('is-open')) setSidebarOpen(false, { restoreFocus: true });
       else if (dom.modeSettings.open) {
         dom.modeSettings.open = false;
         dom.modeSummary.focus({ preventScroll: true });
       }
     });
     window.addEventListener('site:languagechange', () => {
-      syncContactMetadata();
       syncMode(window.JasonRuntimePrefs?.botMode);
-      renderDynamicChips();
+      if (!dom.chatEmpty.hidden) renderDynamicChips();
+    });
+    window.addEventListener('site:dotcontextchange', () => {
+      if (!dom.chatEmpty.hidden) renderDynamicChips();
     });
     document.addEventListener('click', event => {
       if (dom.modeSettings.open && !dom.modeSettings.contains(event.target)) dom.modeSettings.open = false;
@@ -1112,22 +999,19 @@
     loadSessions();
     renderSidebar();
     bindEvents();
+    window.JasonDotGuide?.refreshControls();
     const mode = window.JasonRuntimePrefs?.botMode || 'instant';
     window.jasonAI?.setResponseMode?.(mode);
     syncMode(mode);
     setSidebarOpen(false);
     resizeComposer();
 
-    // Restore last active session or show empty
-    if (sessions.length > 0) {
-      activeId = sessions[sessions.length - 1].id;
-      const s = sessions.find(s => s.id === activeId);
-      if (s && s.messages.length > 0) {
-        switchToChat();
-      } else {
-        switchToEmpty();
-      }
+    const navigation = performance.getEntriesByType('navigation')[0]?.type;
+    const remembered = window.JPStore?.get(ACTIVE_SESSION_KEY, null, { storage: 'session' });
+    if ((navigation === 'reload' || navigation === 'back_forward') && sessions.some(session => session.id === remembered)) {
+      switchSession(remembered);
     } else {
+      selectSession(null);
       switchToEmpty();
     }
 

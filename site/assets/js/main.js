@@ -70,7 +70,7 @@
       href: 'jasonbot.html',
       localHref: '__top__',
       labelKey: 'nav.bot',
-      labelFallback: 'Jason Bot',
+      labelFallback: 'Jason Dot',
       metaKey: 'menu.page.bot.meta',
       metaFallback: 'Portfolio Q&A assistant'
     },

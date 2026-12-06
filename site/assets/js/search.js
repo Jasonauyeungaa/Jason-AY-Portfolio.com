@@ -1016,28 +1016,25 @@
     results.scrollTop = 0;
   };
 
-  const performSearch = (query) => {
+  const findMatches = (query, lang, limit) => {
     const trimmed = String(query || '').trim();
-    renderSuggestions(trimmed);
-
-    if (!trimmed) {
-      renderEmptyState();
-      updateSearchUiState();
-      return;
-    }
-
-    const index = buildSearchIndex(getLang());
-    const matches = index
+    if (!trimmed) return [];
+    return buildSearchIndex(lang)
       .map((entry) => ({
         entry,
         score: scoreEntry(entry, trimmed)
       }))
       .filter((item) => item.score >= 4)
       .sort((left, right) => right.score - left.score)
-      .slice(0, 24)
+      .slice(0, limit)
       .map((item) => item.entry);
+  };
 
-    renderResults(matches, trimmed);
+  const performSearch = (query) => {
+    const trimmed = String(query || '').trim();
+    renderSuggestions(trimmed);
+    if (!trimmed) renderEmptyState();
+    else renderResults(findMatches(trimmed, getLang(), 24), trimmed);
     updateSearchUiState();
   };
 
@@ -1056,8 +1053,12 @@
     performSearch(input.value);
   };
 
-  const openSearch = () => {
-    if (!modal || modal.inert) return;
+  let searchReturnFocus = null;
+
+  const openSearch = (query, opener = document.activeElement) => {
+    if (!modal || modal.inert || document.getElementById('jbContactSheet')?.open) return false;
+    if (!isOpen) searchReturnFocus = opener;
+    if (typeof query === 'string') input.value = query;
     isOpen = true;
     document.body.classList.add('search-open');
     document.querySelectorAll('.lang-dropdown').forEach((dropdown) => dropdown.classList.remove('show'));
@@ -1069,6 +1070,7 @@
     syncUiText();
     updateSearchUiState();
     window.requestAnimationFrame(() => input.focus());
+    return true;
   };
 
   const closeSearch = () => {
@@ -1082,7 +1084,10 @@
     setBackgroundInert(false);
     autocomplete.hidden = true;
     updateSearchUiState();
-    searchButton.focus();
+    const focusTarget = searchReturnFocus instanceof HTMLElement && searchReturnFocus.isConnected
+      ? searchReturnFocus : searchButton;
+    searchReturnFocus = null;
+    focusTarget.focus();
   };
 
   const createModal = () => {
@@ -1247,6 +1252,7 @@
       }
 
       closeSearch();
+      if (document.body.classList.contains('chat-open')) window.jasonAI?.closeChat();
 
       if (destinationFile === getCurrentPageFile() && hash) {
         navigateToHashTarget(hash);
@@ -1262,6 +1268,7 @@
 
   const onKeydown = (event) => {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      if (document.getElementById('jbContactSheet')?.open) return;
       event.preventDefault();
       if (isOpen) closeSearch();
       else openSearch();
@@ -1292,6 +1299,21 @@
 
   const init = () => {
     createModal();
+    window.JasonPortfolioSearch = {
+      find(query, lang = getLang(), limit = 3) {
+        const seen = new Set();
+        const hits = [];
+        for (const entry of findMatches(query, lang, 24)) {
+          const href = entry.href.startsWith('#') ? getCurrentPageFile() + entry.href : entry.href;
+          if (seen.has(href)) continue;
+          seen.add(href);
+          hits.push({ href, label: entry.heading });
+          if (hits.length >= Math.max(1, Math.min(limit, 10))) break;
+        }
+        return hits;
+      },
+      open: openSearch
+    };
     searchButton.addEventListener('click', openSearch);
     document.addEventListener('keydown', onKeydown);
     window.addEventListener('site:languagechange', () => {

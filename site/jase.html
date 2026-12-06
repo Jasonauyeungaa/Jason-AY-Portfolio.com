@@ -13,19 +13,19 @@
     <link rel="stylesheet" href="assets/css/site-loader.css?v=20261204">
     <script src="assets/js/runtime-prefs.js?v=20261204loading" data-site-loader></script>
     <title>JASE | Jason Au-Yeung</title>
-    <link rel="stylesheet" href="assets/css/jarvis-lab.css?v=20261204portfolio">
+    <link rel="stylesheet" href="assets/css/jarvis-lab.css?v=20261205answers">
     <link rel="stylesheet" href="assets/css/spectral.css?v=20261201navfix">
     <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261203flush">
     <link rel="stylesheet" href="assets/css/portfolio-header.css?v=20261203visit">
     <script src="assets/vendor/gsap-3.15.0.min.js" defer></script>
     <script src="assets/js/site-core.js?v=20261202conversation" defer></script>
-    <script defer src="assets/js/ai-fallback.js?v=20261202fallback"></script>
-    <script src="assets/js/assistant-knowledge.js?v=20261204continuity" defer></script>
-    <script src="assets/js/assistant-engine.js?v=20261204continuity" defer></script>
+    <script defer src="assets/js/ai-fallback.js?v=20261205answers"></script>
+    <script src="assets/js/assistant-knowledge.js?v=20261206dialogue" defer></script>
+    <script src="assets/js/assistant-engine.js?v=20261206dialogue" defer></script>
     <script src="assets/js/jarvis-story-data.js?v=20261204portfolio" defer></script>
     <script src="assets/js/jarvis-i18n.js?v=20261204portfolio" defer></script>
     <script defer src="assets/js/optical-glass.js?v=20261203overview"></script>
-    <script type="module" src="assets/js/jarvis-lab.js?v=20261204continuity"></script>
+    <script type="module" src="assets/js/jarvis-lab.js?v=20261205answers"></script>
 </head>
 <body data-page="jarvis-lab">
     <div class="site-loader site-loader--jase lab-loading" id="labLoading" hidden aria-hidden="true">
@@ -188,7 +188,7 @@
             </form>
             <p class="interrupt-disclosure" id="jaseAiNotice" data-ai-fallback-notice hidden></p>
             <div class="question-actions">
-                <a class="return-action question-evidence" id="questionEvidence" data-ui="openEvidence" hidden>View related work</a>
+                <div class="question-evidence" id="questionEvidence" hidden></div>
                 <button class="return-action" id="returnButton" type="button" hidden>
                     <span aria-hidden="true">&#8630;</span>
                     <span id="returnButtonLabel">Return to the tour</span>

@@ -30,7 +30,7 @@
   }
 
   async function answer(rawQuestion, { lang = 'en', page = 'index' } = {}) {
-    const question = String(rawQuestion ?? '').trim();
+    const question = String(rawQuestion ?? '').trim().replace(/\s+/g, ' ');
     if (!endpoint || question.length < 3 || question.length > 500 || isPrivate(question) || Date.now() < retryAfter) return null;
 
     const controller = new AbortController();
@@ -56,7 +56,12 @@
       if (!response.ok) return null;
       const data = await response.json();
       const text = typeof data?.answer === 'string' ? data.answer.trim() : '';
-      return text && text.length <= 1200 ? text : null;
+      if (!text || text.length > 1200 || !Array.isArray(data.sources)) return null;
+      const sources = data.sources.filter(source => source && typeof source.label === 'string'
+        && source.label.trim().length > 0 && source.label.length <= 120
+        && typeof source.href === 'string' && /^(?:index|coop|hackathon|sf-supply-chain|jase|jasonbot|policy)\.html(?:#[a-z0-9-]+)?$/i.test(source.href))
+        .slice(0, 3);
+      return sources.length ? { text, sources } : null;
     } catch (_) {
       return null;
     } finally {
