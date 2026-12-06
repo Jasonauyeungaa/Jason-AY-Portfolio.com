@@ -34,6 +34,7 @@
     modeSummary: $('#jbModeSummary'),
     modeValue: $('#jbModeValue'),
     chatEmpty: $('#jbChatEmpty'),
+    startActions: $('#jbStartActions'),
     chatActive: $('#jbChatActive'),
     chatMessages: $('#jbChatMessages'),
     chatInput: $('#jbChatInput'),
@@ -499,7 +500,7 @@
       const knowledgeResponse = engine?.respond?.({
         message: userMessage,
         lang,
-        currentPage: 'jasonbot.html',
+        currentPage: 'jason-dot.html',
         requestedMode: mode
       });
       if (knowledgeResponse?.handled && knowledgeResponse.text) {
@@ -537,6 +538,8 @@
     const waiting = pendingReplies.has(activeId);
     dom.chatSend.disabled = waiting;
     dom.composer.dataset.activity = waiting ? 'waiting' : scroll === 'reply' ? 'replied' : 'idle';
+    const followUp = history.at(-1)?.followUp;
+    dom.composer.dataset.expression = followUp && !followUp.text ? 'curious' : 'ready';
     const appendOnly = renderedSession === activeId && renderedHistory.length <= history.length
       && renderedHistory.every((message, index) => message === history[index]);
     if (appendOnly) log.querySelector('.jb-pending')?.remove();
@@ -636,12 +639,14 @@
 
   function switchToChat() {
     dom.chatEmpty.hidden = true;
+    dom.startActions.hidden = true;
     dom.chatActive.hidden = false;
     renderMessages();
   }
 
   function switchToEmpty() {
     dom.chatEmpty.hidden = false;
+    dom.startActions.hidden = false;
     dom.chatActive.hidden = true;
     dom.chatMessages.replaceChildren();
     renderedSession = null;
@@ -970,7 +975,9 @@
     dom.quickChips?.addEventListener('click', (e) => {
       const chip = e.target.closest('.jb-chip');
       if (!chip) return;
-      sendMessage(chip.dataset.query, chip.textContent);
+      if (sendMessage(chip.dataset.query, chip.textContent) && e.detail === 0) {
+        dom.chatInput.focus({ preventScroll: true });
+      }
     });
 
     document.addEventListener('keydown', event => {

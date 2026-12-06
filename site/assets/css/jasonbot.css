@@ -1,4 +1,4 @@
-/* A matte reading surface with one optical composer and the portfolio AY mark. */
+/* A matte reading surface with an optical composer and Jason Dot identity. */
 body[data-page="jasonbot"] {
   --jb-paper: #f7f8f6;
   --jb-sidebar-paper: #eef0ed;
@@ -59,6 +59,7 @@ body[data-page="jasonbot"] :is(#chatToggle, #chatQuickBar, #chatNudge, #chatBack
 }
 
 .jb-main :is(.jb-chat-empty, .jb-chat-active)[hidden],
+.jb-start-actions[hidden],
 .jb-sidebar-scrim[hidden],
 .jb-chat-note[hidden] {
   display: none;
@@ -211,44 +212,55 @@ body[data-page="jasonbot"] :is(#chatToggle, #chatQuickBar, #chatNudge, #chatBack
 .jb-empty-state {
   width: min(100%, 36rem);
   margin: auto;
+  text-align: center;
   animation: jb-response-arrive 190ms ease-out both;
 }
 
 .jb-identity {
-  display: flex;
-  align-items: center;
-  gap: clamp(0.8rem, 2vw, 1.2rem);
+  display: grid;
+  justify-items: center;
+  gap: clamp(0.6rem, 2vh, 0.95rem);
 }
 
-.jb-welcome-mark { --dot-size: clamp(50px, 9vw, 63px); }
+.jb-welcome-mark { --dot-size: clamp(64px, 10vw, 80px); }
 .jb-loader-mark { --dot-size: 56px; }
 
 .jb-empty-state h1 {
   margin: 0;
-  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-size: clamp(2.15rem, 4.2vw, 3.4rem);
   font-weight: 680;
   letter-spacing: -0.055em;
   line-height: 1.14;
 }
 
 .jb-subtitle {
-  margin: 0.25rem 0 0;
+  max-width: 38ch;
+  margin: 0.35rem auto 0;
   color: var(--jb-muted);
   font-size: 0.9375rem;
   line-height: 1.45;
   text-wrap: pretty;
 }
 
+.jb-start-actions {
+  flex: 0 0 auto;
+  width: min(100% - var(--jb-gutter) * 2, var(--jb-reading-width));
+  margin: 0 auto;
+  padding-block: 0.2rem 0.85rem;
+}
+
 .jb-prompt-question {
-  margin: clamp(1.2rem, 4vh, 2.2rem) 0 0.55rem;
-  font-size: clamp(1.06rem, 2.8vw, 1.35rem);
-  font-weight: 660;
+  margin: 0 0 0.35rem;
+  color: var(--jb-muted);
+  font-size: 0.82rem;
+  font-weight: 620;
   line-height: 1.3;
 }
 
 .jb-quick-chips {
   display: grid;
-  border-block: 1px solid var(--jb-line);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
 }
 
 .jb-chip {
@@ -257,9 +269,10 @@ body[data-page="jasonbot"] :is(#chatToggle, #chatQuickBar, #chatNudge, #chatBack
   justify-content: space-between;
   gap: 0.6rem;
   min-width: 0;
-  min-height: 48px;
-  padding: 0.55rem 0.55rem 0.55rem 0;
+  min-height: 46px;
+  padding: 0.4rem 0.52rem 0.4rem 0.15rem;
   border: 0;
+  border-block-start: 1px solid var(--jb-line);
   color: var(--jb-ink);
   background: transparent;
   font: inherit;
@@ -269,7 +282,6 @@ body[data-page="jasonbot"] :is(#chatToggle, #chatQuickBar, #chatNudge, #chatBack
   text-align: start;
 }
 
-.jb-chip + .jb-chip { border-block-start: 1px solid var(--jb-line); }
 .jb-chip::after {
   content: "";
   flex: 0 0 6px;
@@ -280,6 +292,12 @@ body[data-page="jasonbot"] :is(#chatToggle, #chatQuickBar, #chatNudge, #chatBack
   transform: rotate(45deg);
 }
 .jb-chip:hover { background-color: var(--jb-selection); }
+
+@media (min-width: 769px) and (min-height: 635px) {
+  .jb-main:has(.jb-chat-empty:not([hidden])) { justify-content: center; }
+  .jb-chat-empty:not([hidden]) { flex: 0 1 auto; padding-block: 0.5rem 1.55rem; }
+  .jb-start-actions { padding-block-start: 0.75rem; }
+}
 
 .jb-chat-active { flex-direction: column; }
 .jb-chat-messages {
@@ -433,7 +451,7 @@ body[data-page="jasonbot"] :is(#chatToggle, #chatQuickBar, #chatNudge, #chatBack
   gap: 0.25rem;
   padding: 4px;
   border: 1px solid var(--jb-line);
-  border-radius: 21px;
+  border-radius: 18px;
 }
 
 body[data-page="jasonbot"] .jb-chat-input-shell.has-optical-glass {
@@ -453,6 +471,7 @@ body[data-page="jasonbot"] .jb-chat-input-shell.has-optical-glass {
   display: grid;
   place-items: center;
 }
+.jb-activity-mark .dot-mark { --dot-size: 27px; }
 
 .jb-chat-input,
 .jb-chat-input + .dot-completion-tail { padding: 0.7rem 0.35rem; }
@@ -697,17 +716,59 @@ body[data-page="jasonbot"] .jb-chat-send:disabled { opacity: 0.56; cursor: defau
 
   .jb-chat-messages { scrollbar-gutter: auto; }
   .jb-empty-state { max-width: 34rem; }
+  .jb-chip { gap: 0.25rem; font-size: 0.8rem; }
+  .jb-chip::after { flex-basis: 5px; width: 5px; height: 5px; }
+  body.jb-keyboard-open .jb-start-actions { display: none; }
 
   .jb-composer-tools .jb-chat-note { display: none; }
 }
 
 @media (max-width: 768px) and (max-height: 620px) {
   .jb-chat-empty { padding-block: 0.65rem; }
-  .jb-welcome-mark { --dot-size: 44px; }
-  .jb-empty-state h1 { font-size: 1.75rem; }
+  .jb-welcome-mark { --dot-size: 54px; }
+  .jb-empty-state h1 { font-size: 2rem; }
   .jb-subtitle { font-size: 0.875rem; }
-  .jb-prompt-question { margin-block-start: 1rem; }
+  .jb-start-actions { padding-block-end: 0.45rem; }
   .jb-chip { min-height: 44px; }
+}
+
+@media (max-width: 768px) and (max-height: 440px) {
+  .jb-main:has(.jb-chat-empty:not([hidden])) {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .jb-chat-empty:not([hidden]) {
+    flex-shrink: 0;
+    overflow: visible;
+  }
+}
+
+@media (min-width: 520px) and (max-width: 768px) and (max-height: 440px) {
+  .jb-main:has(.jb-chat-empty:not([hidden])) {
+    display: grid;
+    grid-template-columns: minmax(9rem, 0.66fr) minmax(0, 1.34fr);
+    grid-template-rows: auto auto;
+    align-content: safe center;
+  }
+
+  .jb-chat-empty:not([hidden]) {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    padding: 0.6rem 0.3rem 0.6rem var(--jb-gutter);
+  }
+
+  .jb-chat-empty:not([hidden]) .jb-identity { gap: 0.5rem; }
+  .jb-chat-empty:not([hidden]) .jb-welcome-mark { --dot-size: 44px; }
+  .jb-chat-empty:not([hidden]) h1 { font-size: 1.65rem; }
+  .jb-chat-empty:not([hidden]) .jb-subtitle { font-size: 0.75rem; }
+  .jb-chat-empty:not([hidden]) ~ :is(.jb-chat-input-area, .jb-start-actions) { grid-column: 2; }
+
+  .jb-chat-empty:not([hidden]) ~ .jb-chat-input-area .dot-autocomplete {
+    inset-block-start: calc(100% + 6px);
+    inset-block-end: auto;
+    max-block-size: min(7rem, 34dvh);
+  }
 }
 
 @media (max-width: 360px) {

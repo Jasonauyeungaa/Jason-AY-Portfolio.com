@@ -67,7 +67,7 @@
     },
     {
       id: 'jasonbot',
-      href: 'jasonbot.html',
+      href: 'jason-dot.html',
       localHref: '__top__',
       labelKey: 'nav.bot',
       labelFallback: 'Jason Dot',
@@ -1267,13 +1267,43 @@
 
   // Images and translated copy can shift the target after the initial hash scroll.
   const initialHash = window.location.hash;
-  const navigationType = performance.getEntriesByType('navigation')[0]?.type || 'navigate';
-  const reloadScroll = navigationType === 'reload' ? window.history.state?.portfolioScrollY : null;
+  const navigation = performance.getEntriesByType('navigation')[0];
+  const navigationType = navigation?.type || 'navigate';
+  const isHomepage = currentPage === 'home' || currentPage === 'index';
+  const freshHomepage = isHomepage && navigation?.type === 'navigate' && !initialHash;
+  const restoresHomepage = isHomepage && (navigationType === 'reload' || navigationType === 'back_forward');
+  let savedScroll = restoresHomepage || navigationType === 'reload'
+    ? window.history.state?.portfolioScrollY
+    : null;
+  const homeReloadKey = 'portfolio-home-reload-position';
+  const previousScrollBehavior = root.style.scrollBehavior;
+
+  // Let native history restoration finish without the page's smooth scrolling.
+  if (restoresHomepage) root.style.scrollBehavior = 'auto';
+
+  if (isHomepage) {
+    // Reload can capture history.state before pagehide saves the current position.
+    try {
+      const snapshot = navigationType === 'reload' ? window.sessionStorage.getItem(homeReloadKey) : null;
+      window.sessionStorage.removeItem(homeReloadKey);
+      if (snapshot) {
+        const { path, top } = JSON.parse(snapshot);
+        if (path === window.location.pathname && Number.isFinite(top)) savedScroll = top;
+      }
+    } catch (_) { /* History can still restore the position. */ }
+  }
+
   // Keep the position on this history entry. A fresh visit gets a new entry.
   window.addEventListener('pagehide', () => {
+    const top = window.scrollY;
     try {
-      window.history.replaceState({ ...window.history.state, portfolioScrollY: window.scrollY }, '');
+      window.history.replaceState({ ...window.history.state, portfolioScrollY: top }, '');
     } catch (_) { /* Leave restoration to the browser when history is unavailable. */ }
+
+    if (!isHomepage) return;
+    try {
+      window.sessionStorage.setItem(homeReloadKey, JSON.stringify({ path: window.location.pathname, top }));
+    } catch (_) { /* History can still restore the position. */ }
   });
   const realignHashTarget = () => {
     if (initialHash.length < 2 || window.location.hash !== initialHash) return;
@@ -1314,12 +1344,28 @@
     });
   }
 
-  if (Number.isFinite(reloadScroll) || (navigationType === 'navigate' && initialHash)) {
+  const alignInitialHash = navigationType === 'navigate' && initialHash;
+  if (restoresHomepage || Number.isFinite(savedScroll) || freshHomepage || alignInitialHash) {
+    const startupInput = new AbortController();
+    if (freshHomepage) {
+      const cancelLanding = () => startupInput.abort();
+      const options = { passive: true, signal: startupInput.signal };
+      ['wheel', 'touchmove', 'pointerdown', 'keydown'].forEach(event => {
+        window.addEventListener(event, cancelLanding, options);
+      });
+    }
+
     window.addEventListener('load', () => {
       window.requestAnimationFrame(() => {
         window.requestAnimationFrame(() => {
-          if (Number.isFinite(reloadScroll)) window.scrollTo({ top: reloadScroll, behavior: 'instant' });
-          else realignHashTarget();
+          const landingCancelled = startupInput.signal.aborted;
+          startupInput.abort();
+          if (restoresHomepage) root.style.scrollBehavior = previousScrollBehavior;
+          if (landingCancelled || window.location.hash !== initialHash) return;
+
+          if (Number.isFinite(savedScroll)) window.scrollTo({ top: savedScroll, behavior: 'instant' });
+          else if (freshHomepage && window.scrollY !== 0) window.scrollTo({ top: 0, behavior: 'instant' });
+          else if (alignInitialHash) realignHashTarget();
         });
       });
     }, { once: true });

@@ -65,7 +65,7 @@ body:has(.resume-modal.is-open, .lightbox.active) .chat-quickbar {
 }
 
 .chat-quickbar-mark {
-  --dot-size: 23px;
+  --dot-size: 26px;
   transition: transform 160ms ease;
 }
 
@@ -302,13 +302,57 @@ body.chat-open.search-open .site-search-modal { z-index: 20030; }
   box-shadow: 0 0 0 1px #b1dae86b, inset 0 -1px 1px #0d273a66;
 }
 
-.chat-avatar { --dot-size: 46px; }
+.dot-mark[data-dot-face]::after { inset: 17%; }
+
+.dot-face {
+  position: absolute;
+  z-index: 1;
+  inset: 30% 25%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 21%;
+}
+
+.dot-eye {
+  width: 21%;
+  height: 45%;
+  border-radius: 46%;
+  background: #142d41;
+  box-shadow: 0 1px 0 #e4faff85;
+}
+
+.chat-avatar { --dot-size: 49px; }
+
+.dot-mark[data-dot-look] { transition: transform 190ms ease; }
+
+.chat-quickbar:focus-within .dot-eye,
+.chat-input-shell:focus-within .dot-eye,
+.jb-chat-input-shell:focus-within .dot-eye { transform: translateY(15%); }
 
 [data-activity="waiting"] .dot-motion-mark::before { border-top-color: #f2fcff; }
+[data-activity="waiting"] .dot-motion-mark .dot-eye { transform: translateX(14%) scaleY(0.55); }
+[data-activity="replied"] .dot-motion-mark .dot-eye {
+  border-radius: 65% 65% 35% 35%;
+  transform: translateY(-9%) scaleY(0.82);
+}
+[data-activity="replied"][data-expression="curious"] .dot-motion-mark .dot-eye:last-child {
+  transform: translateY(-23%) scaleY(1.05);
+}
 
 @media (prefers-reduced-motion: no-preference) {
+  .dot-face {
+    transform: translate(var(--dot-look-x, 0), var(--dot-look-y, 0));
+    transition: transform 140ms ease-out;
+  }
+  .dot-eye { transition: transform 180ms ease, border-radius 180ms ease; }
+  .dot-mark[data-dot-look]:hover { transform: translateY(-2px); }
+  .jb-welcome-mark .dot-eye { animation: dot-greeting 360ms 420ms both; }
   [data-activity="waiting"] .dot-motion-mark::before { animation: dot-wait 1.8s linear infinite; }
   [data-activity="replied"] .dot-motion-mark::after { animation: dot-reply 280ms ease-out; }
+  @keyframes dot-greeting {
+    44%, 56% { transform: scaleY(0.12); }
+  }
   @keyframes dot-wait {
     from { transform: rotate(-30deg); }
     to { transform: rotate(330deg); }
@@ -322,6 +366,7 @@ body.chat-open.search-open .site-search-modal { z-index: 20030; }
   .dot-mark { background: Canvas; }
   .dot-mark::before { border-color: CanvasText; }
   .dot-mark::after { background: CanvasText; }
+  .dot-eye { background: Canvas; }
 }
 
 .chat-header h3 {

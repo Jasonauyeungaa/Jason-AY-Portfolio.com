@@ -92,7 +92,7 @@
     document.addEventListener('visibilitychange', waitForReading);
     document.addEventListener('click', event => {
       const href = event.target.closest?.('a')?.getAttribute('href');
-      if (event.isTrusted && href === 'jasonbot.html') identifyReading();
+      if (event.isTrusted && (href === 'jason-dot.html' || href === 'jasonbot.html')) identifyReading();
     });
     waitForReading();
   }

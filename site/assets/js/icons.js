@@ -44,6 +44,7 @@
     robot: svg('<rect x="5" y="8" width="14" height="11" rx="2.5" data-fill="primary"/><path d="M12 8V4.5M9.5 4.5h5"/><circle cx="9.3" cy="13" r="0.6" fill="currentColor"/><circle cx="14.7" cy="13" r="0.6" fill="currentColor"/><path d="M9.5 16.2h5"/>'),
     bolt: svg('<path d="M13 3 5.5 13.5H11L10 21l7.5-10.5H13L13 3Z" data-fill="primary"/>'),
     chat: svg('<path d="M20 12.5a7.5 7.5 0 0 1-11 6.6L4 20.5l1.4-4.5A7.5 7.5 0 1 1 20 12.5Z" data-fill="primary"/>'),
+    dot: svg('<circle cx="12" cy="12" r="8.3" data-fill="primary"/><path d="M9.4 10.9v2M14.6 10.9v2"/>'),
     briefcase: svg('<rect x="3.5" y="8" width="17" height="12" rx="2" data-fill="primary"/><path d="M9 8V6.5A1.5 1.5 0 0 1 10.5 5h3A1.5 1.5 0 0 1 15 6.5V8M3.5 13h17"/>'),
     phone: svg('<rect x="7.5" y="3" width="9" height="18" rx="2" data-fill="primary"/><path d="M10.8 18h2.4"/>'),
     news: svg('<path d="M4 5.5h13v13a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2v-13Z" data-fill="primary"/><path d="M17 8h2.5a.5.5 0 0 1 .5.5V18a2 2 0 0 1-2 2M7 9h7M7 12.5h7M7 16h4.5"/>'),

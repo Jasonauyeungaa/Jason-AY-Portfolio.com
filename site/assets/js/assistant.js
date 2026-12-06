@@ -2095,7 +2095,7 @@ class JasonAssistant {
   createChatUI() {
     const chatHTML = `
       <form id="chatQuickBar" class="chat-quickbar" aria-label="${this.t('chatTitle')}">
-        <span class="dot-mark chat-quickbar-mark" aria-hidden="true"></span>
+        <span class="dot-mark chat-quickbar-mark" aria-hidden="true" data-dot-face></span>
         <div class="dot-completion-field">
           <input type="text" id="chatQuickInput" class="chat-quickbar-input"
             placeholder="${this.t('quickAsk')}" aria-label="${this.t('quickAsk')}" autocomplete="off" enterkeyhint="send" />
@@ -2109,7 +2109,7 @@ class JasonAssistant {
       <div id="chatWindow" class="chat-window" role="dialog" aria-labelledby="chatTitle" aria-hidden="true" data-activity="idle">
             <div class="chat-header">
           <div class="chat-header-info">
-            <span class="chat-avatar dot-mark dot-motion-mark" aria-hidden="true"></span>
+            <span class="chat-avatar dot-mark dot-motion-mark" aria-hidden="true" data-dot-face data-dot-look></span>
             <div class="chat-header-copy">
               <div class="chat-title-row">
                 <h3 id="chatTitle">${this.t('chatTitle')}</h3>
@@ -2152,6 +2152,9 @@ class JasonAssistant {
     `;
 
     document.body.insertAdjacentHTML('beforeend', chatHTML);
+    document.querySelectorAll('#chatQuickBar [data-dot-face], #chatWindow [data-dot-face]').forEach(mark => {
+      window.JasonDotPresence?.mount(mark);
+    });
     window.JasonAiFallback?.syncNotices(this.currentLang);
     document.body.classList.add('has-chat-composer');
     window.JasonOpticalGlass?.attach(document.getElementById('chatQuickBar'), { kind: 'composer' });
@@ -3162,6 +3165,7 @@ class JasonAssistant {
     messagesDiv.appendChild(messageDiv);
     const chatWindow = messagesDiv.closest('.chat-window');
     chatWindow.dataset.activity = senderClass === 'assistant' && this.messageCount ? 'replied' : 'idle';
+    chatWindow.dataset.expression = followUp && !followUp.text ? 'curious' : 'ready';
     
     if (senderClass === 'assistant') {
       const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';

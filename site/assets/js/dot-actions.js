@@ -121,6 +121,7 @@
     ['index.html#handsel-project', 'Handsel', '', ['handsel', 'handsel project', '信約', '信约']],
     ['index.html#inventory-project', 'Inventory project', 'project.inventory.title', ['inventory', 'inventory project', 'fyp', 'final year project', '庫存項目', '库存项目', 'proyecto de inventarios']],
     ['jase.html', 'JASE', '', ['jase', 'guided tour', 'story', '導覽', '导览', 'visita guiada']],
+    ['jason-dot.html', 'Jason Dot', 'nav.bot', ['jason dot', 'dot', 'jason bot', 'portfolio assistant', '作品集助手', 'asistente del portafolio']],
     ['policy.html', 'Privacy policy', 'footer.policy', ['privacy policy', 'privacy', 'policy', '私隱政策', '隐私政策', 'privacidad']]
   ];
 
@@ -128,7 +129,7 @@
     .replace(/\p{M}+/gu, '').replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
   const copyFor = lang => COPY[lang] || COPY.en;
   const validLink = href => typeof href === 'string'
-    && /^(?:index|coop|hackathon|sf-supply-chain|jase|jasonbot|policy)\.html(?:#[a-z0-9-]+)?$/i.test(href);
+    && /^(?:index|coop|hackathon|sf-supply-chain|jase|jason-dot|jasonbot|policy)\.html(?:#[a-z0-9-]+)?$/i.test(href);
   const routeLabel = ([href, label, key], lang) => {
     const translated = key && window.JasonI18n?.translate?.(key, lang);
     return translated && translated !== key ? translated : label;

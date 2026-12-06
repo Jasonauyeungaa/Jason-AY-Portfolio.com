@@ -120,7 +120,7 @@ const translations = {
         'm3.home': 'Home',
         'm3.work': 'Work',
         'm3.jase': 'JASE',
-        'm3.bot': 'Bot',
+        'm3.dot': 'Dot',
         'm3.contact': 'Contact',
 
         // SF Supply Chain Page
@@ -512,7 +512,7 @@ const translations = {
         'footer.clearData': 'Clear My Data',
         'footer.clearDataConfirm': 'This will clear all locally stored preferences, chat history, and search history. Continue?',
         'footer.clearDataDone': 'Cleared',
-        'footer.chatbot': 'Chatbot Notice',
+        'footer.chatbot': 'About Jason Dot and JASE',
         'footer.botDock.title': 'Ask Jason Dot',
         'footer.jarvis': 'JASE guided tour',
         'search.title': 'Search page text',
@@ -553,8 +553,8 @@ const translations = {
         // Policy Page
         'policy.nav.title': 'Policy & Statement',
         'policy.hero.kicker': 'Policy & Statement',
-        'policy.hero.title': 'Portfolio Policy, Disclaimer, and Chatbot Notice',
-        'policy.hero.intro': 'This page explains how this portfolio should be read, what the chatbot can and cannot do, and the limits of the content published here.',
+        'policy.hero.title': 'Portfolio Policy and Disclaimer',
+        'policy.hero.intro': 'This page explains how to use the portfolio and what its assistants can help with.',
         'policy.quick.verified': 'Verified portfolio evidence',
         'policy.quick.local': 'AI questions stay on your device',
         'policy.quick.control': 'You control downloads and local data',
@@ -573,7 +573,7 @@ const translations = {
         'policy.accuracy.body': '<p>While efforts are made to keep this website accurate and updated, summaries, translations, and condensed descriptions may omit certain details. In case of discrepancy, my official CV or direct written confirmation should be considered the most accurate reference.</p>',
         'policy.independence.title': 'Personal Views and Independence',
         'policy.independence.body': '<p>Unless explicitly stated otherwise, the content on this website reflects my personal work, learning, and experience. It does not represent the official views, policies, or positions of any employer, institution, client, competition organizer, or affiliated organization.</p>',
-        'policy.chatbot.title': 'Chatbot Notice',
+        'policy.chatbot.title': 'About Jason Dot and JASE',
         'policy.chatbot.body': '<p>Jason Dot is the question-and-answer assistant; JASE is the interactive story guide. Both use a curated portfolio knowledge base and deterministic retrieval rules in your browser. If the AI fallback is enabled and the site cannot answer, it sends the current question, language and page to Cloudflare Workers AI. The request excludes chat history and contact forms.</p><p>On suitable devices, optional Alive Mode can improve the wording of already verified answers. Only after you approve it, the browser downloads the pinned model files from the model provider, caches them and processes questions on the device. The provider receives the ordinary file request, but not your questions or answers.</p><p>Assistant answers may still be incomplete or wrong; JASE evidence cards remain controlled by verified portfolio data. For formal details, use the latest CV or contact Jason directly.</p>',
         'policy.thirdparty.title': 'Third-Party Names and Materials',
         'policy.thirdparty.body': '<p>Company names, logos, trademarks, event names, and external references are included for identification, context, or attribution only. All trademarks and brand assets remain the property of their respective owners, and their appearance does not imply endorsement.</p>',
@@ -588,7 +588,7 @@ const translations = {
         'policy.map.sub': 'Aggregated page visits by approximate city. No names, emails, or IP addresses are shown or stored in the analytics sheet.',
         'policy.map.loading': 'Loading visitor data…',
         'policy.map.note': 'The public map receives city-level totals only. Analytics rows are retained for 30 days and then removed by a scheduled maintenance task.',
-        'policy.footer.tagline': 'Policy, disclaimer, and chatbot notice for this portfolio website.',
+        'policy.footer.tagline': 'Policy, disclaimer, and assistant information for this portfolio.',
         
         // Coop Page - Hero
         'coop.hero.badge': 'Completed',
@@ -1144,7 +1144,7 @@ const translations = {
         'm3.home': '首頁',
         'm3.work': '經歷',
         'm3.jase': 'JASE',
-        'm3.bot': 'Bot',
+        'm3.dot': 'Dot',
         'm3.contact': '聯絡',
 
         // SF Supply Chain Page
@@ -1533,7 +1533,7 @@ const translations = {
         'footer.copyright': '© 2026 Jason Au-Yeung. 版權所有。',
         'footer.role': '我喺順豐供應鏈開發部門 AI 工具，亦參與開發港機飛機機位分配原型，支援一個設有 23 個機位嘅維修設施。我哋團隊喺 2025 年 AWS AI Hackathon 香港賽事獲得總冠軍。',
         'footer.policy': '政策與聲明',
-        'footer.chatbot': '聊天機械人聲明',
+        'footer.chatbot': '關於 Jason Dot 同 JASE',
         'footer.clearData': '清除我的資料',
         'footer.clearDataConfirm': '這將會清除所有本地儲存的偏好設定、聊天記錄及搜尋記錄。確定繼續？',
         'footer.clearDataDone': '已清除',
@@ -1577,8 +1577,8 @@ const translations = {
         // Policy Page
         'policy.nav.title': '政策與聲明',
         'policy.hero.kicker': '政策與聲明',
-        'policy.hero.title': '作品集政策、免責聲明與聊天機械人提示',
-        'policy.hero.intro': '本頁說明此作品集的閱讀方式、聊天機械人可做與不可做的事，以及本站內容的使用限制。',
+        'policy.hero.title': '作品集政策同免責聲明',
+        'policy.hero.intro': '呢頁說明點樣用作品集，以及兩位助手可以幫到你嘅地方。',
         'policy.quick.verified': '只使用已核實作品集實證',
         'policy.quick.local': 'AI 問題留在你的裝置',
         'policy.quick.control': '下載及本地資料由你控制',
@@ -1597,7 +1597,7 @@ const translations = {
         'policy.accuracy.body': '<p>本站已盡力保持準確與更新，但摘要、翻譯及濃縮描述或會遺漏部分細節。如有任何差異，應以我的正式履歷或本人直接書面確認為最準確依據。</p>',
         'policy.independence.title': '個人觀點與獨立性',
         'policy.independence.body': '<p>除非另有明確說明，本站內容均反映我的個人工作、學習及經驗，並不代表任何僱主、院校、客戶、比賽主辦方或相關機構的官方觀點、政策或立場。</p>',
-        'policy.chatbot.title': '聊天機械人提示',
+        'policy.chatbot.title': '關於 Jason Dot 同 JASE',
         'policy.chatbot.body': '<p>Jason Dot 係問答助手；JASE 係互動故事導覽。兩者都會喺你嘅瀏覽器使用經整理嘅作品集知識庫同固定檢索規則。如果已啟用 AI 後備而網站答唔到，網站會將當次問題、語言同頁面傳送畀 Cloudflare Workers AI。請求唔包括聊天記錄同聯絡表格。</p><p>合適裝置可以選擇 Alive Mode，改善已核實答案嘅語氣。只有你確認之後，瀏覽器先會由模型供應者下載已鎖定版本嘅檔案、快取並喺裝置上處理問題。供應者會收到一般檔案下載請求，但唔會收到你嘅問題或答案。</p><p>助手回覆仍可能不完整或錯誤；JASE 資料卡只會由作品集已核實資料控制。正式資料請以最新履歷或 Jason 直接確認為準。</p>',
         'policy.thirdparty.title': '第三方名稱與資料',
         'policy.thirdparty.body': '<p>公司名稱、標誌、商標、活動名稱及外部參考資料僅作識別、背景說明或出處標註之用。所有商標及品牌素材均屬其各自擁有人所有，其出現並不表示任何形式的認可或背書。</p>',
@@ -1612,7 +1612,7 @@ const translations = {
         'policy.map.sub': '按約略城市彙總的頁面瀏覽。分析表不顯示或儲存姓名、電郵或 IP 地址。',
         'policy.map.loading': '正在載入訪客數據…',
         'policy.map.note': '公開地圖只接收城市層級總數。分析記錄保留 30 天，之後由排程維護工作刪除。',
-        'policy.footer.tagline': '本作品集網站的政策、免責聲明與聊天機械人提示。',
+        'policy.footer.tagline': '本作品集嘅政策、免責聲明同助手資料。',
         
         // Coop Page - Hero
         'coop.hero.badge': '已完成',
@@ -2165,7 +2165,7 @@ const translations = {
         'm3.home': '首页',
         'm3.work': '经历',
         'm3.jase': 'JASE',
-        'm3.bot': 'Bot',
+        'm3.dot': 'Dot',
         'm3.contact': '联络',
 
         // SF Supply Chain Page
@@ -2554,7 +2554,7 @@ const translations = {
         'footer.copyright': '© 2026 Jason Au-Yeung. 版权所有。',
         'footer.role': '我在顺丰供应链开发部门 AI 工具，也参与开发了一套飞机机位分配原型，面向 HAECO 一处设有 23 个机位的维修设施。我们的团队获得了 2025 年 AWS AI Hackathon 香港赛事总冠军。',
         'footer.policy': '政策与声明',
-        'footer.chatbot': '聊天机器人声明',
+        'footer.chatbot': '关于 Jason Dot 和 JASE',
         'footer.clearData': '清除我的数据',
         'footer.clearDataConfirm': '这将会清除所有本地存储的偏好设置、聊天记录及搜索记录。确定继续？',
         'footer.clearDataDone': '已清除',
@@ -2598,8 +2598,8 @@ const translations = {
         // Policy Page
         'policy.nav.title': '政策与声明',
         'policy.hero.kicker': '政策与声明',
-        'policy.hero.title': '作品集政策、免责声明与聊天机器人提示',
-        'policy.hero.intro': '本页说明此作品集应如何阅读、聊天机器人可以与不可以做的事，以及本站内容的使用限制。',
+        'policy.hero.title': '作品集政策与免责声明',
+        'policy.hero.intro': '本页说明如何使用作品集，以及两位助手可以提供哪些帮助。',
         'policy.quick.verified': '只使用已核实作品集资料',
         'policy.quick.local': 'AI 问题留在你的设备',
         'policy.quick.control': '下载及本地数据由你控制',
@@ -2618,7 +2618,7 @@ const translations = {
         'policy.accuracy.body': '<p>本站已尽力保持准确与更新，但摘要、翻译及浓缩描述可能遗漏部分细节。如有任何差异，应以我的正式履历或本人直接书面确认作为最准确依据。</p>',
         'policy.independence.title': '个人观点与独立性',
         'policy.independence.body': '<p>除非另有明确说明，本站内容均反映我的个人工作、学习及经验，并不代表任何雇主、院校、客户、比赛主办方或相关机构的官方观点、政策或立场。</p>',
-        'policy.chatbot.title': '聊天机器人提示',
+        'policy.chatbot.title': '关于 Jason Dot 和 JASE',
         'policy.chatbot.body': '<p>Jason Dot 是问答助手；JASE 是互动故事导览。两者都在浏览器中使用整理过的作品集知识库和固定检索规则。如果已启用 AI 后备且网站无法回答，网站会将当前问题、语言和页面发送给 Cloudflare Workers AI。请求不包含聊天记录和联系表格。</p><p>合适设备可以选择 Alive Mode，改善已核实答案的表达。只有你确认后，浏览器才会从模型供应商下载已锁定版本的文件、缓存并在设备上处理问题。供应商会收到普通文件下载请求，但不会收到你的问题或答案。</p><p>助手回复仍可能不完整或错误；JASE 信息卡只由作品集已核实资料控制。正式资料请以最新简历或 Jason 直接确认为准。</p>',
         'policy.thirdparty.title': '第三方名称与资料',
         'policy.thirdparty.body': '<p>公司名称、标志、商标、活动名称及外部参考资料仅作识别、背景说明或出处标注之用。所有商标及品牌素材均属于其各自拥有者，其出现并不表示任何形式的认可或背书。</p>',
@@ -2633,7 +2633,7 @@ const translations = {
         'policy.map.sub': '按大致城市汇总的页面浏览。分析表不显示或存储姓名、邮箱或 IP 地址。',
         'policy.map.loading': '正在加载访客数据…',
         'policy.map.note': '公开地图只接收城市层级总数。分析记录保留 30 天，之后由定时维护任务删除。',
-        'policy.footer.tagline': '本作品集网站的政策、免责声明与聊天机器人提示。',
+        'policy.footer.tagline': '本作品集的政策、免责声明与助手说明。',
         
         // Coop Page - Hero
         'coop.hero.badge': '已完成',
@@ -3186,7 +3186,7 @@ const translations = {
         'm3.home': 'Inicio',
         'm3.work': 'Trabajo',
         'm3.jase': 'JASE',
-        'm3.bot': 'Bot',
+        'm3.dot': 'Dot',
         'm3.contact': 'Contacto',
 
         // SF Supply Chain Page
@@ -3577,7 +3577,7 @@ const translations = {
         'footer.copyright': '© 2026 Jason Au-Yeung. Todos los derechos reservados.',
         'footer.role': 'Desarrollé herramientas de IA para distintos departamentos de SF Supply Chain y contribuí a un prototipo para asignar aeronaves en un centro de mantenimiento de HAECO con 23 posiciones. Nuestro equipo ganó el Gran Premio en AWS AI Hackathon Hong Kong 2025.',
         'footer.policy': 'Política y declaración',
-        'footer.chatbot': 'Aviso del chatbot',
+        'footer.chatbot': 'Acerca de Jason Dot y JASE',
         'footer.clearData': 'Borrar mis datos',
         'footer.clearDataConfirm': 'Esto borrará todas las preferencias, el historial de chat y el historial de búsqueda almacenados localmente. ¿Continuar?',
         'footer.clearDataDone': 'Borrado',
@@ -3621,8 +3621,8 @@ const translations = {
         // Policy Page
         'policy.nav.title': 'Política y declaración',
         'policy.hero.kicker': 'Política y declaración',
-        'policy.hero.title': 'Política del portafolio, descargo, y aviso del chatbot',
-        'policy.hero.intro': 'Esta página explica cómo debe leerse este portafolio, qué puede y no puede hacer el chatbot, y los límites del contenido publicado aquí.',
+        'policy.hero.title': 'Política y descargo del portafolio',
+        'policy.hero.intro': 'Esta página explica cómo usar el portafolio y en qué pueden ayudarte sus asistentes.',
         'policy.quick.verified': 'Evidencia verificada del portafolio',
         'policy.quick.local': 'Las preguntas de IA permanecen en tu dispositivo',
         'policy.quick.control': 'Tú controlas las descargas y datos locales',
@@ -3641,7 +3641,7 @@ const translations = {
         'policy.accuracy.body': '<p>Aunque se procura mantener este sitio web preciso y actualizado, los resúmenes, las traducciones y las descripciones condensadas pueden omitir ciertos detalles. En caso de discrepancia, mi CV oficial o una confirmación escrita directa deben considerarse la referencia más precisa.</p>',
         'policy.independence.title': 'Opiniones personales e independencia',
         'policy.independence.body': '<p>Salvo que se indique expresamente lo contrario, el contenido de este sitio refleja mi trabajo, aprendizaje y experiencia personales. No representa las opiniones, políticas ni posturas oficiales de ningún empleador, institución, cliente, organizador de concursos u organización afiliada.</p>',
-        'policy.chatbot.title': 'Aviso del chatbot',
+        'policy.chatbot.title': 'Acerca de Jason Dot y JASE',
         'policy.chatbot.body': '<p>Jason Dot es el asistente de preguntas y respuestas; JASE es la guía narrativa interactiva. Ambos usan en el navegador una base de conocimiento verificada y reglas deterministas. Si la ayuda de IA está activada y el sitio no puede responder, la pregunta actual, el idioma y la página se envían a Cloudflare Workers AI. La solicitud excluye el historial y los formularios de contacto.</p><p>En dispositivos adecuados, Alive Mode puede mejorar el tono de respuestas ya verificadas. Solo tras tu aprobación, el navegador descarga del proveedor los archivos de una versión fijada del modelo, los guarda y procesa las preguntas en el dispositivo. El proveedor recibe la solicitud normal de descarga, pero no tus preguntas ni respuestas.</p><p>Las respuestas pueden ser incompletas o incorrectas; las tarjetas de JASE siguen controladas por datos verificados. Para información formal, consulta el CV más reciente o contacta con Jason.</p>',
         'policy.thirdparty.title': 'Nombres y materiales de terceros',
         'policy.thirdparty.body': '<p>Los nombres de empresas, logotipos, marcas, nombres de eventos y referencias externas se incluyen solo con fines de identificación, contexto o atribución. Todas las marcas y activos de marca siguen siendo propiedad de sus respectivos titulares, y su aparición no implica respaldo.</p>',
@@ -3657,7 +3657,7 @@ const translations = {
         'policy.map.loading': 'Cargando datos de visitantes…',
         'policy.map.note': 'El mapa público solo recibe totales por ciudad. Las filas se conservan 30 días y luego una tarea programada las elimina.',
 
-        'policy.footer.tagline': 'Política, descargo y aviso del chatbot de este portafolio.',
+        'policy.footer.tagline': 'Política, descargo e información sobre los asistentes del portafolio.',
         
         // Coop Page - Hero
         'coop.hero.badge': 'Completado',

@@ -8,7 +8,7 @@
     { id: 'home', href: 'index.html', localHref: '#home', icon: 'home', labelKey: 'm3.home', labelFallback: 'Home', pages: ['home', 'index'] },
     { id: 'work', href: 'index.html#experience', localHref: '#experience', icon: 'briefcase', labelKey: 'm3.work', labelFallback: 'Work', pages: ['coop', 'hackathon', 'sf', 'sf-supply-chain'] },
     { id: 'jase', href: 'jase.html', localHref: null, icon: 'star', labelKey: 'm3.jase', labelFallback: 'JASE', pages: ['jarvis-lab'] },
-    { id: 'jasonbot', href: 'jasonbot.html', localHref: null, icon: 'chat', labelKey: 'm3.bot', labelFallback: 'Bot', pages: ['jasonbot'] },
+    { id: 'jasonbot', href: 'jason-dot.html', localHref: null, icon: 'dot', labelKey: 'm3.dot', labelFallback: 'Dot', pages: ['jasonbot'] },
     { id: 'contact', href: 'index.html#contact', localHref: '#contact', icon: 'phone', labelKey: 'm3.contact', labelFallback: 'Contact', pages: [] }
   ];
 
@@ -49,6 +49,7 @@
     link.href = href;
     link.draggable = false;
     link.dataset.m3Index = String(index);
+    if (item.id === 'jasonbot') link.setAttribute('aria-label', 'Jason Dot');
     if (index === activeIndex) link.setAttribute('aria-current', 'page');
 
     const icon = document.createElement('span');
