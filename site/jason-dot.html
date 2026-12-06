@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; worker-src 'self' blob:; style-src 'self' 'sha256-c4FLVoc/s5KXpItH5JGpPRs5gAztbfQyD9Jk8k8/AlQ='; img-src 'self' data:; connect-src 'self' https://challenges.cloudflare.com https://script.google.com https://script.googleusercontent.com https://ipwho.is https://cdn.jsdelivr.net https://huggingface.co https://*.hf.co https://*.huggingface.co; frame-src https://challenges.cloudflare.com; form-action 'self' https://script.google.com; base-uri 'self';">
-    <style>html{background:#101820;color-scheme:dark}html[data-theme="light"]{background:#f2f3ef;color-scheme:light}</style>
-    <meta name="theme-color" content="#0f0f1a">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; worker-src 'self' blob:; style-src 'self' 'sha256-voc/ANKfzjsqcpb7SJBj5OUhjkzdOK2uEXglOOk5mpg='; img-src 'self' data:; connect-src 'self' https://challenges.cloudflare.com https://script.google.com https://script.googleusercontent.com https://ipwho.is https://cdn.jsdelivr.net https://huggingface.co https://*.hf.co https://*.huggingface.co; frame-src https://challenges.cloudflare.com; form-action 'self' https://script.google.com; base-uri 'self';">
+    <style>html{background:#000;color-scheme:dark}html[data-theme="light"]{background:#f8f8f8;color-scheme:light}</style>
+    <meta name="theme-color" content="#000000">
     <link rel="preconnect" href="https://script.google.com">
     <link rel="dns-prefetch" href="https://script.googleusercontent.com">
     <link rel="icon" type="image/png" sizes="32x32" href="assets/images/logos/web-logo/favicon.png">
@@ -33,15 +33,15 @@
     <link rel="stylesheet" href="assets/css/m3-nav.css?v=20261202check">
     <link rel="stylesheet" href="assets/css/chat.css?v=20261206dotface">
     <link rel="stylesheet" href="assets/css/spectral.css?v=20261201navfix">
-    <link rel="stylesheet" href="assets/css/jasonbot.css?v=20261206dotface">
     <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261203flush">
     <link rel="stylesheet" href="assets/css/portfolio-header.css?v=20261203visit">
     <link rel="stylesheet" href="assets/css/dot-contact.css?v=20261205dot">
+    <link rel="stylesheet" href="assets/css/jasonbot.css?v=20261206dotedge">
 </head>
 <body data-page="jasonbot">
     <div class="site-loader" hidden aria-hidden="true">
         <div class="site-loader__emblem">
-            <span class="dot-mark jb-loader-mark"></span>
+            <span class="dot-mark jb-dot-orb jb-loader-mark"></span>
         </div>
     </div>
     <span class="glass-public-backdrop" id="jbChromeGlassBackdrop" data-glass-backdrop data-glass-chrome-backdrop aria-hidden="true"></span>
@@ -51,8 +51,8 @@
         <div class="nav-container site-header-bar">
             <div class="site-header-leading">
                 <a class="portfolio-brand" href="index.html" data-i18n-aria="header.home" aria-label="Back to portfolio">
-                    <span class="portfolio-brand-mark" aria-hidden="true"><span class="dot-mark" data-dot-face></span></span>
-                    <span class="portfolio-brand-label" data-i18n="nav.bot">Jason Dot</span>
+                    <span class="portfolio-brand-mark portfolio-brand-mark--personal"><img src="assets/images/logos/web-logo/icon-transparent.png" alt="" decoding="async"></span>
+                    <span class="portfolio-brand-label" data-i18n="jb.back">Portfolio</span>
                 </a>
             </div>
             <div class="nav-controls site-header-controls">
@@ -101,11 +101,11 @@
 
         <button class="jb-sidebar-scrim" id="jbSidebarScrim" type="button" tabindex="-1" aria-hidden="true" hidden></button>
 
-        <main class="jb-main" id="jbMain" aria-label="Jason Dot">
+        <main class="jb-main" id="jbMain" aria-label="Jason Dot" data-dot-phase="idle">
             <div class="jb-chat-empty" id="jbChatEmpty">
                 <div class="jb-empty-state">
                     <div class="jb-identity">
-                        <span class="dot-mark jb-welcome-mark" aria-hidden="true" data-dot-face data-dot-look></span>
+                        <span class="jb-dot-welcome" id="jbDotWelcome" aria-hidden="true"><span class="jb-dot-actor" id="jbDotActor" data-reaction="ready"><span class="dot-mark jb-dot-orb" data-dot-face></span></span></span>
                         <div>
                             <h1 data-i18n="jb.title">Jason Dot</h1>
                             <p class="jb-subtitle" data-i18n="jb.subtitle">Find a project, open Jason’s CV, or ask about his work.</p>
@@ -114,50 +114,57 @@
                 </div>
             </div>
             <div class="jb-chat-active" id="jbChatActive" hidden>
+                <div class="jb-chat-profile">
+                    <div class="jb-chat-profile-name">
+                        <span class="jb-dot-dock" id="jbDotDock" aria-hidden="true"></span>
+                        <span data-i18n="jb.title">Jason Dot</span>
+                    </div>
+                    <button id="jbNewFromChat" class="jb-chat-profile-new" type="button" aria-label="New chat" data-i18n-aria="jb.newChat" data-ui-icon="plus"></button>
+                </div>
                 <div class="jb-chat-messages" id="jbChatMessages" role="log" aria-live="polite" aria-relevant="additions"></div>
             </div>
             <div class="jb-chat-input-area">
-                <form id="jbComposer" class="jb-composer-stage" autocomplete="off" data-activity="idle">
+                <form id="jbComposer" class="jb-composer-stage" autocomplete="off">
                     <span id="jbChatGlassBackdrop" class="jb-composer-glass-source" data-glass-backdrop aria-hidden="true"></span>
                     <div class="jb-chat-input-shell" data-optical-glass="control" data-glass-source="#jbChatGlassBackdrop">
-                        <span class="jb-activity-mark" aria-hidden="true"><span class="dot-mark dot-motion-mark" data-dot-face></span></span>
+                        <div class="jb-mode-settings" id="jbModeSettings">
+                            <button id="jbModeSummary" type="button" aria-label="Chat options" data-i18n-aria="jb.tools.label" aria-expanded="false" aria-controls="jbComposerPopup">
+                                <span class="jb-composer-plus" data-ui-icon="plus" aria-hidden="true"></span>
+                                <span class="sr-only" id="jbModeValue" data-i18n="jb.mode.instant">Instant</span>
+                            </button>
+                            <div class="jb-composer-popup" id="jbComposerPopup" hidden>
+                                <div class="jb-mode-switch" role="group" aria-label="Answer mode" data-i18n-aria="jb.mode.label">
+                                    <button type="button" data-bot-mode="instant" aria-pressed="true">
+                                        <span data-i18n="jb.mode.instant">Instant</span>
+                                        <small data-i18n="jb.mode.instantHelp">The main answer and its source</small>
+                                    </button>
+                                    <button type="button" data-bot-mode="detailed" aria-pressed="false">
+                                        <span data-i18n="jb.mode.detailed">Detailed</span>
+                                        <small data-i18n="jb.mode.detailedHelp">Extra methods, results and sources</small>
+                                    </button>
+                                </div>
+                                <button class="dot-context-control" type="button" data-dot-context-toggle hidden></button>
+                            </div>
+                        </div>
                         <label class="sr-only" for="jbChatInput" data-i18n="jb.inputPlaceholder">Ask about Jason…</label>
                         <div class="dot-completion-field">
                             <textarea id="jbChatInput" class="jb-chat-input" rows="1" placeholder="Ask about Jason…" data-i18n="jb.inputPlaceholder" enterkeyhint="send"></textarea>
                         </div>
-                        <button id="jbChatSend" class="jb-chat-send" type="submit" aria-label="Send message" data-i18n-aria="jb.sendLabel" data-ui-icon="send"></button>
+                        <button id="jbChatSend" class="jb-chat-send" type="submit" aria-label="Send message" data-i18n-aria="jb.sendLabel" data-ui-icon="arrowUp"></button>
+                        <span class="jb-composer-signal" aria-hidden="true"></span>
                     </div>
                 </form>
-                <div class="jb-composer-tools">
-                    <details class="jb-mode-settings" id="jbModeSettings">
-                        <summary id="jbModeSummary" aria-label="Answer mode" data-i18n-aria="jb.mode.label">
-                            <span id="jbModeValue" data-i18n="jb.mode.instant">Instant</span>
-                        </summary>
-                        <div class="jb-mode-switch" role="group" aria-label="Answer mode" data-i18n-aria="jb.mode.label">
-                            <button type="button" data-bot-mode="instant" aria-pressed="true">
-                                <span data-i18n="jb.mode.instant">Instant</span>
-                                <small data-i18n="jb.mode.instantHelp">The main answer and its source</small>
-                            </button>
-                            <button type="button" data-bot-mode="detailed" aria-pressed="false">
-                                <span data-i18n="jb.mode.detailed">Detailed</span>
-                                <small data-i18n="jb.mode.detailedHelp">Extra methods, results and sources</small>
-                            </button>
-                        </div>
-                    </details>
-                    <button class="dot-context-control" type="button" data-dot-context-toggle hidden></button>
-                    <p class="jb-chat-note" data-i18n="jb.note">Answers link to Jason’s work.</p>
-                </div>
                 <p class="jb-chat-note" data-ai-fallback-notice hidden></p>
             </div>
             <div class="jb-start-actions" id="jbStartActions">
                 <p class="jb-prompt-question" id="jbPromptQuestion">What brings you here?</p>
-                <div class="jb-quick-chips" id="jbQuickChips"></div>
+                <div class="jb-quick-chips" id="jbQuickChips" role="group" aria-labelledby="jbPromptQuestion"></div>
             </div>
         </main>
     </div>
 
-    <script src="assets/js/translations.js?v=20261206dotface"></script>
-    <script defer src="assets/js/icons.js?v=20261206dotface"></script>
+    <script src="assets/js/translations.js?v=20261206dotedge"></script>
+    <script defer src="assets/js/icons.js?v=20261206dotedge"></script>
     <script defer src="assets/js/site-core.js?v=20261202conversation"></script>
     <script defer src="assets/js/search.js?v=20261206dotface"></script>
     <script defer src="assets/js/main.js?v=20261206dotface"></script>
@@ -165,17 +172,19 @@
     <script defer src="assets/js/assistant-knowledge.js?v=20261206dialogue"></script>
     <script defer src="assets/js/assistant-engine.js?v=20261206dialogue"></script>
     <script defer src="assets/js/dot-reading-context.js?v=20261206dotface"></script>
-    <script defer src="assets/js/dot-guide.js?v=20261206dialogue"></script>
+    <script defer src="assets/js/dot-guide.js?v=20261206dotedge"></script>
     <script defer src="assets/js/dot-intent.js?v=20261206reading"></script>
     <script defer src="assets/js/dot-autocomplete.js?v=20261206dialogue"></script>
-    <script defer src="assets/js/dot-actions.js?v=20261206dotface"></script>
+    <script defer src="assets/js/dot-actions.js?v=20261206dotedge"></script>
     <script defer src="assets/js/dot-contact.js?v=20261205dot"></script>
     <script defer src="assets/js/dot-presence.js?v=20261206dotface"></script>
     <script defer src="assets/js/assistant.js?v=20261206dotface"></script>
-    <script defer src="assets/js/jasonbot-page.js?v=20261206dotface"></script>
+    <script defer src="assets/js/dot-story.js?v=20261206dotedge"></script>
+    <script defer src="assets/js/dot-conversation-motion.js?v=20261206dotedge"></script>
+    <script defer src="assets/js/jasonbot-page.js?v=20261206dotedge"></script>
     <script defer src="assets/js/highlight-ask.js?v=20261205dot"></script>
     <script defer src="assets/js/context-menu.js?v=20261205dot"></script>
     <script defer src="assets/js/optical-glass.js?v=20261203overview"></script>
-    <script defer src="assets/js/m3-nav.js?v=20261206dotface"></script>
+    <script defer src="assets/js/m3-nav.js?v=20261206dotedge"></script>
 </body>
 </html>

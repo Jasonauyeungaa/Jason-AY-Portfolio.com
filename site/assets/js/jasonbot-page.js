@@ -13,17 +13,21 @@
   const visibleProgress = new Set();
   const verifiedIntentLastPick = new Map();
   let completions;
+  let motion;
   let renderedSession = null;
   let renderedHistory = [];
+  const renderedStories = new Set();
 
   // ---- DOM ----
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => document.querySelectorAll(sel);
 
   const dom = {
+    siteHeader: $('.site-header'),
     sidebar: $('#jbSidebar'),
     sessionList: $('#jbSessionList'),
     newChatBtn: $('#jbNewChat'),
+    newFromChat: $('#jbNewFromChat'),
     clearAllBtn: $('#jbClearAll'),
     saveToggle: $('#jbSaveToggle'),
     sidebarToggle: $('#jbSidebarToggle'),
@@ -31,9 +35,13 @@
     sidebarClose: $('#jbSidebarClose'),
     composer: $('#jbComposer'),
     modeSettings: $('#jbModeSettings'),
-    modeSummary: $('#jbModeSummary'),
+    modePopup: $('.jb-composer-popup'),
+    modeToggle: $('#jbModeSummary'),
     modeValue: $('#jbModeValue'),
     chatEmpty: $('#jbChatEmpty'),
+    dotActor: $('#jbDotActor'),
+    dotWelcome: $('#jbDotWelcome'),
+    dotDock: $('#jbDotDock'),
     startActions: $('#jbStartActions'),
     chatActive: $('#jbChatActive'),
     chatMessages: $('#jbChatMessages'),
@@ -56,17 +64,23 @@
     dom.sidebar.setAttribute('aria-label', label);
     dom.chatSend.setAttribute('aria-label', translate('jb.sendLabel', 'Send message'));
     const modeLabel = translate('jb.mode.label', 'Answer mode');
-    dom.modeSummary.setAttribute('aria-label', `${modeLabel}, ${dom.modeValue.textContent}`);
+    const modeSummary = `${translate('jb.tools.label', 'Chat options')}, ${dom.modeValue.textContent}`;
+    dom.modeToggle.setAttribute('aria-label', modeSummary);
+    dom.modeToggle.title = modeSummary;
+    dom.newFromChat.title = translate('jb.newChat', 'New chat');
     dom.modeSettings.querySelector('.jb-mode-switch').setAttribute('aria-label', modeLabel);
   }
 
   function setSidebarOpen(open, { restoreFocus = false } = {}) {
-    const expanded = narrowLayout.matches && open;
+    const expanded = Boolean(open);
     dom.sidebar.classList.toggle('is-open', expanded);
     dom.sidebarToggle.setAttribute('aria-expanded', String(expanded));
     dom.sidebarScrim.hidden = !expanded;
-    dom.sidebar.inert = narrowLayout.matches && !expanded;
+    dom.sidebar.inert = !expanded;
     dom.main.inert = expanded;
+    dom.siteHeader.inert = expanded;
+    const dock = $('#m3BottomNav');
+    if (dock) dock.inert = expanded;
     if (expanded) {
       dom.sidebar.setAttribute('role', 'dialog');
       dom.sidebar.setAttribute('aria-modal', 'true');
@@ -76,7 +90,7 @@
     } else {
       dom.sidebar.removeAttribute('role');
       dom.sidebar.removeAttribute('aria-modal');
-      if (restoreFocus && narrowLayout.matches) dom.sidebarToggle.focus({ preventScroll: true });
+      if (restoreFocus) dom.sidebarToggle.focus({ preventScroll: true });
     }
   }
 
@@ -450,6 +464,7 @@
     return {
       text: reply.text, suggestions: [...sources, ...(reply.suggestions || [])].slice(0, 5),
       lang, topic: reply.topic || '', verified: reply.verified === true, unanswered: reply.unanswered === true,
+      reaction: reply.reaction,
       followUp: reply.followUp, coveredDetails: reply.coveredDetails, readDetails: reply.readDetails
     };
   }
@@ -530,49 +545,34 @@
     updateSaveToggleUI();
   }
 
-  function renderMessages({ scroll = 'latest' } = {}) {
+  function renderMessages({ scroll = 'latest', event = '' } = {}) {
     const log = dom.chatMessages;
     const previousTop = log.scrollTop;
     const session = sessions.find(s => s.id === activeId);
     const history = session?.messages || [];
-    const waiting = pendingReplies.has(activeId);
-    dom.chatSend.disabled = waiting;
-    dom.composer.dataset.activity = waiting ? 'waiting' : scroll === 'reply' ? 'replied' : 'idle';
-    const followUp = history.at(-1)?.followUp;
-    dom.composer.dataset.expression = followUp && !followUp.text ? 'curious' : 'ready';
+    dom.chatSend.disabled = pendingReplies.has(activeId);
     const appendOnly = renderedSession === activeId && renderedHistory.length <= history.length
       && renderedHistory.every((message, index) => message === history[index]);
     if (appendOnly) log.querySelector('.jb-pending')?.remove();
-    else log.replaceChildren();
+    else {
+      window.JasonDotStory?.resetArt();
+      log.replaceChildren();
+      renderedStories.clear();
+    }
     const fragment = document.createDocumentFragment();
     let latest;
+    let latestHasCard;
     history.slice(appendOnly ? renderedHistory.length : 0).forEach(m => {
       const cls = m.sender === 'user' ? 'user' : (m.sender === 'system' ? 'system' : 'assistant');
-      const comparison = m.sender === 'assistant' ? renderComparisonMatrix(m.comparison) : '';
+      const arriving = appendOnly && event === 'reply' && m === history.at(-1);
       latest = document.createElement('div');
-      latest.className = `jb-chat-msg ${cls}`;
-      latest.innerHTML = formatMsg(m.text) + comparison;
-      if (m.sender === 'assistant') {
-        const mark = document.createElement('span');
-        mark.className = 'dot-mark jb-reply-mark';
-        mark.setAttribute('aria-hidden', 'true');
-        latest.prepend(mark);
-      }
+      latest.className = 'jb-chat-msg ' + cls;
+      latest.innerHTML = formatMsg(m.text);
+      if (arriving) latest.classList.add('jb-just-arrived');
+      if (event === 'sent' && m === history.at(-1)) latest.classList.add('jb-message-sent');
       fragment.appendChild(latest);
-      const actions = renderSuggestions(m.suggestions);
-      if (actions) fragment.appendChild(actions);
-      if (m.followUp?.text && Array.isArray(m.followUp.choices)) {
-        const next = document.createElement('div');
-        next.className = 'dot-follow-up';
-        const question = document.createElement('p');
-        question.textContent = m.followUp.text;
-        next.appendChild(question);
-        const choices = renderSuggestions(m.followUp.choices);
-        if (choices) next.appendChild(choices);
-        fragment.appendChild(next);
-      }
+      latestHasCard = appendReplyExtras(fragment, m, arriving);
     });
-    if (scroll === 'reply') latest?.classList.add('jb-just-arrived');
     log.appendChild(fragment);
     renderedSession = activeId;
     renderedHistory = history.slice();
@@ -580,13 +580,74 @@
       const status = document.createElement('div');
       status.className = 'jb-chat-msg assistant jb-pending';
       status.setAttribute('role', 'status');
-      status.textContent = translate('jb.thinking', 'Checking the portfolio…');
+      const beats = document.createElement('span');
+      beats.className = 'jb-reply-dots';
+      beats.setAttribute('aria-hidden', 'true');
+      beats.append(document.createElement('span'), document.createElement('span'), document.createElement('span'));
+      status.append(beats, translate('jb.thinking', 'Checking the portfolio…'));
       log.appendChild(status);
     }
-    if (scroll === 'preserve') log.scrollTop = previousTop;
-    else if (scroll === 'reply' && latest?.offsetHeight > log.clientHeight * 0.85) {
-      log.scrollTop += latest.getBoundingClientRect().top - log.getBoundingClientRect().top - 16;
-    } else log.scrollTop = log.scrollHeight;
+    if (scroll === 'preserve') {
+      log.scrollTop = previousTop;
+    } else if (scroll === 'reply' && latest) {
+      const replyTop = log.scrollTop + latest.getBoundingClientRect().top - log.getBoundingClientRect().top;
+      const height = latestHasCard ? log.scrollHeight - replyTop : latest.offsetHeight;
+      log.scrollTop = height > log.clientHeight * 0.85 ? replyTop - 16 : log.scrollHeight;
+    } else {
+      log.scrollTop = log.scrollHeight;
+    }
+  }
+
+  function appendReplyExtras(fragment, message, animate) {
+    let actions = renderSuggestions(message.suggestions);
+    let followUp = renderFollowUp(message.followUp);
+    const stories = window.JasonDotStory;
+    let card;
+
+    if (message.sender === 'assistant') {
+      const key = stories?.pick(message);
+      if (message.comparison) {
+        const matrix = document.createElement('div');
+        matrix.innerHTML = renderComparisonMatrix(message.comparison);
+        card = stories?.supportCard('compare', matrix, message.lang, animate) || matrix;
+      } else if (key && !renderedStories.has(key)) {
+        card = stories.createCard(key, message, animate);
+        renderedStories.add(key);
+      } else if (stories && !message.privateTurn) {
+        const links = actions?.querySelectorAll('a[href]');
+        if (links?.length) {
+          const singleHref = links.length === 1 ? links[0].getAttribute('href') : '';
+          const isContact = singleHref.startsWith('mailto:') || singleHref === 'index.html#contact';
+          const isCV = singleHref === 'index.html#resume';
+          const kind = isContact ? 'contact' : isCV ? 'cv' : 'links';
+          card = stories.supportCard(kind, actions, message.lang, animate);
+          actions = null;
+        } else if (followUp?.querySelector('button')) {
+          card = stories.supportCard('choices', followUp, message.lang, animate);
+          followUp = null;
+        } else if (actions?.querySelector('button')) {
+          card = stories.supportCard('choices', actions, message.lang, animate);
+          actions = null;
+        }
+      }
+    }
+
+    if (card) fragment.appendChild(card);
+    if (actions) fragment.appendChild(actions);
+    if (followUp) fragment.appendChild(followUp);
+    return Boolean(card);
+  }
+
+  function renderFollowUp(followUp) {
+    if (!followUp?.text || !Array.isArray(followUp.choices)) return null;
+    const next = document.createElement('div');
+    next.className = 'dot-follow-up';
+    const question = document.createElement('p');
+    question.textContent = followUp.text;
+    next.appendChild(question);
+    const choices = renderSuggestions(followUp.choices);
+    if (choices) next.appendChild(choices);
+    return next;
   }
 
   function followsLatestReply() {
@@ -637,22 +698,32 @@
     return wrap.childElementCount ? wrap : null;
   }
 
-  function switchToChat() {
-    dom.chatEmpty.hidden = true;
-    dom.startActions.hidden = true;
-    dom.chatActive.hidden = false;
-    renderMessages();
+  function setConversationVisible(visible, animate = false) {
+    const update = () => {
+      dom.chatEmpty.hidden = visible;
+      dom.startActions.hidden = visible;
+      dom.chatActive.hidden = !visible;
+    };
+    if (motion) motion.moveTo(visible ? dom.dotDock : dom.dotWelcome, update, animate);
+    else update();
   }
 
-  function switchToEmpty() {
-    dom.chatEmpty.hidden = false;
-    dom.startActions.hidden = false;
-    dom.chatActive.hidden = true;
+  function switchToChat(event = '') {
+    setConversationVisible(true, event === 'sent');
+    if (visibleProgress.has(activeId)) motion?.change('thinking');
+    else motion?.change(pendingReplies.has(activeId) ? 'sent' : 'idle');
+    renderMessages({ event });
+  }
+
+  function switchToEmpty(animate = false) {
+    setConversationVisible(false, animate);
+    window.JasonDotStory?.resetArt();
     dom.chatMessages.replaceChildren();
     renderedSession = null;
     renderedHistory = [];
+    renderedStories.clear();
     dom.chatSend.disabled = false;
-    dom.composer.dataset.activity = 'idle';
+    motion?.change('idle');
     completions?.close();
     renderDynamicChips();
   }
@@ -662,6 +733,7 @@
     const guide = window.JasonDotGuide?.intro(lang);
     const choices = guide?.choices || (window.JasonDot?.copy(lang).prompts || []).map(response => ({ display: response, response }));
     if (guide) dom.promptQuestion.textContent = guide.question;
+    dom.promptQuestion.classList.toggle('sr-only', !guide?.contextual);
     dom.quickChips.replaceChildren(...choices.map(choice => {
       const button = document.createElement('button');
       button.className = 'jb-chip';
@@ -679,7 +751,7 @@
     dom.chatInput.value = '';
     resizeComposer();
     renderSidebar();
-    switchToEmpty();
+    switchToEmpty(true);
     if (dom.sidebar.classList.contains('is-open')) setSidebarOpen(false, { restoreFocus: true });
   }
 
@@ -784,7 +856,7 @@
     const mode = engine?.answerMode(lookup, selectedMode) || 'short';
     pendingReplies.add(sessionId);
     addMessageToSession(command?.display || label || question, 'user', { privateTurn }, sessionId);
-    switchToChat();
+    switchToChat('sent');
     renderSidebar();
 
     setTimeout(async () => {
@@ -804,6 +876,7 @@
           progressTimer = window.setTimeout(() => {
             visibleProgress.add(sessionId);
             if (activeId === sessionId) {
+              motion?.change('thinking');
               renderMessages({ scroll: followsLatestReply() ? 'latest' : 'preserve' });
             }
           }, 180);
@@ -840,11 +913,20 @@
       }, sessionId);
       if (!reply) return;
       if (activeId === sessionId) {
-        renderMessages({ scroll: followsLatestReply() ? 'reply' : 'preserve' });
+        renderMessages({ scroll: followsLatestReply() ? 'reply' : 'preserve', event: 'reply' });
+        motion?.reply(replyReaction(response));
         renderSidebar();
       }
     }, 0);
     return true;
+  }
+
+  function replyReaction(response) {
+    if (response.reaction === 'greeting') return 'greeting';
+    if (response.reaction === 'sad') return 'quiet';
+    if (response.reaction === 'curious' || response.unanswered || (response.followUp && !response.followUp.text)) return 'curious';
+    if (response.reaction === 'happy' || (response.verified && response.topic)) return 'confident';
+    return 'ready';
   }
 
   // ---- Helpers ----
@@ -908,19 +990,52 @@
     document.body.classList.toggle('jb-keyboard-open', Boolean(keyboardOpen));
     if (keyboardOpen) document.body.style.setProperty('--jb-viewport-height', `${Math.round(viewport.height + viewport.offsetTop)}px`);
     else document.body.style.removeProperty('--jb-viewport-height');
+    positionComposerTools();
+  }
+
+  function positionComposerTools() {
+    if (dom.modePopup.hidden) return;
+    const trigger = dom.modeToggle.getBoundingClientRect();
+    const area = dom.main.getBoundingClientRect();
+    const viewport = window.visualViewport;
+    const visualTop = viewport?.offsetTop || 0;
+    const visualBottom = visualTop + (viewport?.height || window.innerHeight);
+    const above = trigger.top - Math.max(area.top, visualTop) - 16;
+    const below = Math.min(area.bottom, visualBottom) - trigger.bottom - 16;
+    const opensBelow = above < 176 && below > above;
+    dom.modeSettings.dataset.opens = opensBelow ? 'below' : 'above';
+    const available = Math.max(44, Math.floor(opensBelow ? below : above));
+    dom.modePopup.style.maxHeight = `${available}px`;
+  }
+
+  function setComposerTools(open, restoreFocus = false) {
+    dom.modePopup.hidden = !open;
+    dom.modeToggle.setAttribute('aria-expanded', String(open));
+    if (open) {
+      completions?.close();
+      positionComposerTools();
+    } else if (restoreFocus) {
+      dom.modeToggle.focus({ preventScroll: true });
+    }
   }
 
   function bindEvents() {
     completions = window.JasonDotAutocomplete?.bind(dom.chatInput, dom.composer);
+    dom.modeToggle.addEventListener('click', () => setComposerTools(dom.modePopup.hidden));
+    window.addEventListener('resize', positionComposerTools, { passive: true });
+    dom.main.addEventListener('scroll', positionComposerTools, { passive: true });
     dom.modeButtons.forEach(button => {
       button.addEventListener('click', () => {
         window.jasonAI?.setResponseMode?.(button.dataset.botMode);
-        dom.modeSettings.open = false;
-        dom.modeSummary.focus({ preventScroll: true });
+        setComposerTools(false, true);
       });
     });
     window.addEventListener('site:botmodechange', event => syncMode(event.detail?.mode));
     dom.newChatBtn?.addEventListener('click', newSession);
+    dom.newFromChat.addEventListener('click', () => {
+      newSession();
+      dom.chatInput.focus({ preventScroll: true });
+    });
     dom.clearAllBtn?.addEventListener('click', clearAll);
     dom.saveToggle?.addEventListener('click', toggleSave);
 
@@ -929,10 +1044,8 @@
       const remove = event.target.closest('.jb-session-delete');
       if (remove) deleteSession(remove.dataset.del, event);
       if (open) {
-        const drawerWasOpen = dom.sidebar.classList.contains('is-open');
         switchSession(open.dataset.sid);
-        if (drawerWasOpen) setSidebarOpen(false, { restoreFocus: true });
-        else dom.sessionList.querySelector('.jb-session-open[aria-current="true"]')?.focus();
+        setSidebarOpen(false, { restoreFocus: true });
       }
     });
 
@@ -959,9 +1072,15 @@
         resizeComposer();
       }
     });
-    dom.chatInput.addEventListener('input', resizeComposer);
-    dom.chatInput.addEventListener('focus', syncComposerViewport);
-    dom.chatInput.addEventListener('blur', syncComposerViewport);
+    dom.chatInput.addEventListener('input', () => {
+      resizeComposer();
+      motion?.fieldChanged({ typing: true });
+    });
+    ['focus', 'blur'].forEach(event => dom.chatInput.addEventListener(event, () => {
+      if (event === 'focus' && !dom.modePopup.hidden) setComposerTools(false);
+      syncComposerViewport();
+      motion?.fieldChanged();
+    }));
     window.visualViewport?.addEventListener('resize', syncComposerViewport, { passive: true });
     window.visualViewport?.addEventListener('scroll', syncComposerViewport, { passive: true });
     dom.chatInput.addEventListener('keydown', event => {
@@ -984,9 +1103,8 @@
       if (event.defaultPrevented || event.key !== 'Escape') return;
       if (document.getElementById('jbContactSheet')?.open) return;
       if (dom.sidebar.classList.contains('is-open')) setSidebarOpen(false, { restoreFocus: true });
-      else if (dom.modeSettings.open) {
-        dom.modeSettings.open = false;
-        dom.modeSummary.focus({ preventScroll: true });
+      else if (!dom.modePopup.hidden) {
+        setComposerTools(false, true);
       }
     });
     window.addEventListener('site:languagechange', () => {
@@ -997,12 +1115,15 @@
       if (!dom.chatEmpty.hidden) renderDynamicChips();
     });
     document.addEventListener('click', event => {
-      if (dom.modeSettings.open && !dom.modeSettings.contains(event.target)) dom.modeSettings.open = false;
+      if (!dom.modePopup.hidden && !dom.modeSettings.contains(event.target)) setComposerTools(false);
     });
   }
 
   // ---- Init ----
   function init() {
+    motion = window.JasonDotMotion?.attach({
+      root: dom.main, actor: dom.dotActor, input: dom.chatInput, log: dom.chatMessages
+    });
     loadSessions();
     renderSidebar();
     bindEvents();

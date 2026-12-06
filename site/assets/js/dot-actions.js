@@ -279,8 +279,9 @@
 
     search(query, lang) {
       const copy = copyFor(lang);
-      const hits = window.JasonPortfolioSearch?.find?.(query, lang, 3) || [];
       const route = matchRoute(query);
+      const exactCV = route?.[0] === 'index.html#resume';
+      const hits = exactCV ? [] : window.JasonPortfolioSearch?.find?.(query, lang, 3) || [];
       this.offerResults(hits.length || !route ? hits : [{ href: route[0], label: routeLabel(route, lang) }]);
       this.waiting = this.results.length ? 'result' : 'search';
       return {
@@ -317,7 +318,7 @@
         return { text: copy.stop };
       }
       if (/^(?:hi|hello|hey|hi there|hello there|good morning|good afternoon|good evening|hola|buenos dias|buenas tardes|buenas noches|你好|您好|早晨|早安|午安|哈囉|哈喽|嗨)(?: (?:jason dot|dot))?$/u.test(query)) {
-        return { text: copy.hello[Math.min(this.greetings++, copy.hello.length - 1)] };
+        return { text: copy.hello[Math.min(this.greetings++, copy.hello.length - 1)], reaction: 'greeting' };
       }
       if (/^(?:thanks|thank you|thx|gracias|muchas gracias|多謝|多谢|唔該|谢谢)$/u.test(normalize(message))) return { text: copy.thanks };
       if (/^(?:bye|goodbye|see you(?: later)?|再見|再见|拜拜|adios|hasta luego)$/u.test(query)) return { text: copy.bye };

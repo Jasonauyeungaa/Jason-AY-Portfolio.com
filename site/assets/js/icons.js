@@ -52,6 +52,7 @@
     close: plain('<path d="M6 6l12 12M18 6 6 18"/>'),
     plus: plain('<path d="M12 6v12M6 12h12"/>'),
     arrowLeft: plain('<path d="M18 12H6M12 18l-6-6 6-6"/>'),
+    arrowUp: plain('<path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"/>'),
     external: plain('<path d="M7 17 17 7M8 7h9v9"/>'),
     send: plain('<path d="m4 5 16 7-16 7 3-7-3-7Z"/><path d="M7 12h13"/>')
   };

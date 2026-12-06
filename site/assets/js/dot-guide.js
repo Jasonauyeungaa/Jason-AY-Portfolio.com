@@ -195,7 +195,7 @@
     if (!topic) return { question: local(copy.start, lang), choices: present([hiring, explore, contact], lang) };
     const current = specific[hint.topic + ':' + hint.section];
     const firstTwo = [...new Set([current, ...topic.slice(1)].filter(Boolean))].slice(0, 2);
-    return { question: topicCopy('resume', topic, lang), choices: present([...firstTwo, explore], lang) };
+    return { question: topicCopy('resume', topic, lang), choices: present([...firstTwo, explore], lang), contextual: true };
   }
 
   function purpose(message, lang) {
@@ -225,14 +225,14 @@
       const question = topicCopy('clarify', topic, lang);
       const suggestions = present(prompts, lang);
       const followUp = prediction.topic === 'contact' ? { kind: 'contact' } : { accept: suggestions[0].response };
-      return { text: question, suggestions, followUp };
+      return { text: question, suggestions, followUp, reaction: 'curious' };
     } catch {
       return null;
     }
   }
 
   function unclear(lang) {
-    return { text: local(copy.unclear, lang), suggestions: present([explore, hiring], lang) };
+    return { text: local(copy.unclear, lang), suggestions: present([explore, hiring], lang), reaction: 'curious' };
   }
 
   function refreshControls() {

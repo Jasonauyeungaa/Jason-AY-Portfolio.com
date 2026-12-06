@@ -8,7 +8,7 @@
     { id: 'home', href: 'index.html', localHref: '#home', icon: 'home', labelKey: 'm3.home', labelFallback: 'Home', pages: ['home', 'index'] },
     { id: 'work', href: 'index.html#experience', localHref: '#experience', icon: 'briefcase', labelKey: 'm3.work', labelFallback: 'Work', pages: ['coop', 'hackathon', 'sf', 'sf-supply-chain'] },
     { id: 'jase', href: 'jase.html', localHref: null, icon: 'star', labelKey: 'm3.jase', labelFallback: 'JASE', pages: ['jarvis-lab'] },
-    { id: 'jasonbot', href: 'jason-dot.html', localHref: null, icon: 'dot', labelKey: 'm3.dot', labelFallback: 'Dot', pages: ['jasonbot'] },
+    { id: 'jasonbot', href: 'jason-dot.html', localHref: null, icon: currentPage === 'jasonbot' ? 'chat' : 'dot', labelKey: 'm3.dot', labelFallback: 'Dot', pages: ['jasonbot'] },
     { id: 'contact', href: 'index.html#contact', localHref: '#contact', icon: 'phone', labelKey: 'm3.contact', labelFallback: 'Contact', pages: [] }
   ];
 
