@@ -6,23 +6,7 @@
 
 .policy-hero-card {
   text-align: left;
-  padding: clamp(1.75rem, 4vw, 2.75rem);
-}
-
-.policy-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  margin-bottom: 1rem;
-  padding: 0.5rem 0.85rem;
-  border-radius: 999px;
-  background: rgba(10, 20, 34, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.34);
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
+  padding: clamp(1.2rem, 4vw, 2.75rem);
 }
 
 .policy-hero-card h1 {
@@ -41,19 +25,21 @@
 .policy-quickfacts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.65rem;
-  margin-top: 1.35rem;
+  gap: 0.15rem 1.2rem;
+  margin-top: 0.9rem;
 }
 
-.policy-quickfacts span {
-  padding: 0.58rem 0.8rem;
-  border: 1px solid color-mix(in srgb, var(--portfolio-blue, #7287c7) 22%, var(--border));
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--surface-bg) 86%, transparent);
-  color: var(--text-secondary);
-  font-size: 0.82rem;
+.policy-quickfacts a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text-primary);
+  font-size: 0.9rem;
   font-weight: 650;
+  text-underline-offset: 0.24em;
 }
+
+.policy-quickfacts a:hover { text-decoration-thickness: 2px; }
 
 .policy-grid {
   display: grid;
@@ -146,7 +132,7 @@
 }
 
 [data-theme="dark"] .policy-map-container {
-  background: #1a1a2e;
+  background: var(--surface-bg);
 }
 
 .policy-map-loading {
@@ -173,7 +159,7 @@
 }
 
 [data-theme="dark"] .policy-map-total {
-  background: rgba(30,30,50,.9);
+  background: var(--surface-bg);
   color: #ccc;
 }
 

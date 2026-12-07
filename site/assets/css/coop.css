@@ -227,7 +227,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--accent-solid);
+  color: var(--accent-secondary);
 }
 
 /* SVG icons inside highlight-icon — size them appropriately */
@@ -500,8 +500,8 @@
 }
 
 [data-theme="dark"] .media-item {
-  background: linear-gradient(180deg, rgba(17, 27, 42, 0.88), rgba(11, 18, 29, 0.92));
-  border-color: rgba(173, 193, 223, 0.16);
+  background: var(--surface-bg);
+  border-color: var(--border);
 }
 
 .media-frame {
@@ -538,7 +538,7 @@
 }
 
 [data-theme="dark"] .media-meta {
-  background: linear-gradient(180deg, rgba(18, 31, 49, 0.86), rgba(9, 16, 27, 0.88));
+  background: var(--surface-bg);
 }
 
 .media-chip {
@@ -611,7 +611,7 @@
   content: "▸";
   position: absolute;
   left: 0;
-  color: var(--accent-solid);
+  color: var(--accent-secondary);
   font-weight: bold;
 }
 

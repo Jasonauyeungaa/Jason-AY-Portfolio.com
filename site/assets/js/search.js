@@ -604,7 +604,7 @@
       lang,
       pageId: 'policy',
       href: 'policy.html#chatbot',
-      heading: t('policy.chatbot.title', 'About Jason Dot and JASE'),
+      heading: t('policy.chatbot.title', 'About JASE Dot and JASE'),
       textParts: [
         stripHtml(t('policy.chatbot.body', ''))
       ],

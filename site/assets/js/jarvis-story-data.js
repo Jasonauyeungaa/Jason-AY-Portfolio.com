@@ -77,7 +77,7 @@
       itso: { group: 'support', topics: ['operations'], hiring: 6, explore: 6 }
     },
     tones: {
-      welcome: ['#78dcff', '#3277ae', '#c7e4f4', '#d5ad6d', '#56d6c5'],
+      welcome: ['#ff704a', '#ffb36b', '#21cbff', '#5781ff', '#ad58ff', '#ff4287'],
       profile: ['#61d8c5', '#6cc7ed', '#dcecf4', '#3f79a4', '#d4b875'],
       aws: ['#e3b46f', '#76c8ea', '#2f6f9f', '#d8edf5', '#69d5c4'],
       haeco: ['#77d7f3', '#397eb5', '#b9d8e9', '#5ccdbf', '#c69d60'],
@@ -234,7 +234,7 @@
             position: '50% 42%'
           },
           eyebrow: { en: 'HAECO CO-OP', 'zh-TW': 'HAECO CO-OP' },
-          title: { en: 'Technology inside a high-stakes operation.', 'zh-TW': '在高要求營運環境內推動科技。' },
+          title: localized('Aircraft maintenance planning and Techathon', '飛機維修規劃同 Techathon', '飞机维修规划与 Techathon', 'Planificación del mantenimiento y Techathon'),
           body: { en: 'The role combined transformation work, internal engagement and technical delivery.', 'zh-TW': '工作結合轉型、內部參與和技術交付。' },
           metrics: [
             [{ en: '5 months', 'zh-TW': '5 個月' }, { en: 'Sep 2025 – Jan 2026', 'zh-TW': '2025.09 – 2026.01' }],
@@ -485,7 +485,7 @@
             position: '50% 34%'
           },
           eyebrow: { en: 'LEADERSHIP', 'zh-TW': '領導' },
-          title: { en: 'Ownership made visible.', 'zh-TW': '把承擔變成可見成果。' },
+          title: localized('Hosting Lean Day and planning Techathon', '主持 Lean Day 同籌備 Techathon', '主持 Lean Day 和筹备 Techathon', 'Presentación de Lean Day y organización de Techathon'),
           body: { en: 'Facilitation, planning and technical work reinforce one another.', 'zh-TW': '主持、策劃與技術工作互相強化。' },
           metrics: [
             [{ en: 'MC', 'zh-TW': '司儀' }, { en: 'HAECO Lean Day 2025', 'zh-TW': 'HAECO Lean Day 2025' }],
@@ -556,4 +556,30 @@
       { id: 'contact', keywords: ['contact', 'email', 'hire', 'available', 'message', '聯絡', '聘請', '電郵', '訊息'] }
     ]
   };
+
+  // The portfolio and the standalone guide rank the same evidence.
+  window.JASE_STORY.buildTour = ({ purpose, focus, anchor } = {}) => {
+    const mode = purpose === 'explore' ? 'explore' : 'hiring';
+    const anchorCard = window.JASE_STORY.tourCards[anchor];
+    const ranked = Object.entries(window.JASE_STORY.tourCards)
+      .filter(([, card]) => anchor || !focus || card.topics.includes(focus))
+      .map(([id, card]) => {
+        const sameGroup = anchorCard?.group === card.group;
+        const related = anchorCard?.topics.some(topic => card.topics.includes(topic));
+        const score = card[mode] + (sameGroup ? 30 : related ? 16 : 0) + (card.topics.includes(focus) ? 8 : 0);
+        return { id, group: card.group, score };
+      })
+      .sort((a, b) => b.score - a.score);
+
+    const route = anchor ? [anchor] : mode === 'hiring' ? ['profile'] : [];
+    for (const { id, group } of ranked) {
+      if (route.length >= 4) break;
+      if (route.includes(id)) continue;
+      const seats = route.filter(chapter => window.JASE_STORY.tourCards[chapter]?.group === group).length;
+      const capacity = (focus === 'startup' && group === 'handsel') || anchorCard?.group === group ? 2 : 1;
+      if (seats < capacity) route.push(id);
+    }
+    return [...route, 'contact'];
+  };
+
 })();

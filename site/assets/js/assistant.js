@@ -1165,7 +1165,7 @@ class JasonAssistant {
     const translations = {
       en: {
         greeting: ['Good morning', 'Good afternoon', 'Good evening'],
-        intro: "I'm Jason Dot — Jason's portfolio assistant. I can explain the section you're reading, find verified project evidence, compare experience, or help you prepare a message. For the cinematic guided story, open JASE.",
+        intro: "I'm JASE Dot — Jason's portfolio assistant. I can explain the section you're reading, find verified project evidence, compare experience, or help you prepare a message. For the cinematic guided story, open JASE.",
         aboutIntro: "Jason Au-Yeung is a final-year HKUST Industrial Engineering and Engineering Management student, with expected graduation in January 2027. He develops AI and automation for operations. At SF Supply Chain, he deployed the internal DI Galaxy Portal and delivered AI training to 70+ managers. At HAECO, he contributed to the 23-bay aircraft maintenance prototype that won the AWS AI Hackathon Hong Kong 2025 Grand Prize as a team.",
         ready: 'I can give quick summaries, connect the dots, or point you to the right part of the portfolio.',
         ask: 'Ask about the section on screen, or anything else in the portfolio.',
@@ -1270,7 +1270,7 @@ class JasonAssistant {
         fullPortfolio: 'View Full Portfolio',
         askAnything: 'Ask me anything!',
         // Chat UI
-        chatTitle: 'Jason Dot',
+        chatTitle: 'JASE Dot',
         chatStatus: 'Portfolio assistant',
         chatKicker: 'Portfolio Intelligence',
         chatBlurb: "Grounded in Jason's portfolio content.",
@@ -1282,8 +1282,8 @@ class JasonAssistant {
         suggestionTime: 'What time?',
         suggestionChatTime: 'Chat time',
         inputPlaceholder: 'Ask me anything about Jason...',
-        quickAsk: 'Ask Jason Dot about this page',
-        quickSend: 'Send to Jason Dot',
+        quickAsk: 'Ask JASE Dot about this page',
+        quickSend: 'Send to JASE Dot',
         inputNote: "I answer from this portfolio. Jason's CV is still the best source for formal details.",
         // Suggestion queries (what gets sent when clicked)
         queryAbout: 'Tell me about Jason',
@@ -1295,7 +1295,7 @@ class JasonAssistant {
       },
       'zh-TW': {
         greeting: ['早安', '午安', '晚安'],
-        intro: '我係 Jason Dot，Jason 嘅作品集助手。我可以解釋你而家睇緊嘅內容、搵已核實嘅項目證據、比較經驗，或者幫你準備聯絡訊息。想用故事方式由我帶住睇，可以開 JASE。',
+        intro: '我係 JASE Dot，Jason 嘅作品集助手。我可以解釋你而家睇緊嘅內容、搵已核實嘅項目證據、比較經驗，或者幫你準備聯絡訊息。想用故事方式由我帶住睇，可以開 JASE。',
         aboutIntro: "Jason Au-Yeung 係香港科技大學工業工程及工程管理應屆學生，預計 2027 年 1 月畢業。佢開發 AI 同自動化工具支援營運。喺順豐供應鏈，佢部署咗公司內部嘅 DI Galaxy Portal，亦為 70 多位經理提供 AI 培訓。喺港機，佢參與開發用於 23 個飛機維修機位嘅原型，團隊喺 2025 AWS AI Hackathon 香港賽事奪得總冠軍。",
         ready: '我可以幫你快速總結、串連重點，或直接帶你看最值得先了解的部分。',
         ask: '你可以直接問目前螢幕上的部分，或作品集裡的任何內容。',
@@ -1400,7 +1400,7 @@ class JasonAssistant {
         fullPortfolio: '查看完整作品集',
         askAnything: '問我任何問題！',
         // Chat UI
-        chatTitle: 'Jason Dot',
+        chatTitle: 'JASE Dot',
         chatStatus: '作品集助理',
         chatKicker: '作品集智能助理',
         chatBlurb: '答案基於Jason網站內容。',
@@ -1412,8 +1412,8 @@ class JasonAssistant {
         suggestionTime: '現在幾點？',
         suggestionChatTime: '聊天時間',
         inputPlaceholder: '問我任何關於Jason的問題...',
-        quickAsk: '問 Jason Dot 呢頁嘅內容',
-        quickSend: '傳送畀 Jason Dot',
+        quickAsk: '問 JASE Dot 呢頁嘅內容',
+        quickSend: '傳送畀 JASE Dot',
         inputNote: '我的回答以這個作品集內容為主；正式資料仍以 Jason 的履歷最準確。',
         // Suggestion queries
         queryAbout: '告訴我關於Jason',
@@ -1425,7 +1425,7 @@ class JasonAssistant {
       },
       'zh-CN': {
         greeting: ['早安', '午安', '晚安'],
-        intro: '我是 Jason Dot，Jason 的作品集助手。我可以解释你正在阅读的内容、查找已核实的项目证据、比较经验，或者帮你准备联系消息。想用故事方式浏览，可以打开 JASE。',
+        intro: '我是 JASE Dot，Jason 的作品集助手。我可以解释你正在阅读的内容、查找已核实的项目证据、比较经验，或者帮你准备联系消息。想用故事方式浏览，可以打开 JASE。',
         aboutIntro: "Jason Au-Yeung 是香港科技大学工业工程及工程管理应届学生，预计 2027 年 1 月毕业。他为运营开发 AI 和自动化工具。在顺丰供应链，他部署了公司内部的 DI Galaxy Portal，并为 70 多名经理提供 AI 培训。在港机，他参与开发用于 23 个飞机维修机位的原型，团队获得了 2025 AWS AI Hackathon 香港赛区总冠军。",
         ready: '我可以帮你快速总结、串起重点，或直接带你看最值得先了解的部分。',
         ask: '你可以直接问当前屏幕上的部分，或作品集里的任何内容。',
@@ -1530,7 +1530,7 @@ class JasonAssistant {
         fullPortfolio: '查看完整作品集',
         askAnything: '问我任何问题！',
         // Chat UI
-        chatTitle: 'Jason Dot',
+        chatTitle: 'JASE Dot',
         chatStatus: '作品集助理',
         chatKicker: '作品集智能助理',
         chatBlurb: '回答基于Jason网站内容。',
@@ -1542,8 +1542,8 @@ class JasonAssistant {
         suggestionTime: '现在几点？',
         suggestionChatTime: '聊天时间',
         inputPlaceholder: '问我任何关于Jason的问题...',
-        quickAsk: '问 Jason Dot 这页的内容',
-        quickSend: '发送给 Jason Dot',
+        quickAsk: '问 JASE Dot 这页的内容',
+        quickSend: '发送给 JASE Dot',
         inputNote: '我的回答以这个作品集内容为主；正式资料仍以 Jason 的履历最准确。',
         // Suggestion queries
         queryAbout: '告诉我关于Jason',
@@ -1555,7 +1555,7 @@ class JasonAssistant {
       },
       es: {
         greeting: ['Buenos días', 'Buenas tardes', 'Buenas noches'],
-        intro: 'Soy Jason Dot, el asistente del portafolio de Jason. Puedo explicar la sección que lees, buscar pruebas verificadas, comparar experiencias o ayudarte a preparar un mensaje. Para una visita narrativa, abre JASE.',
+        intro: 'Soy JASE Dot, el asistente del portafolio de Jason. Puedo explicar la sección que lees, buscar pruebas verificadas, comparar experiencias o ayudarte a preparar un mensaje. Para una visita narrativa, abre JASE.',
         aboutIntro: "Jason Au-Yeung cursa el último año de Ingeniería Industrial y Gestión de Ingeniería en HKUST y prevé graduarse en enero de 2027. Desarrolla IA y automatización para operaciones. En SF Supply Chain desplegó internamente DI Galaxy Portal y formó a más de 70 gerentes en IA. En HAECO contribuyó al prototipo para 23 bahías de mantenimiento cuyo equipo ganó el Gran Premio del AWS AI Hackathon Hong Kong 2025.",
         ready: 'Puedo darte resúmenes rápidos, conectar ideas o llevarte a la parte correcta del portafolio.',
         ask: 'Pregúntame por la sección que tienes en pantalla o por cualquier parte del portafolio.',
@@ -1660,7 +1660,7 @@ class JasonAssistant {
         fullPortfolio: 'Ver Portafolio Completo',
         askAnything: '¡Pregúntame lo que quieras!',
         // Chat UI
-        chatTitle: 'Jason Dot',
+        chatTitle: 'JASE Dot',
         chatStatus: 'Asistente del portafolio',
         chatKicker: 'Inteligencia del portafolio',
         chatBlurb: 'Respuestas basadas en el sitio de Jason.',
@@ -1673,7 +1673,7 @@ class JasonAssistant {
         suggestionChatTime: 'Tiempo de chat',
         inputPlaceholder: 'Pregúntame sobre Jason...',
         quickAsk: 'Pregunta sobre esta página',
-        quickSend: 'Enviar a Jason Dot',
+        quickSend: 'Enviar a JASE Dot',
         inputNote: 'Respondo desde este portafolio. El CV de Jason sigue siendo la fuente más precisa para datos formales.',
         // Suggestion queries
         queryAbout: 'Cuéntame sobre Jason',
@@ -2046,7 +2046,7 @@ class JasonAssistant {
   }
   
   init() {
-    // Jason Dot has its own full-page interface. Keep the shared engine and
+    // JASE Dot has its own full-page interface. Keep the shared engine and
     // personality available without creating a second hidden floating widget.
     if (this.page === 'jasonbot') return;
     this.createChatUI();

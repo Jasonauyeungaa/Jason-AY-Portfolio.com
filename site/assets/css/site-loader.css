@@ -5,16 +5,14 @@
   display: grid;
   place-items: center;
   contain: layout paint;
-  background: #101820;
+  background: #000;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   transition: opacity 160ms ease-out, visibility 0s linear 160ms;
 }
 
-.site-loader--jase { background: #030814; }
-
-:root[data-theme="light"] .site-loader { background: #f2f3ef; }
+:root[data-theme="light"] .site-loader:not(.site-loader--jase) { background: #f8f8f8; }
 
 :root[data-site-loading] .site-loader:not(.is-complete) {
   opacity: 1;
@@ -36,7 +34,7 @@
   inset: auto 28% -6px;
   height: 1px;
   border-radius: 1px;
-  background: #5a9fd4;
+  background: var(--chip-accent, #aaa1cb);
   opacity: .74;
 }
 

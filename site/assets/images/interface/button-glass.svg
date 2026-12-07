@@ -1,17 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" preserveAspectRatio="none">
   <defs>
-    <linearGradient id="light" x2="1" y2="0.35">
-      <stop stop-color="#608ba3" stop-opacity="0"/>
-      <stop offset=".20" stop-color="#e7f9ff" stop-opacity=".64"/>
-      <stop offset=".43" stop-color="#f9fcfc" stop-opacity=".16"/>
-      <stop offset=".78" stop-color="#d6aa7c" stop-opacity=".29"/>
-      <stop offset="1" stop-color="#d6aa7c" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
-      <stop stop-color="#d6eaf4" stop-opacity=".09"/>
-      <stop offset=".46" stop-color="#d6eaf4" stop-opacity="0"/>
-      <stop offset=".83" stop-color="#1a354c" stop-opacity="0"/>
-      <stop offset="1" stop-color="#1a354c" stop-opacity=".12"/>
+    <linearGradient id="light">
+      <stop stop-color="#e5e4ef" stop-opacity="0"/>
+      <stop offset=".10" stop-color="#efedf8" stop-opacity=".52"/>
+      <stop offset=".29" stop-color="#dedce8" stop-opacity="0"/>
+      <stop offset=".71" stop-color="#dedce8" stop-opacity="0"/>
+      <stop offset=".90" stop-color="#efedf8" stop-opacity=".29"/>
+      <stop offset="1" stop-color="#e5e4ef" stop-opacity="0"/>
     </linearGradient>
     <filter id="lens" x="0" y="0" width="1" height="1"
             primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
@@ -22,9 +17,8 @@
                          xChannelSelector="R" yChannelSelector="G"/>
     </filter>
   </defs>
-  <rect width="240" height="64" fill="url(#shade)"/>
   <g filter="url(#lens)">
-    <path fill="none" stroke="url(#light)" stroke-width="1.6" stroke-linecap="round"
-          d="M4 8Q26 2 60 2H180Q214 2 236 8 M4 56Q26 62 60 62H180Q214 62 236 56"/>
+    <path fill="none" stroke="url(#light)" stroke-width=".9" stroke-linecap="round"
+          d="M4 6Q13 2 27 2H68 M172 62H213Q227 62 236 58"/>
   </g>
 </svg>

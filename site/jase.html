@@ -3,29 +3,33 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://challenges.cloudflare.com; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'sha256-7qJ742ixs+rKRNBAhA1e9Gnb/eleicQMmsQBeeGzRhw='; img-src 'self' data:; connect-src 'self' https://ipwho.is https://script.google.com https://script.googleusercontent.com https://challenges.cloudflare.com https://cdn.jsdelivr.net https://huggingface.co https://*.hf.co https://*.huggingface.co; frame-src https://challenges.cloudflare.com; form-action 'self' https://script.google.com; base-uri 'self';">
-    <style>html{background:#030814;color-scheme:dark}html[data-theme="light"]{background:#f2f3ef;color-scheme:light}</style>
-    <meta name="theme-color" content="#030814">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://challenges.cloudflare.com; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'sha256-m83pk8YLk+wQPAHgLHxdqhLKd3QDztrMcBWfEUi+B88='; img-src 'self' data:; connect-src 'self' https://ipwho.is https://script.google.com https://script.googleusercontent.com https://challenges.cloudflare.com https://cdn.jsdelivr.net https://huggingface.co https://*.hf.co https://*.huggingface.co; frame-src https://challenges.cloudflare.com; form-action 'self' https://script.google.com; base-uri 'self';">
+    <style>html{background:#000;color-scheme:dark}</style>
+    <meta name="theme-color" content="#000000">
     <meta name="description" content="A guided overview of Jason Au-Yeung's projects and work experience.">
     <meta name="robots" content="noindex, nofollow">
     <link rel="icon" type="image/png" sizes="32x32" href="assets/images/logos/web-logo/favicon.png">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/images/logos/web-logo/apple-touch-icon.png">
-    <link rel="stylesheet" href="assets/css/site-loader.css?v=20261204">
-    <script src="assets/js/runtime-prefs.js?v=20261204loading" data-site-loader></script>
+    <link rel="stylesheet" href="assets/css/site-loader.css?v=20261206chip">
+    <script src="assets/js/runtime-prefs.js?v=20261207day" data-site-loader></script>
     <title>JASE | Jason Au-Yeung</title>
-    <link rel="stylesheet" href="assets/css/jarvis-lab.css?v=20261205answers">
-    <link rel="stylesheet" href="assets/css/spectral.css?v=20261201navfix">
-    <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261203flush">
-    <link rel="stylesheet" href="assets/css/portfolio-header.css?v=20261203visit">
+    <link rel="stylesheet" href="assets/css/jarvis-lab.css?v=20261206edge">
+    <link rel="stylesheet" href="assets/css/spectral.css?v=20261206chip">
+    <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261207cinema">
+    <link rel="stylesheet" href="assets/css/portfolio-header.css?v=20261206chip">
     <script src="assets/vendor/gsap-3.15.0.min.js" defer></script>
     <script src="assets/js/site-core.js?v=20261202conversation" defer></script>
     <script defer src="assets/js/ai-fallback.js?v=20261205answers"></script>
     <script src="assets/js/assistant-knowledge.js?v=20261206dialogue" defer></script>
-    <script src="assets/js/assistant-engine.js?v=20261206dialogue" defer></script>
-    <script src="assets/js/jarvis-story-data.js?v=20261204portfolio" defer></script>
-    <script src="assets/js/jarvis-i18n.js?v=20261204portfolio" defer></script>
-    <script defer src="assets/js/optical-glass.js?v=20261203overview"></script>
-    <script type="module" src="assets/js/jarvis-lab.js?v=20261205answers"></script>
+    <script src="assets/js/assistant-engine.js?v=20261207day" defer></script>
+    <script src="assets/js/jarvis-story-data.js?v=20261207day" defer></script>
+    <script src="assets/js/jarvis-i18n.js?v=20261207a" defer></script>
+    <script defer src="assets/js/optical-glass.js?v=20261207day"></script>
+    <script defer src="assets/js/dot-actions.js?v=20261207day"></script>
+    <script type="module" src="assets/js/jarvis-lab.js?v=20261207day"></script>
+    <link rel="stylesheet" href="assets/css/assembly.css?v=20261207cinema">
+    <script defer src="assets/js/assembly.js?v=20261207day"></script>
+    <link rel="stylesheet" href="assets/css/daylight.css?v=20261207day">
 </head>
 <body data-page="jarvis-lab">
     <div class="site-loader site-loader--jase lab-loading" id="labLoading" hidden aria-hidden="true">
@@ -37,12 +41,8 @@
 
     <div class="lab-atmosphere" aria-hidden="true">
         <canvas class="glitter-canvas" id="glitterCanvas"></canvas>
-        <div class="lab-atmosphere__aurora lab-atmosphere__aurora--one"></div>
-        <div class="lab-atmosphere__aurora lab-atmosphere__aurora--two"></div>
-        <div class="lab-atmosphere__grain"></div>
-        <div class="lab-atmosphere__grid"></div>
     </div>
-    <header class="lab-topbar portfolio-lab-header">
+    <header class="lab-topbar portfolio-lab-header" data-chip-edge="seam">
         <a class="lab-back" href="index.html" aria-label="Back to Jason's portfolio">
             <img class="lab-portfolio-mark" src="assets/images/logos/web-logo/icon-transparent.png" alt="">
             <span data-ui="back">Portfolio</span>
@@ -53,6 +53,12 @@
             <span class="lab-brand__tag">ADAPTIVE STORY ENGINE</span>
         </div>
         <div class="lab-actions">
+            <button type="button" id="jaseTheme" class="lab-action" aria-label="Switch theme">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                    <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+                    <path class="moon" d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/>
+                </svg>
+            </button>
             <div class="lab-language" id="languageControl">
                 <button class="lab-action lab-language__trigger" id="languageButton" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="languageMenu" aria-label="Language">
                     <span id="languageCurrent">EN</span>
@@ -110,7 +116,7 @@
         <section class="orb-zone" aria-label="JASE visual presence">
             <div class="orb-aura" aria-hidden="true"></div>
             <div class="orb-frame" id="orbFrame">
-                <canvas id="orbCanvas" tabindex="0" role="img" aria-label="Interactive JASE orb. Drag or use the left and right arrow keys to rotate it."></canvas>
+                <canvas id="orbCanvas" tabindex="0" role="img" aria-label="Interactive JASE orb. Touch nearby particles to scatter them. Use the left and right arrow keys to rotate."></canvas>
                 <div class="orb-fallback" aria-hidden="true"><span></span></div>
                 <div class="orb-core" aria-hidden="true"></div>
                 <div class="orb-status" id="orbStatus">
@@ -181,7 +187,8 @@
                 <div class="story-progress" aria-hidden="true"><span id="storyProgressBar"></span></div>
             </div>
 
-            <form class="interrupt-form" id="interruptForm" autocomplete="off">
+            <form class="interrupt-form" id="interruptForm" autocomplete="off" data-optical-glass="control" data-glass-source="#jaseComposerGlassBackdrop">
+                <span class="glass-public-backdrop jase-composer-backdrop" id="jaseComposerGlassBackdrop" data-glass-backdrop aria-hidden="true"></span>
                 <label class="sr-only" for="interruptInput">Ask about Jason</label>
                 <input id="interruptInput" name="question" type="text" maxlength="180" aria-describedby="jaseAiNotice" placeholder="Ask about Jason’s work…">
                 <button type="submit" aria-label="Send question"><span aria-hidden="true">&#8593;</span></button>

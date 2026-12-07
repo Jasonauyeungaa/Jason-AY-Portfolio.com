@@ -49,7 +49,7 @@
     link.href = href;
     link.draggable = false;
     link.dataset.m3Index = String(index);
-    if (item.id === 'jasonbot') link.setAttribute('aria-label', 'Jason Dot');
+    if (item.id === 'jasonbot') link.setAttribute('aria-label', 'JASE Dot');
     if (index === activeIndex) link.setAttribute('aria-current', 'page');
 
     const icon = document.createElement('span');

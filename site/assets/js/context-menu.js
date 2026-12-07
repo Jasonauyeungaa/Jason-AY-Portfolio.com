@@ -6,8 +6,8 @@
   const lang = () => window.JasonI18n?.getCurrentLanguage?.() || 'en';
 
   const FALLBACKS = {
-    askSelection: { en: 'Ask Jason Dot about this', 'zh-TW': '問 Jason Dot 呢段內容', 'zh-CN': '问 Jason Dot 这段内容', es: 'Preguntar a Jason Dot sobre esto' },
-    ask: { en: 'Open Jason Dot', 'zh-TW': '開啟 Jason Dot', 'zh-CN': '打开 Jason Dot', es: 'Abrir Jason Dot' },
+    askSelection: { en: 'Ask JASE Dot about this', 'zh-TW': '問 JASE Dot 呢段內容', 'zh-CN': '问 JASE Dot 这段内容', es: 'Preguntar a JASE Dot sobre esto' },
+    ask: { en: 'Open JASE Dot', 'zh-TW': '開啟 JASE Dot', 'zh-CN': '打开 JASE Dot', es: 'Abrir JASE Dot' },
     nav: { en: 'Browse sections', 'zh-TW': '瀏覽章節', 'zh-CN': '浏览章节', es: 'Explorar secciones' },
     theme: { en: 'Toggle light / dark', 'zh-TW': '切換淺色／深色', 'zh-CN': '切换浅色／深色', es: 'Cambiar claro / oscuro' },
     cv: { en: 'View CV', 'zh-TW': '查看履歷', 'zh-CN': '查看简历', es: 'Ver CV' },

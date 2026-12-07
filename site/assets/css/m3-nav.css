@@ -1,4 +1,4 @@
-/* Prismatic Titanium mobile dock — five clear destinations. */
+/* Mobile navigation and its moving selection lens. */
 
 .m3-bottom-nav {
   display: none;
@@ -20,7 +20,7 @@
     height: 72px;
     background:
       linear-gradient(145deg, rgba(250, 252, 255, 0.9), rgba(235, 240, 248, 0.82)) padding-box,
-      var(--portfolio-spectrum, linear-gradient(110deg, #54d8ee, #7b83e9, #c184df, #e8a45f)) border-box;
+      var(--chip-trim, linear-gradient(90deg, #777, #ccc, #777)) border-box;
     backdrop-filter: blur(24px) saturate(145%);
     -webkit-backdrop-filter: blur(24px) saturate(145%);
     border: 1px solid transparent;
@@ -37,8 +37,8 @@
 
   [data-theme="dark"] .m3-bottom-nav {
     background:
-      linear-gradient(145deg, rgba(13, 19, 30, 0.94), rgba(20, 25, 39, 0.88)) padding-box,
-      var(--portfolio-spectrum, linear-gradient(110deg, #54d8ee, #7b83e9, #c184df, #e8a45f)) border-box;
+      linear-gradient(145deg, #0e0e10, #0e0e10) padding-box,
+      var(--chip-trim, linear-gradient(90deg, #777, #ccc, #777)) border-box;
     border-color: transparent;
     box-shadow: 0 18px 48px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255,255,255,.08);
   }
@@ -91,11 +91,11 @@
     width: 28px;
     height: 2px;
     border-radius: 99px;
-    background: var(--portfolio-spectrum, linear-gradient(90deg, #54d8ee, #8b7de9, #e5a45d));
+    background: var(--chip-trim, linear-gradient(90deg, #777, #ccc, #777));
   }
 
   [data-theme="dark"] .m3-nav-item.is-active::before {
-    background: var(--portfolio-spectrum, linear-gradient(90deg, #54d8ee, #8b7de9, #e5a45d));
+    background: var(--chip-trim, linear-gradient(90deg, #777, #ccc, #777));
   }
 
   .m3-nav-item .m3-nav-icon {
@@ -114,7 +114,7 @@
   }
 
   .m3-nav-item[href="jase.html"] .m3-nav-icon {
-    filter: drop-shadow(0 0 7px rgba(126, 111, 235, 0.34));
+    filter: none;
   }
 
   [data-theme="dark"] .m3-nav-item[href="jase.html"] { color: #c7bcff; }
@@ -190,8 +190,8 @@
   }
 
   [data-theme="dark"] .m3-bottom-nav {
-    background: rgba(9, 17, 29, 0.48);
-    border-color: rgba(218, 234, 244, 0.2);
+    background: var(--chip-panel);
+    border-color: var(--chip-line);
     box-shadow:
       0 20px 54px rgba(0, 0, 0, 0.38),
       inset 0 1px 0 rgba(255, 255, 255, 0.13),

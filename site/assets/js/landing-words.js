@@ -20,32 +20,4 @@
   window.addEventListener('site:languagechange', ({ detail }) => {
     localize(detail?.lang || document.documentElement.lang);
   });
-
-  if (window.location.hash && window.location.hash !== '#home') return;
-  if (!matchMedia('(prefers-reduced-motion: no-preference) and (forced-colors: none)').matches) return;
-
-  try {
-    if (sessionStorage.getItem('portfolio-landing-words-seen')) return;
-    sessionStorage.setItem('portfolio-landing-words-seen', '1');
-  } catch (_) {
-    // The descriptive line remains visible when storage is unavailable.
-    return;
-  }
-
-  line.querySelectorAll('.landing-word').forEach(word => {
-    const cluster = document.createElement('span');
-    cluster.className = 'landing-word-particles';
-    cluster.setAttribute('aria-hidden', 'true');
-    for (let index = 0; index < 5; index += 1) {
-      const particle = document.createElement('span');
-      particle.className = 'landing-word-particle';
-      cluster.append(particle);
-    }
-    word.append(cluster);
-  });
-  line.classList.add('is-forming');
-  window.setTimeout(() => {
-    line.classList.remove('is-forming');
-    line.querySelectorAll('.landing-word-particles').forEach(cluster => cluster.remove());
-  }, 1050);
 })();

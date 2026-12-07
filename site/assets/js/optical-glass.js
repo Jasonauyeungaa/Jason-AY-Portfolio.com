@@ -70,6 +70,101 @@
     return id;
   }
 
+  const trackedEdges = new WeakSet();
+  const activeEdges = new Set();
+  const pendingLights = new Map();
+  let lightFrame = 0;
+
+  function clearEdge(edge) {
+    window.clearTimeout(edge.releaseTimer);
+    pendingLights.delete(edge);
+    activeEdges.delete(edge);
+    edge.pointer = null;
+    edge.surface.classList.remove('is-chip-lit', 'is-chip-pressed', 'is-glass-pressed');
+    edge.surface.style.removeProperty('--chip-spot-x');
+    edge.surface.style.removeProperty('--chip-spot-y');
+    edge.surface.style.removeProperty('--glass-light-position');
+  }
+
+  function positionLight(edge, event) {
+    pendingLights.set(edge, { x: event.clientX, y: event.clientY });
+    if (lightFrame) return;
+    lightFrame = window.requestAnimationFrame(() => {
+      lightFrame = 0;
+      const updates = [...pendingLights].map(([edge, position]) => {
+        const { left, top, width, height } = edge.surface.getBoundingClientRect();
+        if (!width || !height) return null;
+        const toPercent = fraction => `${Math.round(Math.max(0, Math.min(1, fraction)) * 100)}%`;
+        return [edge, toPercent((position.x - left) / width), toPercent((position.y - top) / height)];
+      });
+      pendingLights.clear();
+      updates.forEach(update => {
+        if (!update) return;
+        const [edge, x, y] = update;
+        activeEdges.add(edge);
+        edge.surface.style.setProperty('--chip-spot-x', x);
+        edge.surface.style.setProperty('--chip-spot-y', y);
+        edge.surface.style.setProperty('--glass-light-position', x);
+        edge.surface.classList.add('is-chip-lit');
+      });
+    });
+  }
+
+  function trackEdge(surface, track = surface, flex = false) {
+    if (trackedEdges.has(surface)) return;
+    trackedEdges.add(surface);
+    const edge = { surface, pointer: null, releaseTimer: 0 };
+    track.addEventListener('pointermove', event => {
+      if (motion.matches || solid.matches || (event.pointerType !== 'mouse' && edge.pointer !== event.pointerId)) return;
+      window.clearTimeout(edge.releaseTimer);
+      positionLight(edge, event);
+    }, { passive: true });
+    track.addEventListener('pointerdown', event => {
+      if (motion.matches || solid.matches || event.button !== 0 || !event.isPrimary) return;
+      window.clearTimeout(edge.releaseTimer);
+      edge.pointer = event.pointerId;
+      activeEdges.add(edge);
+      surface.classList.add('is-chip-pressed');
+      if (flex) surface.classList.add('is-glass-pressed');
+      positionLight(edge, event);
+    }, { passive: true });
+    track.addEventListener('pointerleave', () => {
+      if (edge.pointer === null) clearEdge(edge);
+    });
+    track.addEventListener('focusin', event => {
+      if (motion.matches || solid.matches || !event.target.matches(':focus-visible')) return;
+      const { left, top, width, height } = event.target.getBoundingClientRect();
+      positionLight(edge, { clientX: left + width / 2, clientY: top + height / 2 });
+    });
+    track.addEventListener('focusout', event => {
+      if (edge.pointer === null && !track.contains(event.relatedTarget) && !track.matches(':hover')) clearEdge(edge);
+    });
+  }
+
+  function releaseEdges(event) {
+    activeEdges.forEach(edge => {
+      if (edge.pointer !== event.pointerId) return;
+      if (event.type === 'pointercancel' || (event.pointerType === 'mouse' && !edge.surface.matches(':hover'))) {
+        clearEdge(edge);
+        return;
+      }
+      edge.pointer = null;
+      edge.surface.classList.remove('is-chip-pressed', 'is-glass-pressed');
+      if (event.pointerType !== 'mouse') edge.releaseTimer = window.setTimeout(() => clearEdge(edge), 240);
+    });
+  }
+
+  function resetEdges() {
+    activeEdges.forEach(clearEdge);
+    pendingLights.clear();
+  }
+
+  window.addEventListener('pointerup', releaseEdges, { passive: true });
+  window.addEventListener('pointercancel', releaseEdges, { passive: true });
+  window.addEventListener('blur', resetEdges);
+  motion.addEventListener('change', resetEdges);
+  solid.addEventListener('change', resetEdges);
+
   const cardSelector = [
     '.glass-card', '.rail-card', '.award-card', '.skill-category', '.contact-card',
     '.deboxed-card', '.sf-workstream-card',
@@ -87,6 +182,8 @@
     light.style.filter = `url(#${refractionFilter('card')})`;
     edge.append(light);
     card.append(edge);
+    card.dataset.chipEdge = 'card';
+    trackEdge(card);
   };
   const cardObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
     entries.forEach(({ target, isIntersecting }) => {
@@ -172,7 +269,13 @@
       element.removeAttribute('data-refraction-source');
       element.removeAttribute('data-optical-glass');
       element.removeAttribute('data-glass-source');
-      element.classList.remove('has-optical-glass', 'is-glass-pressed');
+      element.removeAttribute('data-chip-edge');
+      if (element.hasAttribute('style')) {
+        element.style.removeProperty('--chip-spot-x');
+        element.style.removeProperty('--chip-spot-y');
+        element.style.removeProperty('--glass-light-position');
+      }
+      element.classList.remove('has-optical-glass', 'is-glass-pressed', 'is-chip-lit', 'is-chip-pressed');
       element.getAttributeNames().filter(name => name.startsWith('on')).forEach(name => element.removeAttribute(name));
     });
     slice.append(copy);
@@ -355,35 +458,7 @@
       opticalLayer.prepend(scene);
     }
 
-    let pressedPointer = null;
-    const followLight = (event) => {
-      if (motion.matches) return;
-      const { left, width } = surface.getBoundingClientRect();
-      if (!width) return;
-      const percent = Math.max(0, Math.min(100, (event.clientX - left) / width * 100));
-      surface.style.setProperty('--glass-light-position', `${percent}%`);
-    };
-    track.addEventListener('pointerdown', (event) => {
-      if (event.button !== 0 || motion.matches) return;
-      pressedPointer = event.pointerId;
-      followLight(event);
-      if (kind === 'rail' || kind === 'dock' || kind === 'control' || kind === 'composer') surface.classList.add('is-glass-pressed');
-    });
-    track.addEventListener('pointermove', (event) => {
-      if (pressedPointer === event.pointerId || event.pointerType === 'mouse') followLight(event);
-    }, { passive: true });
-    track.addEventListener('pointerleave', () => {
-      if (pressedPointer !== null) return;
-      surface.style.removeProperty('--glass-light-position');
-    });
-    const release = (event) => {
-      if (pressedPointer !== event.pointerId) return;
-      pressedPointer = null;
-      surface.classList.remove('is-glass-pressed');
-      if (event.pointerType !== 'mouse') surface.style.removeProperty('--glass-light-position');
-    };
-    window.addEventListener('pointerup', release, { passive: true });
-    window.addEventListener('pointercancel', release, { passive: true });
+    trackEdge(surface, track, ['rail', 'dock', 'control', 'composer'].includes(kind));
   }
 
   window.JasonOpticalGlass = { attach };
@@ -402,6 +477,42 @@
   document.querySelectorAll('#chatQuickBar').forEach(surface => attach(surface, { kind: 'composer' }));
   document.querySelectorAll('main #contact form.contact-form-shell').forEach(surface => attach(surface, { kind: 'form' }));
   if (footer) attach(footer, { kind: 'footer', sources: [footer] });
+  const edgeActions = '.contact-form-actions button, .project-link, .official-site-button';
+  document.querySelectorAll(`[data-chip-edge], ${edgeActions}`).forEach(surface => {
+    if (surface.matches(edgeActions)) surface.dataset.chipEdge = 'button';
+    trackEdge(surface);
+  });
   pageSources.filter(source => publicSections.includes(source.id)).forEach(watchPublicSource);
   document.querySelectorAll('body[data-page="jarvis-lab"] :is(#evidenceCard, #aliveModelCard)').forEach(registerCard);
+})();
+
+// Reflect the nearest energy pulse in the existing optical layer, never in a copy of the conversation.
+(() => {
+  const quiet = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
+  let lastPulse = 0;
+  function reflect(x, color) {
+    if (quiet.matches || document.hidden || performance.now() - lastPulse < 220) return;
+    lastPulse = performance.now();
+    for (const el of document.querySelectorAll('.interrupt-form, .jb-chat-input-shell, .chat-quickbar, .lab-topbar, .site-header-bar')) {
+      const rect = el.getBoundingClientRect();
+      if (!rect.width || rect.bottom < 0 || rect.top > innerHeight) continue;
+      const strip = document.createElement('i');
+      strip.className = 'jase-reflection';
+      strip.setAttribute('aria-hidden', 'true');
+      strip.style.left = Math.max(0, Math.min(rect.width, x - rect.left)) + 'px';
+      strip.style.color = color;
+      el.append(strip);
+      const flash = strip.animate([{ opacity: 0, transform: 'translateX(-50%) scaleX(.08)' },
+        { opacity: 1, offset: .24 }, { opacity: 0, transform: 'translateX(-50%) scaleX(1)' }],
+        { duration: 1100, easing: 'ease-out' });
+      flash.onfinish = () => strip.remove();
+    }
+  }
+  window.addEventListener('pointerdown', event => {
+    if (document.body.dataset.page === 'jarvis-lab' || event.target.closest('.jb-chat-input-shell,.chat-quickbar')) {
+      reflect(event.clientX, 'var(--story-cool)');
+    }
+  }, { passive: true });
+  window.addEventListener('portfolio:welcome-enter', event => reflect(event.detail.x, 'var(--story-warm)'));
+  window.addEventListener('story:light', event => reflect(event.detail.x, 'var(--story-cool)'));
 })();

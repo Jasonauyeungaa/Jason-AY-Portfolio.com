@@ -555,7 +555,7 @@
         en: {
           sectionSummary: 'Section Summary',
           pageSummary: 'Page Summary',
-          assistantIntroTitle: 'About Jason Dot',
+          assistantIntroTitle: 'About JASE Dot',
           quickTake: 'Quick take',
           keyPoints: 'Key points',
           relatedLinks: 'Open related section',
@@ -569,7 +569,7 @@
           promptAction: 'Summarize this section',
           pagePromptQuestion: 'Want the quick summary of this page?',
           pagePromptAction: 'Summarize this page',
-          assistantIntro: "I'm Jason Dot, the portfolio question-and-answer assistant. I answer from this site's verified knowledge and can help you find projects, experience, skills and contact details. JASE means Jason Adaptive Story Engine; it is the separate interactive guide that shapes Jason's story around each visitor.",
+          assistantIntro: "I’m JASE Dot, the chat interface for JASE. Ask me about Jason’s projects, open his CV or draft a message. For a guided story, JASE chooses examples based on what you want to see.",
           assistantFollowup: 'Try asking about HAECO, the hackathon project, skills, education, or the section you are looking at now.',
           openPage: 'Open page',
           openSection: 'Open section'
@@ -592,8 +592,8 @@
           pagePromptAction: '總結這一頁',
           openPage: '打開頁面',
           openSection: '打開部分',
-          assistantIntroTitle: '關於 Jason Dot',
-          assistantIntro: '我係 Jason Dot，專門負責作品集問答。我會根據網站已核實嘅知識，幫你搵項目、經驗、技能同聯絡資料。JASE 全名係 Jason Adaptive Story Engine，係另一個會按訪客目的編排 Jason 故事嘅互動導覽。',
+          assistantIntroTitle: '關於 JASE Dot',
+          assistantIntro: "我係 JASE Dot，你可以喺度同 JASE 傾偈、搵 Jason 嘅項目、開履歷或者草擬訊息。想睇故事，JASE 會按你嘅興趣揀例子。",
           assistantFollowup: '試試問關於 HAECO、黑客松項目、技能、教育，或你正在看的這一部分。'
         },
         'zh-CN': {
@@ -614,8 +614,8 @@
           pagePromptAction: '总结这一页',
           openPage: '打开页面',
           openSection: '打开部分',
-          assistantIntroTitle: '关于 Jason Dot',
-          assistantIntro: '我是 Jason Dot，负责作品集问答。我会根据网站已核实的知识，帮你查找项目、经验、技能和联络资料。JASE 全名是 Jason Adaptive Story Engine，是另一个会按访客目的编排 Jason 故事的互动导览。',
+          assistantIntroTitle: '关于 JASE Dot',
+          assistantIntro: "我是 JASE Dot，你可以在这里与 JASE 对话、查找 Jason 的项目、打开简历或起草消息。JASE 也会按你的兴趣安排导览。",
           assistantFollowup: '试试问关于 HAECO、黑客松项目、技能、教育，或你正在看的这一部分。'
         },
         es: {
@@ -636,8 +636,8 @@
           pagePromptAction: 'Resume esta página',
           openPage: 'Abrir página',
           openSection: 'Abrir sección',
-          assistantIntroTitle: 'Acerca de Jason Dot',
-          assistantIntro: 'Soy Jason Dot, el asistente de preguntas del portafolio. Respondo con el conocimiento verificado de este sitio. JASE significa Jason Adaptive Story Engine y es la guía interactiva separada que adapta la historia de Jason a cada visitante.',
+          assistantIntroTitle: 'Acerca de JASE Dot',
+          assistantIntro: "Soy JASE Dot, el chat de JASE. Puedo mostrarte proyectos, abrir el CV o preparar un mensaje. JASE adapta el recorrido a tus intereses.",
           assistantFollowup: 'Prueba a preguntar sobre HAECO, el proyecto del hackathon, habilidades, educación o la sección que estás viendo ahora.'
         }
       };
@@ -648,22 +648,22 @@
       const jaseIdentity = {
         en: {
           assistantIntroTitle: 'About JASE',
-          assistantIntro: "I'm JASE — the Jason Adaptive Story Engine. I guide each visitor through a verified, adaptive story about Jason. Jason Dot remains the separate quick question-and-answer assistant across the portfolio.",
+          assistantIntro: "I'm JASE — the Jason Adaptive Story Engine. I guide each visitor through a verified, adaptive story about Jason. JASE Dot is my quick question-and-answer assistant across the portfolio.",
           assistantFollowup: 'Tell me why you are here, ask about Jason, or choose a guided route.'
         },
         'zh-TW': {
           assistantIntroTitle: '關於 JASE',
-          assistantIntro: '我係 JASE，即係 Jason Adaptive Story Engine。我會按每位訪客嘅目的，用已核實內容編排一條認識 Jason 嘅互動故事。Jason Dot 就係全站另一個快速問答助手。',
+          assistantIntro: '我係 JASE，即係 Jason Adaptive Story Engine。我會按每位訪客嘅目的，用已核實內容編排一條認識 Jason 嘅互動故事。JASE Dot 係同我傾偈嘅入口。',
           assistantFollowup: '你可以話我知今次嚟嘅目的、直接問 Jason，或者揀一條導覽路線。'
         },
         'zh-CN': {
           assistantIntroTitle: '关于 JASE',
-          assistantIntro: '我是 JASE，即 Jason Adaptive Story Engine。我会按每位访客的目的，用已核实内容编排一条认识 Jason 的互动故事。Jason Dot 是全站另一个快速问答助手。',
+          assistantIntro: '我是 JASE，即 Jason Adaptive Story Engine。我会按每位访客的目的，用已核实内容编排一条认识 Jason 的互动故事。JASE Dot 是与我对话的入口。',
           assistantFollowup: '你可以告诉我这次到访的目的、直接询问 Jason，或选择一条导览路线。'
         },
         es: {
           assistantIntroTitle: 'Acerca de JASE',
-          assistantIntro: 'Soy JASE, el Jason Adaptive Story Engine. Creo una historia interactiva y verificada sobre Jason según el objetivo de cada visitante. Jason Dot es el asistente de preguntas separado del resto del portafolio.',
+          assistantIntro: 'Soy JASE, el Jason Adaptive Story Engine. Creo una historia interactiva y verificada sobre Jason según el objetivo de cada visitante. Puedes hablar conmigo a través de JASE Dot.',
           assistantFollowup: 'Dime qué te trae, pregunta por Jason o elige una ruta guiada.'
         }
       };

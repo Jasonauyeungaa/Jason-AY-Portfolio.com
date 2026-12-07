@@ -897,7 +897,7 @@ button:hover .back-arrow {
   content: "▸";
   position: absolute;
   left: 0;
-  color: var(--accent-solid);
+  color: var(--accent-secondary);
   font-weight: bold;
 }
 
@@ -1205,8 +1205,8 @@ button:hover .back-arrow {
 }
 
 [data-theme="dark"] .edu-major-chip {
-  background: rgba(90, 159, 212, 0.18);
-  color: #6db5e8;
+  background: var(--accent-soft);
+  color: var(--accent-secondary);
 }
 
 .edu-period {
@@ -1270,7 +1270,7 @@ button:hover .back-arrow {
 }
 
 .earlier-education-kicker {
-  color: var(--accent-solid);
+  color: var(--accent-secondary);
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -1306,7 +1306,7 @@ button:hover .back-arrow {
   border-bottom: 2px solid currentColor;
   transform: rotate(45deg) translate(-2px, -2px);
   transition: transform 0.22s ease, color 0.22s ease;
-  color: var(--accent-solid);
+  color: var(--accent-secondary);
 }
 
 .earlier-education[open] .earlier-education-toggle {
@@ -1836,8 +1836,8 @@ body[data-page] .glass-nav {
 }
 
 [data-theme="dark"] .contact-form-shell {
-  background: linear-gradient(180deg, rgba(18, 31, 48, 0.66), rgba(10, 16, 27, 0.5));
-  border-color: rgba(172, 194, 222, 0.14);
+  background: var(--surface-bg);
+  border-color: var(--border);
 }
 
 .contact-form-heading {
@@ -2120,9 +2120,7 @@ body[data-page] .glass-nav {
   min-height: 420px;
   margin-top: auto;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 86% 44%, color-mix(in srgb, var(--footer-brand) 12%, transparent), transparent 34%),
-    linear-gradient(135deg, #101820 0%, #101820 61%, #111d27 100%);
+  background: #0a0a0b;
   color: rgba(255, 255, 255, 0.68);
 }
 
@@ -2132,9 +2130,9 @@ body[data-page] .glass-nav {
   top: 0;
   right: 0;
   left: 0;
-  height: 3px;
+  height: 1px;
   content: "";
-  background: linear-gradient(90deg, var(--footer-steel) 0 46%, var(--footer-gold) 46% 73%, var(--footer-brand) 73% 100%);
+  background: var(--chip-trim);
 }
 
 .brand-footer-mark {
@@ -2181,7 +2179,7 @@ body[data-page] .glass-nav {
   height: 9px;
   border: 2px solid var(--footer-brand);
   border-radius: 50%;
-  background: #101820;
+  background: #0a0a0b;
   box-shadow: -106px -40px 0 -2px var(--footer-gold), -106px -40px 0 0 color-mix(in srgb, var(--footer-gold) 32%, transparent);
 }
 
@@ -2415,9 +2413,6 @@ body.chat-open .brand-footer-bot-dock {
   --footer-brand: #ff9900;
   --footer-gold: #ffb84d;
   --footer-steel: #5a80b6;
-  background:
-    radial-gradient(circle at 86% 44%, rgba(255, 153, 0, 0.1), transparent 34%),
-    linear-gradient(135deg, #0d1421 0%, #101820 61%, #181710 100%);
 }
 
 .brand-footer--aws .brand-footer-mark--aws {
@@ -3092,8 +3087,8 @@ body.chat-open .brand-footer-bot-dock {
 }
 
 [data-theme="dark"] .site-search-shell {
-  background: rgba(10, 17, 28, 0.92);
-  border-color: rgba(173, 193, 223, 0.2);
+  background: var(--surface-bg);
+  border-color: var(--chip-line);
 }
 
 .site-search-header {
@@ -3140,8 +3135,8 @@ body.chat-open .brand-footer-bot-dock {
 }
 
 [data-theme="dark"] .site-search-input-shell {
-  border-color: rgba(13, 24, 38, 0.08);
-  background: linear-gradient(135deg, rgba(15, 22, 35, 0.96), rgba(28, 39, 58, 0.92));
+  border-color: var(--chip-line);
+  background: var(--surface-bg);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.06),
     0 18px 40px rgba(8, 15, 27, 0.16);
@@ -3483,7 +3478,7 @@ main,
   transform: scaleX(1);
 }
 
-/* Jason Bot nav link — subtle accent */
+/* JASE Dot nav link — subtle accent */
 .nav-bot-link {
   color: var(--accent-secondary) !important;
   font-weight: 600;

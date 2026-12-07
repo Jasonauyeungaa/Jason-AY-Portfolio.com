@@ -17,61 +17,8 @@ body[data-page="home"] .home-browser-copy .landing-words {
   color: #c7b194;
 }
 
-.landing-word-particles {
-  position: absolute;
-  inset-inline-start: 0.8em;
-  inset-block-start: 53%;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-}
-
-.landing-word-particle {
-  position: absolute;
-  width: var(--particle-size, 3px);
-  height: var(--particle-size, 3px);
-  border-radius: 50%;
-  background: var(--particle-light, #d3ebf7);
-  box-shadow: 0 0 0.4rem var(--particle-light, #d3ebf7);
-  opacity: 0;
-}
-
-.landing-word-particle:nth-child(1) { --particle-x: -2.7em; --particle-y: -0.62em; }
-.landing-word-particle:nth-child(2) { --particle-x: -2.05em; --particle-y: 0.86em; --particle-size: 2px; }
-.landing-word-particle:nth-child(3) { --particle-x: 1.95em; --particle-y: -0.74em; --particle-light: #f2d1a3; }
-.landing-word-particle:nth-child(4) { --particle-x: 2.65em; --particle-y: 0.58em; --particle-size: 2px; }
-.landing-word-particle:nth-child(5) { --particle-x: 0.45em; --particle-y: 1.18em; --particle-light: #b8d3e3; --particle-size: 2px; }
-
 @media (max-width: 768px) {
   body[data-page="home"] .home-browser-copy .landing-words {
     font-size: clamp(0.83rem, 3.75vw, 1.13rem);
   }
-}
-
-@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  #home .landing-words.is-forming .landing-word { --word-delay: 0ms; }
-  #home .landing-words.is-forming .landing-word:nth-of-type(3) { --word-delay: 135ms; }
-  #home .landing-words.is-forming .landing-word:nth-of-type(5) { --word-delay: 270ms; }
-
-  #home .landing-words.is-forming .landing-word-label {
-    display: inline-block;
-    animation: landing-word-focus 680ms ease-out var(--word-delay) both;
-  }
-
-  #home .landing-words.is-forming .landing-word-particle {
-    animation: landing-particle-converge 740ms cubic-bezier(0.22, 1, 0.36, 1) var(--word-delay) both;
-  }
-}
-
-@keyframes landing-word-focus {
-  0% { opacity: 0.76; }
-  56% { opacity: 1; text-shadow: 0 0 0.65rem #b6daeb85; }
-  100% { opacity: 1; text-shadow: none; }
-}
-
-@keyframes landing-particle-converge {
-  0% { opacity: 0; transform: translate(var(--particle-x), var(--particle-y)) scale(0.65); }
-  24% { opacity: 0.82; }
-  57% { opacity: 0.93; transform: translate(0, 0) scale(1.2); }
-  100% { opacity: 0; transform: translate(0.5em, 0) scale(0.4); }
 }

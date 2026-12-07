@@ -1,6 +1,6 @@
 /* ============================================================
    tokens.css — Design tokens, reset, and base styles
-   Editorial "Stable & Mature" — steel blue, flat surfaces
+   Neutral surfaces and shared content colors
    ============================================================ */
 
 * {
@@ -28,7 +28,7 @@ body.side-menu-open {
   overflow: hidden;
 }
 
-/* ---- Design Tokens (Editorial 2026 — Steel Blue) ---- */
+/* Design tokens */
 :root {
   /* Surfaces */
   --bg-primary: #fbfbf9;
@@ -37,7 +37,6 @@ body.side-menu-open {
   --text-primary: #0e1525;
   --text-secondary: #4d5f78;
   --border: rgba(0, 0, 0, 0.08);
-  --metal-edge: linear-gradient(132deg, #b7ced659 0%, #f5fbffb8 12%, transparent 31% 74%, #b5a18c61 91%, transparent 100%);
   --shadow-sm: 0 1px 3px rgba(11, 25, 44, 0.06);
   --shadow-md: 0 4px 16px rgba(11, 25, 44, 0.10);
 
@@ -84,38 +83,48 @@ body.side-menu-open {
 
 [data-theme="dark"] {
   /* Surfaces */
-  --bg-primary: #101418;
-  --bg-secondary: rgba(20, 28, 38, 0.85);
-  --surface-bg: #181f2a;
-  --text-primary: #f4f6fb;
-  --text-secondary: #97a8c4;
-  --border: rgba(255, 255, 255, 0.06);
+  --bg-primary: #000;
+  --bg-secondary: #101012e0;
+  --surface-bg: #111113;
+  --text-primary: #f4f4f6;
+  --text-secondary: #b1b1b8;
+  --border: #ffffff1a;
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.20);
   --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.28);
 
   /* Glass — overlays in dark */
-  --glass-bg: rgba(20, 28, 38, 0.72);
-  --glass-border: rgba(255, 255, 255, 0.06);
+  --glass-bg: #101012e0;
+  --glass-border: #ffffff20;
 
   /* Accent */
-  --accent-soft: rgba(90, 159, 212, 0.12);
-  --accent-secondary: #5a9fd4;
+  --accent: #404048;
+  --accent-solid: #36363e;
+  --accent-soft: #efeff510;
+  --accent-secondary: #cfcedd;
 
   /* Semantic */
   --color-success: #3aad5c;
   --color-error: #d45a5a;
-  --color-info: #5a9fd4;
+  --color-info: #c7c6d3;
 
   /* Side menu (dark) */
   --menu-backdrop: rgba(0, 0, 0, 0.34);
   --menu-rail-text: #f5f5f7;
   --menu-rail-kicker: rgba(245, 245, 247, 0.56);
-  --menu-rail-bg: linear-gradient(180deg, #0a0f18, #050810);
-  --menu-accent-bg: linear-gradient(180deg, #2c5777 0%, #1d4568 52%, #0f2744 100%);
-  --menu-accent-edge: rgba(255, 255, 255, 0.14);
-  --menu-number: #5a9fd4;
-  --menu-highlight: #5a9fd4;
-  --menu-highlight-muted: rgba(90, 159, 212, 0.76);
+  --menu-rail-bg: #111113;
+  --menu-accent-bg: #27272c;
+  --menu-accent-edge: #ffffff22;
+  --menu-panel-bg: #0b0b0d;
+  --menu-panel-text: #f4f4f6;
+  --menu-close: #c2c2c9;
+  --menu-close-hover: #fff;
+  --menu-group-label: #aaaab2;
+  --menu-meta: #b1b1b8;
+  --menu-number: #cfcedd;
+  --menu-highlight: #cfcedd;
+  --menu-highlight-muted: #b1b1b8;
+  --menu-section: #d5d5da;
+  --menu-section-active: #fff;
 }
 
 /* Base overrides */

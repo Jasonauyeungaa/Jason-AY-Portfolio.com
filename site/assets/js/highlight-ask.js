@@ -1,6 +1,6 @@
 // Jason Portfolio — highlight-to-ask.
 // Select any text on the page and a small pill appears; tapping it opens the
-// floating Jason Dot and asks it to explain the selected passage.
+// floating JASE Dot and asks it to explain the selected passage.
 // displayMessage shows a localized "explain:" wrapper, responseMessage sends the
 // raw selection so the engine retrieval scores against the actual content.
 (() => {
@@ -8,10 +8,10 @@
   const MAX_LEN = 480;
 
   const LABELS = {
-    en: 'Ask Jason Dot about this',
-    'zh-TW': '想 Jason Dot 解釋呢段？',
-    'zh-CN': '让 Jason Dot 解释这段？',
-    es: '¿Se lo preguntamos a Jason Dot?'
+    en: 'Ask JASE Dot about this',
+    'zh-TW': '想 JASE Dot 解釋呢段？',
+    'zh-CN': '让 JASE Dot 解释这段？',
+    es: '¿Se lo preguntamos a JASE Dot?'
   };
 
   const DISPLAY_WRAP = {

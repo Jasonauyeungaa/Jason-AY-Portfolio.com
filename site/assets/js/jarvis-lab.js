@@ -1,6 +1,6 @@
 import * as THREE from '../vendor/three-0.185.1.module.min.js';
 
-const JASE_BUILD = 'canonical-core-20260717-8';
+const JASE_BUILD = 'portfolio-particles-20261207';
 document.documentElement.dataset.jarvisBuild = JASE_BUILD;
 
 const story = window.JASE_STORY;
@@ -924,10 +924,14 @@ class ParticleOrb {
     this.touchImpulse = 0;
     this.clickBloom = 0;
     this.dragging = false;
-    this.pointerStartedOnOrb = false;
+    this.activePointerId = null;
     this.dragYaw = 0;
+    this.dragPitch = 0;
     this.dragVelocity = 0;
+    this.pitchVelocity = 0;
     this.lastPointerX = 0;
+    this.lastPointerY = 0;
+    this.lastDragRippleAt = 0;
     this.groupOffset = { x: 0, y: 0 };
     this.groupTarget = { x: 0, y: 0 };
     this.returnAt = 0;
@@ -939,6 +943,8 @@ class ParticleOrb {
     this.materialOpacityTarget = 1;
     this.haloMaterials = [];
     this.haloOpacity = [0.18, 0.035];
+    this.lightTheme = document.documentElement.dataset.theme === 'light';
+    this.tonePalette = story.tones.welcome;
     this.interactionRotation = new THREE.Matrix4();
     this.knowledgeGeometry = null;
     this.knowledgeMaterial = null;
@@ -985,8 +991,8 @@ class ParticleOrb {
       const lowPower = (navigator.deviceMemory && navigator.deviceMemory <= 4)
         || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
       const count = reducedMotion ? (isCompact ? 1050 : 1450) : (isCompact
-        ? (lowPower ? 980 : 1320)
-        : (lowPower ? 1450 : 1950));
+        ? (lowPower ? 1300 : 2200)
+        : (lowPower ? 1900 : 3200));
       this.particleCount = count;
       const positions = new Float32Array(count * 3);
       const colors = new Float32Array(count * 3);
@@ -997,7 +1003,7 @@ class ParticleOrb {
       this.sourceColors = new Float32Array(count * 3);
       this.targetColors = new Float32Array(count * 3);
 
-      const palette = story.tones.welcome.map((value) => new THREE.Color(value));
+      const palette = this.makeTonePalette(this.tonePalette);
       const golden = Math.PI * (3 - Math.sqrt(5));
       for (let index = 0; index < count; index += 1) {
         const y = 1 - (index / (count - 1)) * 2;
@@ -1016,7 +1022,7 @@ class ParticleOrb {
         this.base[offset + 2] = z;
         this.phase[index] = random(0, Math.PI * 2);
 
-        const color = palette[index % palette.length].clone();
+        const color = palette[(index % 6) % palette.length].clone();
         color.offsetHSL(random(-0.025, 0.025), random(-0.05, 0.08), random(-0.02, 0.14));
         colors[offset] = color.r;
         colors[offset + 1] = color.g;
@@ -1038,23 +1044,40 @@ class ParticleOrb {
         return target;
       };
       this.shapeTargets = {
-        sphere: new Float32Array(this.base),
+        sphere: makeTarget((index, offset) => {
+          // Six inclined streams overlap, leaving gaps where the field is sparse.
+          const lane = index % 6;
+          const angle = golden * index;
+          const tilt = lane * Math.PI / 6;
+          const radius = 1.48 + .26 * Math.sin(3 * angle + lane) + this.base[offset] * .09;
+          const x = radius * Math.cos(angle);
+          const y = radius * Math.sin(angle) * .68;
+          return [x * Math.cos(tilt) - y * Math.sin(tilt),
+            x * Math.sin(tilt) + y * Math.cos(tilt), Math.sin(angle + lane) * .87];
+        }),
         bloom: makeTarget((index, offset) => [this.base[offset] * 1.2, this.base[offset + 1] * 1.2, this.base[offset + 2] * 1.2]),
-        ring: makeTarget((index, offset, progress) => {
-          const around = golden * index;
-          const tube = progress * Math.PI * 18 + this.phase[index] * 0.35;
-          const radius = 1.48 + Math.cos(tube) * 0.5;
-          return [Math.cos(around) * radius, Math.sin(around) * radius, Math.sin(tube) * 0.48];
+        ring: makeTarget((index) => {
+          const angle = golden * index;
+          const lane = (index % 3) - 1;
+          const twist = angle * 3 + lane * Math.PI * 2 / 3;
+          const radius = 1.6 + lane * 0.16 + Math.cos(twist) * 0.12 + Math.sin(this.phase[index]) * 0.04;
+          return [Math.cos(angle) * radius, Math.sin(angle) * radius * 0.89, Math.sin(twist) * 0.22];
         }),
         helix: makeTarget((index, offset, progress) => {
-          const angle = progress * Math.PI * 8 + this.phase[index] * 0.18;
-          const radius = 1.14 + Math.sin(progress * Math.PI * 4) * 0.18;
-          return [Math.cos(angle) * radius, (progress - 0.5) * 3.75, Math.sin(angle) * radius];
+          const angle = progress * Math.PI * 6 + Math.sin(this.phase[index]) * 0.065;
+          const strand = index % 2 === 0 ? -1 : 1;
+          const radius = strand * (1.08 + Math.sin(progress * Math.PI * 3) * 0.17) + this.base[offset] * 0.055;
+          return [Math.cos(angle) * radius, (progress - 0.5) * 3.55, Math.sin(angle) * radius];
         }),
         wave: makeTarget((index, offset, progress) => {
-          const sweep = (progress - 0.5) * 3.9;
-          const wave = Math.sin(progress * Math.PI * 6 + this.phase[index] * 0.22);
-          return [sweep, wave * 0.9 + this.base[offset + 1] * 0.18, Math.cos(progress * Math.PI * 6) * 0.72 + this.base[offset + 2] * 0.16];
+          const lane = (index % 3) - 1;
+          const phase = progress * Math.PI * 4.5 + lane * 0.42;
+          const sweep = (progress - 0.5) * 3.95;
+          return [
+            sweep,
+            Math.sin(phase) * 0.78 + lane * 0.24 + this.base[offset + 1] * 0.045,
+            Math.cos(phase) * 0.34 + lane * 0.26 + this.base[offset + 2] * 0.05
+          ];
         }),
         hand: makeTarget((index, offset, progress) => {
           const depth = Math.sin(this.phase[index] * 1.7) * 0.08;
@@ -1144,6 +1167,14 @@ class ParticleOrb {
       this.knowledgePoints = new THREE.Points(this.knowledgeGeometry, this.knowledgeMaterial);
       this.knowledgePoints.renderOrder = 2;
       this.points.add(this.knowledgePoints);
+      this.applyThemeLighting();
+      new MutationObserver(() => {
+        const light = document.documentElement.dataset.theme === 'light';
+        if (light === this.lightTheme) return;
+        this.lightTheme = light;
+        this.applyThemeLighting();
+        this.setTone(this.tonePalette, { immediate: true });
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
       document.body.dataset.jaseKnowledge = `0/${this.knowledgeMax}`;
 
       this.resizeObserver = new ResizeObserver(() => this.resize());
@@ -1153,9 +1184,10 @@ class ParticleOrb {
       const trackPointer = (event) => {
         const frame = this.canvas.parentElement;
         const eventTarget = event.target instanceof Element ? event.target : null;
-        if (event.type === 'pointerdown') this.pointerStartedOnOrb = false;
+        if (!event.isPrimary || (this.dragging && this.activePointerId !== event.pointerId)) return;
+        if (event.type === 'pointerdown' && event.button !== 0) return;
         const isControlTarget = Boolean(eventTarget?.closest(
-          'button, a, input, select, textarea, [role="button"], .conversation-dock, .lab-topbar'
+          'button, a, input, select, textarea, [role="button"], [role="dialog"], .conversation-dock, .lab-topbar, .evidence-card'
         ));
 
         if ((isControlTarget || !this.interactionReady || this.wordMode) && !this.dragging) {
@@ -1184,45 +1216,46 @@ class ParticleOrb {
         const startedOnOrb = eventTarget === frame || Boolean(eventTarget && frame.contains(eventTarget));
         const insideOrb = distance <= 1;
         if (event.type === 'pointerdown' && startedOnOrb && insideOrb && influence > 0.03) {
-          this.pointerStartedOnOrb = true;
+          this.activePointerId = event.pointerId;
           this.dragging = true;
           this.lastPointerX = event.clientX;
-          this.touchImpulse = Math.max(this.touchImpulse, 1);
-          this.clickBloom = 1;
+          this.lastPointerY = event.clientY;
+          this.lastDragRippleAt = performance.now();
+
           this.scatterAt(x, y, 1);
           try { frame.setPointerCapture?.(event.pointerId); } catch (_) { /* pointer capture is optional */ }
         } else if (event.type === 'pointermove' && this.dragging) {
           const deltaX = event.clientX - this.lastPointerX;
+          const deltaY = event.clientY - this.lastPointerY;
           this.lastPointerX = event.clientX;
-          this.dragVelocity = clamp(deltaX * 0.0028, -0.085, 0.085);
-          this.dragYaw += deltaX * 0.006;
-        } else if (event.type === 'pointermove' && event.pointerType === 'touch' && this.pointerStartedOnOrb) {
-          this.touchImpulse = Math.max(this.touchImpulse, 0.42);
+          this.lastPointerY = event.clientY;
+          if (!reducedMotion && insideOrb && performance.now() - this.lastDragRippleAt >= 42) {
+            const travel = Math.hypot(deltaX, deltaY);
+            if (travel > 1) {
+              this.scatterAt(x, y, clamp(travel / 30, 0.14, 0.62));
+              this.lastDragRippleAt = performance.now();
+            }
+          }
         }
         frame.classList.toggle('is-interacting', influence > 0.03);
         frame.parentElement?.classList.toggle('is-interacting', influence > 0.03);
       };
       window.addEventListener('pointermove', trackPointer, { passive: true });
       window.addEventListener('pointerdown', trackPointer, { passive: true });
-      window.addEventListener('pointerup', (event) => {
-        const startedOnOrb = this.pointerStartedOnOrb;
+      const finishPointer = (event) => {
+        if (event.pointerId !== this.activePointerId) return;
+        this.activePointerId = null;
         this.dragging = false;
-        this.pointerStartedOnOrb = false;
-        if (!startedOnOrb) return;
-        this.touchImpulse = Math.max(this.touchImpulse, 0.62);
-        this.returnAt = performance.now() + 560;
-        window.setTimeout(() => {
-          if (!this.dragging) this.returnToCenter();
-        }, event.pointerType === 'touch' ? 280 : 620);
-      }, { passive: true });
-      window.addEventListener('pointercancel', () => {
-        this.dragging = false;
-        this.pointerStartedOnOrb = false;
-        this.pointerTarget.influence = 0;
-        this.returnToCenter();
-        this.canvas.parentElement.classList.remove('is-interacting');
-        this.canvas.parentElement.parentElement?.classList.remove('is-interacting');
-      }, { passive: true });
+        if (event.type !== 'pointerup') {
+          this.returnToCenter();
+          return;
+        }
+        this.touchImpulse = Math.max(this.touchImpulse, 0.58);
+        this.returnAt = performance.now() + (event.pointerType === 'touch' ? 280 : 560);
+      };
+      window.addEventListener('pointerup', finishPointer, { passive: true });
+      window.addEventListener('pointercancel', finishPointer, { passive: true });
+      this.canvas.parentElement.addEventListener('lostpointercapture', finishPointer, { passive: true });
       this.canvas.parentElement.addEventListener('pointerleave', () => {
         if (this.dragging) return;
         this.pointerTarget.influence = 0;
@@ -1231,8 +1264,14 @@ class ParticleOrb {
       this.canvas.addEventListener('keydown', (event) => {
         if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
         event.preventDefault();
+        event.stopPropagation();
+        if (!this.interactionReady) return;
         const direction = event.key === 'ArrowLeft' ? -1 : 1;
-        this.dragYaw += direction * 0.18;
+        this.dragYaw += direction * 0.22;
+        if (reducedMotion) {
+          this.points.rotation.y = this.dragYaw;
+          return;
+        }
         this.dragVelocity = direction * 0.022;
         this.touchImpulse = Math.max(this.touchImpulse, 0.7);
         this.clickBloom = 1;
@@ -1518,10 +1557,10 @@ class ParticleOrb {
     this.setShape(name, 0.78);
     this.energyPulse(0.28);
     this.shapeReturnTimer = window.setTimeout(() => {
-      this.setShape('sphere', 0.96);
+      this.setShape('sphere', 1.3);
       document.body.dataset.jaseNarrativeShape = 'sphere';
       this.shapeReturnTimer = null;
-    }, 1750);
+    }, 3900);
   }
 
   energyPulse(strength = 0.3) {
@@ -1558,9 +1597,10 @@ class ParticleOrb {
       const dy = screenY - clickY;
       const distance = Math.max(0.08, Math.hypot(dx, dy));
       const frontFacing = clamp((screenZ + 1.2) / 3.2, 0.12, 1);
-      const local = Math.exp(-(distance * distance) / 1.42) * frontFacing;
+      if (distance > .84) continue;
+      const local = Math.exp(-(distance * distance) / .24) * frontFacing;
       const radialLength = Math.max(0.001, Math.hypot(screenX, screenY, screenZ));
-      const localImpulse = 2.35 * strength * local * (0.74 + Math.random() * 0.42);
+      const localImpulse = 5.8 * strength * local * (0.74 + Math.random() * 0.42);
       const impulseX = (dx / distance) * localImpulse;
       const impulseY = (dy / distance) * localImpulse;
       const impulseZ = (screenZ / radialLength) * localImpulse * 0.18;
@@ -1648,15 +1688,41 @@ class ParticleOrb {
     document.body.dataset.jasePosition = 'center';
   }
 
-  setTone(paletteValues) {
+  makeTonePalette(values) {
+    const hsl = { h: 0, s: 0, l: 0 };
+    return values.map(value => {
+      const color = new THREE.Color(value);
+      color.getHSL(hsl, THREE.SRGBColorSpace);
+      const saturation = this.lightTheme
+        ? clamp(hsl.s * 1.15, 0.56, 0.9)
+        : clamp(hsl.s, 0.34, 0.89);
+      const lightness = this.lightTheme
+        ? clamp(0.17 + hsl.l * 0.25, 0.24, 0.4)
+        : clamp(hsl.l * 0.86 + 0.13, 0.53, 0.91);
+      return color.setHSL(hsl.h, saturation, lightness, THREE.SRGBColorSpace);
+    });
+  }
+
+  applyThemeLighting() {
+    const light = this.lightTheme;
+    const blending = light ? THREE.NormalBlending : THREE.AdditiveBlending;
+    this.haloOpacity = light ? [0.085, 0.018] : [0.22, 0.045];
+    for (const material of [this.material, ...this.haloMaterials, this.knowledgeMaterial]) {
+      material.blending = blending;
+    }
+    this.renderer.toneMapping = light ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
+  }
+
+  setTone(paletteValues, { immediate = false } = {}) {
     if (!this.geometry || !paletteValues?.length) return;
+    this.tonePalette = paletteValues;
     this.toneTween?.kill?.();
     this.toneTween = null;
-    const palette = paletteValues.map((value) => new THREE.Color(value));
+    const palette = this.makeTonePalette(paletteValues);
     const colorAttribute = this.geometry.getAttribute('color');
     this.sourceColors.set(colorAttribute.array);
     for (let index = 0; index < this.phase.length; index += 1) {
-      const color = palette[index % palette.length];
+      const color = palette[(index % 6) % palette.length];
       const offset = index * 3;
       this.targetColors[offset] = color.r;
       this.targetColors[offset + 1] = color.g;
@@ -1675,7 +1741,7 @@ class ParticleOrb {
       colorAttribute.needsUpdate = true;
     };
 
-    if (gsap && !reducedMotion) {
+    if (gsap && !reducedMotion && !immediate) {
       this.toneTween = gsap.to(blend, {
         value: 1,
         duration: 0.72,
@@ -1703,7 +1769,11 @@ class ParticleOrb {
     this.touchImpulse *= 0.92;
     this.clickBloom *= 0.91;
     this.dragVelocity *= this.dragging ? 0.6 : 0.945;
-    if (!this.dragging) this.dragYaw += this.dragVelocity;
+    this.pitchVelocity *= this.dragging ? 0.6 : 0.88;
+    if (!reducedMotion && !this.dragging) {
+      this.dragYaw += this.dragVelocity;
+      this.dragPitch = clamp(this.dragPitch + this.pitchVelocity, -0.78, 0.78) * 0.986;
+    }
     if (!this.dragging && this.returnAt > 0 && performance.now() >= this.returnAt) this.returnToCenter();
     this.groupOffset.x += (this.groupTarget.x - this.groupOffset.x) * 0.085;
     this.groupOffset.y += (this.groupTarget.y - this.groupOffset.y) * 0.085;
@@ -1721,12 +1791,12 @@ class ParticleOrb {
         this.shapeBase[index] = THREE.MathUtils.lerp(this.shapeFrom[index], this.shapeTo[index], eased);
       }
     }
-    const activity = this.wordMode ? 0 : clamp(this.speaking + this.pointer.influence + this.touchImpulse, 0, 1);
-    const rotationResponse = this.dragging ? 0.08 : (this.pointer.influence > 0.08 ? 0.34 : 1);
-    if (!this.wordMode) this.autoYaw += deltaTime * (this.rotationSpeed + this.speaking * 0.045) * this.driftDirection * rotationResponse;
+    const activity = this.wordMode ? 0 : clamp(this.speaking + this.touchImpulse, 0, 1);
+
+    if (!this.wordMode) this.autoYaw += deltaTime * (this.rotationSpeed + this.speaking * 0.045) * this.driftDirection;
     const position = this.geometry.getAttribute('position');
     const overall = 1 + Math.sin(elapsed * 1.35) * 0.016 * activity;
-    const interaction = this.wordMode ? 0 : clamp(this.pointer.influence + this.touchImpulse * 0.72, 0, 1.5);
+
     const talkPulse = (this.wordMode ? 0 : this.speaking) * (
       Math.sin(elapsed * 9.2) * 0.036 +
       Math.sin(elapsed * 14.7) * 0.018 +
@@ -1741,11 +1811,18 @@ class ParticleOrb {
     }
 
     if (!reducedMotion) {
-      const targetRotationY = this.wordMode ? 0 : this.autoYaw + this.dragYaw + this.pointer.x * (0.08 + interaction * 0.06);
-      const targetRotationX = this.wordMode ? 0 : -this.pointer.y * (0.055 + interaction * 0.04);
-      const handWave = this.shapeName === 'hand' ? Math.sin(elapsed * 5.2) * 0.16 : 0;
-      const targetRotationZ = this.wordMode ? 0 : handWave + Math.sin(elapsed * 0.17) * 0.04 * activity;
-      this.points.rotation.y += (targetRotationY - this.points.rotation.y) * (this.wordMode ? 0.16 : 0.1);
+      const ring = this.shapeName === 'ring';
+      const ribbon = this.shapeName === 'wave' || this.shapeName === 'helix';
+      const hand = this.shapeName === 'hand';
+      const frontFacingShape = ring || ribbon || hand;
+      const viewYaw = frontFacingShape ? Math.sin(elapsed * 0.65) * 0.26 + Math.sin(this.dragYaw) * 0.52 : this.autoYaw + this.dragYaw;
+      const targetRotationY = this.wordMode ? 0 : viewYaw;
+      const targetRotationX = this.wordMode ? 0 : this.dragPitch;
+      const handWave = hand ? Math.sin(elapsed * 5.2) * 0.16 : 0;
+      const ringTilt = ring ? Math.sin(elapsed * 0.88) * 0.18 : 0;
+      const targetRotationZ = handWave + (this.wordMode ? 0 : ringTilt + Math.sin(elapsed * 0.17) * 0.04 * activity);
+      const yawDelta = targetRotationY - this.points.rotation.y;
+      this.points.rotation.y += Math.atan2(Math.sin(yawDelta), Math.cos(yawDelta)) * (this.wordMode ? 0.16 : 0.1);
       this.points.rotation.x += (targetRotationX - this.points.rotation.x) * (this.wordMode ? 0.16 : 0.03);
       this.points.rotation.z += (targetRotationZ - this.points.rotation.z) * 0.12;
       this.interactionRotation.makeRotationFromEuler(this.points.rotation);
@@ -1755,6 +1832,10 @@ class ParticleOrb {
       const pointerDirectionX = rotation[0] * this.pointer.x + rotation[1] * -this.pointer.y;
       const pointerDirectionY = rotation[4] * this.pointer.x + rotation[5] * -this.pointer.y;
       const pointerDirectionZ = rotation[8] * this.pointer.x + rotation[9] * -this.pointer.y;
+      const currents = this.shapeName === 'sphere';
+      const flowAmplitude = this.wordMode ? 0 : (currents ? .21 : ribbon ? .11 : ring ? .058 : .022);
+      const spring = this.exiting ? 0 : 13;
+      const damping = Math.exp(-(this.exiting ? 0.32 : 6.8) * deltaTime);
       for (let index = 0; index < this.phase.length; index += 1) {
         const offset = index * 3;
         const localWave = Math.sin(elapsed * 1.8 + this.phase[index]) * 0.013 * activity;
@@ -1769,7 +1850,7 @@ class ParticleOrb {
         const hoverDx = screenX - pointerX;
         const hoverDy = screenY - pointerY;
         const hoverDistance = Math.max(0.08, Math.hypot(hoverDx, hoverDy));
-        const localHover = Math.exp(-(hoverDistance * hoverDistance) / 1.05) * frontFacing * this.pointer.influence;
+        const localHover = Math.exp(-(hoverDistance * hoverDistance) / .16) * frontFacing * this.pointer.influence;
         const hoverPush = localHover * 0.34;
         const screenPushX = (hoverDx / hoverDistance) * hoverPush;
         const screenPushY = (hoverDy / hoverDistance) * hoverPush;
@@ -1777,11 +1858,12 @@ class ParticleOrb {
         const localPushY = rotation[4] * screenPushX + rotation[5] * screenPushY;
         const localPushZ = rotation[8] * screenPushX + rotation[9] * screenPushY;
         const directional = Math.max(0, (screenX * this.pointer.x + screenY * -this.pointer.y) / 2.25) * frontFacing;
-        const particleVibe = interaction * frontFacing * Math.sin(elapsed * 11.5 + this.phase[index] * 3.4) * 0.021;
-        const scale = overall + talkPulse + localWave + directional * interaction * 0.026 + particleVibe + this.touchImpulse * 0.025;
-        const pull = interaction * frontFacing * (0.038 + directional * 0.074);
-        const spring = this.exiting ? 0 : 13;
-        const damping = Math.exp(-(this.exiting ? 0.32 : 6.8) * deltaTime);
+        const particleVibe = localHover * Math.sin(elapsed * 11.5 + this.phase[index] * 3.4) * 0.021;
+        const scale = overall + talkPulse + localWave + directional * localHover * 0.026 + particleVibe + this.touchImpulse * 0.025;
+        const pull = localHover * (0.038 + directional * 0.074);
+        const flow = baseX * 2.4 + baseY * .8 - elapsed * (currents ? 1.28 : 2.7) + (currents ? index % 6 : 0);
+        const flowY = Math.sin(flow) * flowAmplitude;
+        const flowZ = Math.cos(flow + baseZ * 0.85) * flowAmplitude * 0.72;
         this.velocity[offset] = (this.velocity[offset] - this.displacement[offset] * spring * deltaTime) * damping;
         this.velocity[offset + 1] = (this.velocity[offset + 1] - this.displacement[offset + 1] * spring * deltaTime) * damping;
         this.velocity[offset + 2] = (this.velocity[offset + 2] - this.displacement[offset + 2] * spring * deltaTime) * damping;
@@ -1789,8 +1871,8 @@ class ParticleOrb {
         this.displacement[offset + 1] += this.velocity[offset + 1] * deltaTime;
         this.displacement[offset + 2] += this.velocity[offset + 2] * deltaTime;
         position.array[offset] = baseX * scale + localPushX + pointerDirectionX * pull * 0.3 + this.displacement[offset];
-        position.array[offset + 1] = baseY * scale + localPushY + pointerDirectionY * pull * 0.3 + verticalVoice + this.displacement[offset + 1];
-        position.array[offset + 2] = baseZ * scale + localPushZ + pointerDirectionZ * pull * 0.3 + this.displacement[offset + 2];
+        position.array[offset + 1] = baseY * scale + localPushY + pointerDirectionY * pull * 0.3 + verticalVoice + flowY + this.displacement[offset + 1];
+        position.array[offset + 2] = baseZ * scale + localPushZ + pointerDirectionZ * pull * 0.3 + flowZ + this.displacement[offset + 2];
       }
       position.needsUpdate = true;
       this.camera.position.x += (0 - this.camera.position.x) * 0.08;
@@ -1827,7 +1909,7 @@ glitter.setAbsorber((strength) => orb.absorbKnowledge(strength));
 
 const backgroundKnowledgeBlocker = [
   'button', 'a', 'input', 'select', 'textarea', 'label', '[role="dialog"]',
-  '.lab-topbar', '.orb-zone', '.evidence-card',
+  '.lab-topbar', '#orbCanvas', '.evidence-card',
   '.conversation-dock', '.alive-tracker', '.lab-loading'
 ].join(', ');
 
@@ -1835,7 +1917,9 @@ window.addEventListener('pointerdown', (event) => {
   if (!event.isPrimary || event.button > 0) return;
   const target = event.target instanceof Element ? event.target : null;
   if (!target || target.closest(backgroundKnowledgeBlocker)) return;
-  glitter.captureFromPoint(event.clientX, event.clientY);
+  for (let i = 0; i < 7; i++) {
+    glitter.captureFromPoint(event.clientX + Math.cos(i) * i * 3, event.clientY + Math.sin(i) * i * 3);
+  }
 }, { passive: true });
 
 const driftLabelForTone = (toneName = 'welcome') => {
@@ -2416,29 +2500,7 @@ const previousChapter = () => {
   showNode(state.route[state.index]);
 };
 
-const buildTour = ({ purpose, focus, anchor } = {}) => {
-  const mode = purpose === 'explore' ? 'explore' : 'hiring';
-  const anchorCard = story.tourCards[anchor];
-  const ranked = Object.entries(story.tourCards)
-    .filter(([, card]) => anchor || !focus || card.topics.includes(focus))
-    .map(([id, card]) => {
-      const sameGroup = anchorCard?.group === card.group;
-      const related = anchorCard?.topics.some(topic => card.topics.includes(topic));
-      const score = card[mode] + (sameGroup ? 30 : related ? 16 : 0) + (card.topics.includes(focus) ? 8 : 0);
-      return { id, group: card.group, score };
-    })
-    .sort((a, b) => b.score - a.score);
-
-  const route = anchor ? [anchor] : mode === 'hiring' ? ['profile'] : [];
-  for (const { id, group } of ranked) {
-    if (route.length >= 4) break;
-    if (route.includes(id)) continue;
-    const seats = route.filter(chapter => story.tourCards[chapter]?.group === group).length;
-    const capacity = (focus === 'startup' && group === 'handsel') || anchorCard?.group === group ? 2 : 1;
-    if (seats < capacity) route.push(id);
-  }
-  return [...route, 'contact'];
-};
+const buildTour = story.buildTour;
 
 const showVisitPrompt = ({ focus = false } = {}) => {
   const choosingTopic = Boolean(state.visitPurpose);
@@ -2454,6 +2516,9 @@ const showVisitPrompt = ({ focus = false } = {}) => {
 
 const startGuide = (focus = '') => {
   state.visitFocus = focus;
+  if (['hiring', 'explore'].includes(state.visitPurpose) && ['engineering','operations','startup'].includes(focus)) {
+    try { sessionStorage.setItem('jase:visit-v1', JSON.stringify({purpose: state.visitPurpose, focus})); } catch { /* optional */ }
+  }
   state.route = buildTour({ purpose: state.visitPurpose, focus });
   state.index = 0;
   state.resumeIndex = null;
@@ -2891,9 +2956,25 @@ const handleAliveInterrupt = (question) => {
   }
 };
 
+// Share the chat's local command parser. Drafts stay in the form until reviewed.
+const commands = window.JasonDot && new window.JasonDot.Conversation();
 const handleInterrupt = async (query) => {
   const normalized = query.trim();
   if (!normalized || state.alive.pending) return;
+  const action = commands?.respond(normalized, state.language, {})?.effect;
+  if (action?.type === 'contact') {
+    for (const key of ['name','email','organisation','message']) {
+      const field = elements.contactForm.elements.namedItem(key);
+      if (field && !field.value && action.draft?.[key]) field.value = action.draft[key].slice(0, field.maxLength);
+    }
+    openContact();
+    return;
+  }
+  if (action?.type === 'navigate' && window.JasonDot.validLink(action.href)) {
+    if (action.href === 'jase.html') startGuide();
+    else browsePortfolio(action.href);
+    return;
+  }
   const command = normalized.toLowerCase().replace(/^[¿¡]+|[.!?。！？]+$/gu, '').trim();
   if (/^(?:back|go back|previous(?: chapter)?|return to the story|上一章|上一個|上一页|上一个|返去原本故事|anterior|capítulo anterior|volver a la historia)$/u.test(command)) {
     if (state.branch) returnToStory();
@@ -3590,8 +3671,19 @@ const init = () => {
   syncDockSafeArea();
 
   elements.loading.classList.add('is-complete');
-  playEntryTransition();
-  scheduleIdleNudge();
+  const visit = new URLSearchParams(location.search);
+  const purpose = visit.get('purpose');
+  const focus = visit.get('focus');
+  if (['explore', 'hiring'].includes(purpose) && ['engineering', 'operations', 'startup'].includes(focus)) {
+    state.visitPurpose = purpose;
+    applyContactDefaults();
+    document.body.dataset.jaseEntry = 'ready';
+    glitter.setCaptureEnabled(true);
+    startGuide(focus);
+  } else {
+    playEntryTransition();
+    scheduleIdleNudge();
+  }
 };
 
 init();

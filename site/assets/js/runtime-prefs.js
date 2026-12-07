@@ -157,6 +157,32 @@
   runtimePrefs.theme = root.getAttribute('data-theme');
   runtimePrefs.botMode = supportedBotModes.has(storedPrefs.botMode) ? storedPrefs.botMode : 'instant';
 
+  // Keep the browser chrome and JASE controls in step with the saved site theme.
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  function syncTheme() {
+    const light = root.dataset.theme === 'light';
+    if (themeMeta) themeMeta.content = light ? '#ffffff' : '#000000';
+    const button = document.getElementById('jaseTheme');
+    if (!button) return;
+    const labels = {
+      en: ['Switch to light mode', 'Switch to dark mode'],
+      'zh-TW': ['切換到淺色模式', '切換到深色模式'],
+      'zh-CN': ['切换到浅色模式', '切换到深色模式'],
+      es: ['Activar modo claro', 'Activar modo oscuro']
+    };
+    button.setAttribute('aria-label', (labels[root.lang] || labels.en)[Number(light)]);
+  }
+  syncTheme();
+  new MutationObserver(syncTheme).observe(root, { attributes: true, attributeFilter: ['data-theme', 'lang'] });
+  document.addEventListener('DOMContentLoaded', () => {
+    syncTheme();
+    document.getElementById('jaseTheme')?.addEventListener('click', () => {
+      const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+      runtimePrefs.theme = root.dataset.theme = next;
+      JPStore.set('prefs', { ...JPStore.get('prefs', {}), theme: next });
+    });
+  }, { once: true });
+
   // Keep a first-visit cover only while the initial page is being prepared.
   const navigation = performance.getEntriesByType('navigation')[0];
   if (!document.currentScript?.hasAttribute('data-site-loader') || location.hash || (navigation && navigation.type !== 'navigate')) return;

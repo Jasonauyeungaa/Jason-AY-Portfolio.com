@@ -120,8 +120,8 @@
     ['index.html#c4t-labs', 'C4T Labs', '', ['c4t', 'c4t labs', 'startup company', 'solutions engineer']],
     ['index.html#handsel-project', 'Handsel', '', ['handsel', 'handsel project', '信約', '信约']],
     ['index.html#inventory-project', 'Inventory project', 'project.inventory.title', ['inventory', 'inventory project', 'fyp', 'final year project', '庫存項目', '库存项目', 'proyecto de inventarios']],
-    ['jase.html', 'JASE', '', ['jase', 'guided tour', 'story', '導覽', '导览', 'visita guiada']],
-    ['jason-dot.html', 'Jason Dot', 'nav.bot', ['jason dot', 'dot', 'jason bot', 'portfolio assistant', '作品集助手', 'asistente del portafolio']],
+    ['jase.html', 'JASE', '', ['jase', 'jase tour', 'guided story', 'guided tour', 'story', '導覽', '导览', 'visita guiada']],
+    ['jason-dot.html', 'JASE Dot', 'nav.bot', ['jase dot', 'jason dot', 'dot', 'jason bot', 'portfolio assistant', '作品集助手', 'asistente del portafolio']],
     ['policy.html', 'Privacy policy', 'footer.policy', ['privacy policy', 'privacy', 'policy', '私隱政策', '隐私政策', 'privacidad']]
   ];
 
@@ -317,7 +317,7 @@
         this.results = [];
         return { text: copy.stop };
       }
-      if (/^(?:hi|hello|hey|hi there|hello there|good morning|good afternoon|good evening|hola|buenos dias|buenas tardes|buenas noches|你好|您好|早晨|早安|午安|哈囉|哈喽|嗨)(?: (?:jason dot|dot))?$/u.test(query)) {
+      if (/^(?:hi|hello|hey|hi there|hello there|good morning|good afternoon|good evening|hola|buenos dias|buenas tardes|buenas noches|你好|您好|早晨|早安|午安|哈囉|哈喽|嗨)(?: (?:jase dot|jason dot|dot))?$/u.test(query)) {
         return { text: copy.hello[Math.min(this.greetings++, copy.hello.length - 1)], reaction: 'greeting' };
       }
       if (/^(?:thanks|thank you|thx|gracias|muchas gracias|多謝|多谢|唔該|谢谢)$/u.test(normalize(message))) return { text: copy.thanks };

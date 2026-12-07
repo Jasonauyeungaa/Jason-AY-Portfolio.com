@@ -1,4 +1,4 @@
-// Jason Dot — practical portfolio agent with verified retrieval and local sessions
+// JASE Dot — practical portfolio agent with verified retrieval and local sessions
 (() => {
   const MAX_SESSIONS = 5;
   const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -369,8 +369,8 @@
     const copy = {
       en: {
         jase: [
-          'JASE stands for Jason Adaptive Story Engine. It is the guided, story-led way to explore Jason’s verified portfolio; Jason Dot is the open question-and-answer assistant.',
-          'Jason Adaptive Story Engine is the full name of JASE. Choose it for a guided portfolio route, while Jason Dot is better for direct questions and comparisons.'
+          'JASE stands for Jason Adaptive Story Engine. It is the guided, story-led way to explore Jason’s verified portfolio; JASE Dot is the open question-and-answer assistant.',
+          'Jason Adaptive Story Engine is the full name of JASE. Choose it for a guided portfolio route, while JASE Dot is better for direct questions and comparisons.'
         ],
         best: [
           "Start with the HAECO Bay Management System if you want an example of resource planning under constraints. It was a prototype for an aircraft maintenance facility with 23 bays.",
@@ -385,7 +385,7 @@
         profile: "Jason is a final-year Industrial Engineering and Engineering Management student at HKUST, with expected graduation in January 2027. His work includes a maintenance planning prototype, internal AI tools, inventory analysis and campus IT support."
       },
       'zh-TW': {
-        jase: ['JASE 全名係 Jason Adaptive Story Engine，係用故事路線帶你睇 Jason 已核實作品嘅導覽；Jason Dot 就負責自由問答同比較。', 'JASE 即係 Jason Adaptive Story Engine。想有人按目的帶住睇就用 JASE；想直接問經驗、項目或技能就用 Jason Dot。'],
+        jase: ['JASE 全名係 Jason Adaptive Story Engine，係用故事路線帶你睇 Jason 已核實作品嘅導覽；JASE Dot 就負責自由問答同比較。', 'JASE 即係 Jason Adaptive Story Engine。想有人按目的帶住睇就用 JASE；想直接問經驗、項目或技能就用 JASE Dot。'],
         best: [
           "想睇資源規劃，可以先睇 HAECO Bay Management System。團隊為設有 23 個機位嘅飛機維修設施開發原型。",
           "飛機機位規劃原型展示團隊點樣按維修限制分配機位，並提供成本報告同使用率儀表板。",
@@ -399,7 +399,7 @@
         profile: "Jason 就讀香港科技大學工業工程及工程管理，預計 2027 年 1 月畢業。佢嘅工作包括維修規劃原型、內部 AI 工具、庫存分析同校園 IT 支援。"
       },
       'zh-CN': {
-        jase: ['JASE 全名是 Jason Adaptive Story Engine，是按故事路线介绍 Jason 已核实作品的导览；Jason Dot 则负责自由问答和比较。', 'JASE 就是 Jason Adaptive Story Engine。需要按目的引导浏览可使用 JASE；需要直接询问经历、项目或技能可使用 Jason Dot。'],
+        jase: ['JASE 全名是 Jason Adaptive Story Engine，是按故事路线介绍 Jason 已核实作品的导览；JASE Dot 则负责自由问答和比较。', 'JASE 就是 Jason Adaptive Story Engine。需要按目的引导浏览可使用 JASE；需要直接询问经历、项目或技能可使用 JASE Dot。'],
         best: [
           "如想了解约束条件下的资源规划，可以先看 HAECO Bay Management System。这是适用于 23 个机位的飞机维修规划原型。",
           "机位规划原型展示团队如何按维修约束分配机位，并提供成本报告和利用率看板。",
@@ -413,7 +413,7 @@
         profile: "Jason 就读于香港科技大学工业工程及工程管理专业，预计 2027 年 1 月毕业。他的工作包括维修规划原型、内部 AI 工具、库存分析和校园 IT 支持。"
       },
       es: {
-        jase: ['JASE significa Jason Adaptive Story Engine. Es la visita guiada por la historia verificada de Jason; Jason Dot sirve para preguntas abiertas y comparaciones.', 'El nombre completo de JASE es Jason Adaptive Story Engine. Úsalo para una ruta guiada y usa Jason Dot cuando quieras preguntar directamente por experiencias, proyectos o habilidades.'],
+        jase: ['JASE significa Jason Adaptive Story Engine. Es la visita guiada por la historia verificada de Jason; JASE Dot sirve para preguntas abiertas y comparaciones.', 'El nombre completo de JASE es Jason Adaptive Story Engine. Úsalo para una ruta guiada y usa JASE Dot cuando quieras preguntar directamente por experiencias, proyectos o habilidades.'],
         best: [
           "Para un ejemplo de planificación con restricciones, consulta el Bay Management System de HAECO. Fue un prototipo para una instalación con 23 puestos de mantenimiento.",
           "El proyecto de planificación de puestos muestra cómo el equipo convirtió las restricciones de mantenimiento en asignaciones, informes de costes y paneles de utilización.",
@@ -1157,4 +1157,26 @@
   } else {
     init();
   }
+})();
+
+// Only carry the two public tour choices across the chat-to-story handoff.
+(() => {
+  const link = document.getElementById('dotTour');
+  if (!link) return;
+  const labels = {
+    en: ['Start a guided story', 'Continue my JASE tour'],
+    'zh-TW': ['開啟 JASE 故事導覽', '繼續我嘅 JASE 導覽'],
+    'zh-CN': ['开启 JASE 故事导览', '继续我的 JASE 导览'],
+    es: ['Iniciar el recorrido', 'Continuar mi recorrido']
+  };
+  function updateTour() {
+    let visit;
+    try { visit = JSON.parse(sessionStorage.getItem('jase:visit-v1')); } catch { /* optional */ }
+    const ready = ['hiring', 'explore'].includes(visit?.purpose) &&
+      ['engineering', 'startup', 'operations'].includes(visit?.focus);
+    link.href = ready ? 'jase.html?' + new URLSearchParams({ purpose: visit.purpose, focus: visit.focus }) : 'jase.html';
+    link.textContent = (labels[document.documentElement.lang] || labels.en)[Number(ready)] + ' ↗';
+  }
+  updateTour();
+  ['site:languagechange', 'site:localdataclear', 'pageshow'].forEach(name => window.addEventListener(name, updateTour));
 })();

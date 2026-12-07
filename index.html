@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-ptdbnAFTT2ERW/dWx3pc5FnPCAxNsgMCt6jxspVmTdQ='; img-src 'self' data:; base-uri 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-BhCOWXKoD+j9wKRaEs6S/E0G7oMaPEq00WMc1TJ8UZc='; img-src 'self' data:; base-uri 'self';">
 <style>
-html { background: #101820; color-scheme: dark; }
+html { background: #000; color-scheme: dark; }
 body {
   min-height: 100vh;
   margin: 0;
@@ -29,11 +29,13 @@ body {
   .entry-indicator { animation: entry 1s ease-in-out 2; }
   @keyframes entry { 50% { transform: scaleX(.45); opacity: .5; } }
 }
+html[data-theme="light"]{background:#fff;color-scheme:light}html[data-theme="light"] :is(body,.entry a){color:#141416}
 </style>
 <meta name="robots" content="noindex,follow">
 <link rel="canonical" href="https://jasonauyeungaa.github.io/Jason-AY-Portfolio.com/site/index.html">
 <title>Jason Au-Yeung | Portfolio 2027</title>
 <script defer src="site/assets/js/entry-router.js?v=2027"></script>
+<script src="site/assets/js/runtime-prefs.js?v=20261207day"></script>
 </head>
 <body>
 <main class="entry">

@@ -160,7 +160,7 @@ body[data-page="jarvis-lab"] .portfolio-lab-header {
   min-height: 54px;
   padding: max(0.3rem, env(safe-area-inset-top)) clamp(0.5rem, 1.6vw, 1.25rem) 0.3rem;
   border-bottom: 1px solid var(--lab-line);
-  background: #0b131e;
+  background: var(--chip-canvas);
 }
 
 .lab-portfolio-mark { width: 28px; height: 28px; object-fit: contain; }
@@ -176,19 +176,28 @@ body[data-page]:not([data-page="jarvis-lab"]) .editorial-entry {
   -webkit-backdrop-filter: none;
 }
 
+.editorial-entry:is(:hover, :focus-within),
+.editorial-entry.featured-project {
+  border-image: var(--chip-trim) 1;
+}
+
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .editorial-entry:is(:hover, :focus-within),
+  .editorial-entry.featured-project { border-image: none; }
+}
+
 body[data-page="home"] .home-snapshot-grid--experience .home-snapshot-item {
   --glass-button-art: none;
   min-height: 44px;
   padding: 0.65rem 0;
   border: 0;
-  border-top: 1px solid #e6eff354;
+  border-top: 1px solid #ecebf447;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
   backdrop-filter: none;
 }
 
-body[data-page="home"] .home-snapshot-item::after { content: none; }
 body[data-page="home"] .home-snapshot-item:hover strong {
   text-decoration: underline;
   text-underline-offset: 0.18em;

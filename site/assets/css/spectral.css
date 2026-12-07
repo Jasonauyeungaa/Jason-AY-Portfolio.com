@@ -10,7 +10,6 @@
   --portfolio-blue: #7287c7;
   --portfolio-violet: #a27eb8;
   --portfolio-copper: #d6a05e;
-  --portfolio-spectrum: linear-gradient(112deg, var(--portfolio-cyan), var(--portfolio-blue) 34%, var(--portfolio-violet) 66%, var(--portfolio-copper));
 }
 
 @supports (color: color(display-p3 1 1 1)) {
@@ -45,45 +44,29 @@
 .cta-jase {
   position: relative;
   isolation: isolate;
-  border-color: color-mix(in srgb, var(--spectral-violet) 36%, transparent) !important;
-  background:
-    linear-gradient(120deg, rgba(4, 8, 18, 0.84), rgba(13, 14, 30, 0.78)) padding-box,
-    var(--spectral-line) border-box !important;
-  box-shadow: 0 16px 42px rgba(67, 57, 171, 0.18);
+  border-color: var(--chip-edge);
 }
 
 body:not([data-page="jarvis-lab"]) .glass-nav::after,
 body:not([data-page="jarvis-lab"]) .browser-stage::after {
-  background: var(--portfolio-spectrum) !important;
-  opacity: 0.18;
+  background: var(--chip-trim);
 }
 
 :is(.glass-card, .rail-card, .media-item, .jb-empty-input-shell):focus-within,
 :is(.glass-card, .rail-card, .media-item):hover {
-  border-color: color-mix(in srgb, var(--portfolio-violet) 34%, currentColor);
-  box-shadow: 0 24px 70px rgba(40, 54, 88, 0.11), 0 0 0 1px rgba(105, 200, 217, 0.08);
+  border-color: var(--chip-edge);
 }
 
 body:not([data-page="jarvis-lab"]) :is(.section-title, .experience-title, .projects-title)::after {
-  background: var(--portfolio-spectrum) !important;
+  background: var(--chip-trim);
 }
 
 body:not([data-page="jarvis-lab"]) :is(.control-btn, .lang-toggle, .nav-brand-logo, .side-menu-toggle):focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--portfolio-blue) 68%, white);
+  outline: 2px solid var(--accent-secondary);
   outline-offset: 3px;
 }
 
-body:not([data-page="jarvis-lab"]) .side-menu-toggle {
-  border: 1px solid transparent;
-  background:
-    linear-gradient(var(--glass-bg), var(--glass-bg)) padding-box,
-    var(--portfolio-spectrum) border-box;
-  box-shadow: 0 10px 28px rgba(26, 40, 66, 0.1);
-}
-
-body:not([data-page="jarvis-lab"]) .side-menu-toggle-line:nth-child(1) { background: var(--portfolio-cyan); }
-body:not([data-page="jarvis-lab"]) .side-menu-toggle-line:nth-child(2) { background: var(--portfolio-blue); }
-body:not([data-page="jarvis-lab"]) .side-menu-toggle-line:nth-child(3) { background: var(--portfolio-copper); }
+body:not([data-page="jarvis-lab"]) .side-menu-toggle-line { background: currentColor; }
 
 body[data-page="home"] .home-browser-copy .hero-name-primary {
   color: #fffaf0;
@@ -122,10 +105,6 @@ body[data-page="home"] .home-browser-copy .hero-name-primary {
 }
 
 @media (dynamic-range: high) and (color-gamut: p3) {
-  body:not([data-page="jarvis-lab"]) :is(.glass-card, .browser-stage, .m3-bottom-nav) {
-    filter: saturate(1.04) contrast(1.015);
-  }
-
   body[data-page="jarvis-lab"] :is(.evidence-card, .orb-zone, .caption-block) {
     filter: saturate(1.1) contrast(1.025);
   }
@@ -136,104 +115,23 @@ body[data-page="home"] .home-browser-copy .hero-name-primary {
   :is(.glass-card, .rail-card, .media-item) { transition: none !important; }
 }
 
-/* Phase 5 — pearlescent portfolio field and prismatic navigation. */
-body:not([data-page="jarvis-lab"]) {
-  background-color: #f7f8f7;
-  background-image:
-    radial-gradient(circle at 8% 18%, color-mix(in srgb, var(--portfolio-cyan) 13%, transparent), transparent 31%),
-    radial-gradient(circle at 90% 12%, color-mix(in srgb, var(--portfolio-violet) 11%, transparent), transparent 34%),
-    radial-gradient(circle at 74% 82%, color-mix(in srgb, var(--portfolio-copper) 10%, transparent), transparent 33%),
-    radial-gradient(circle at 20% 92%, color-mix(in srgb, var(--portfolio-blue) 9%, transparent), transparent 36%);
-  background-attachment: fixed;
-}
-
-[data-theme="dark"] body:not([data-page="jarvis-lab"]),
-body:not([data-page="jarvis-lab"])[data-theme="dark"] {
-  background-color: #0c1118;
-  background-image:
-    radial-gradient(circle at 8% 18%, color-mix(in srgb, var(--portfolio-cyan) 12%, transparent), transparent 30%),
-    radial-gradient(circle at 90% 12%, color-mix(in srgb, var(--portfolio-violet) 12%, transparent), transparent 34%),
-    radial-gradient(circle at 76% 82%, color-mix(in srgb, var(--portfolio-copper) 8%, transparent), transparent 34%),
-    linear-gradient(145deg, #0c1118, #111620 56%, #0c1217);
-}
-
 body:not([data-page="jarvis-lab"]) .side-menu-shell { z-index: 25000; }
-body:not([data-page="jarvis-lab"]) .side-menu-backdrop {
-  background: color-mix(in srgb, #07101b 68%, transparent);
-  backdrop-filter: blur(14px) saturate(1.18);
-}
+
+body:not([data-page="jarvis-lab"]) .side-menu-backdrop { background: #000a; }
+
 body:not([data-page="jarvis-lab"]) .side-menu-panel-inner {
-  border-right: 1px solid transparent;
-  background:
-    linear-gradient(135deg, rgba(248,250,252,.97), rgba(231,237,246,.94)) padding-box,
-    var(--portfolio-spectrum) border-box;
-  box-shadow: 30px 0 90px rgba(8, 18, 34, .28);
+  border-right: 1px solid var(--chip-line);
+  background: var(--chip-panel);
 }
-[data-theme="dark"] body:not([data-page="jarvis-lab"]) .side-menu-panel-inner,
-body:not([data-page="jarvis-lab"])[data-theme="dark"] .side-menu-panel-inner {
-  background:
-    linear-gradient(135deg, rgba(11,17,26,.98), rgba(20,24,36,.96)) padding-box,
-    var(--portfolio-spectrum) border-box;
-}
-body:not([data-page="jarvis-lab"]) .side-menu-rail-accent {
-  background: var(--portfolio-spectrum);
-  opacity: .82;
-}
+
 body:not([data-page="jarvis-lab"]) .side-menu-close {
   min-height: 42px;
-  padding: .55rem .85rem;
-  border: 1px solid color-mix(in srgb, var(--portfolio-violet) 22%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--glass-bg) 82%, transparent);
-}
-body:not([data-page="jarvis-lab"]) .side-menu-primary-link.is-current {
-  margin-inline: -.75rem;
-  padding: .7rem .75rem;
-  border: 1px solid transparent;
-  border-radius: 18px;
-  background:
-    linear-gradient(color-mix(in srgb, var(--glass-bg) 88%, transparent), color-mix(in srgb, var(--glass-bg) 88%, transparent)) padding-box,
-    var(--portfolio-spectrum) border-box;
+  padding: 0.55rem 0.85rem;
+  color: var(--chip-ink);
 }
 
 @media (max-width: 768px) {
-  body:not([data-page="jarvis-lab"]) .side-menu-panel-inner {
-    border-right-color: rgba(151, 187, 207, 0.24);
-    background: linear-gradient(145deg, rgba(7, 16, 27, 0.99), rgba(13, 27, 41, 0.98));
-    box-shadow: 22px 0 64px rgba(3, 10, 18, 0.42);
-  }
-
-  body:not([data-page="jarvis-lab"]) .side-menu-content {
-    color: #f3f7fa;
-    background:
-      radial-gradient(circle at 84% 12%, rgba(104, 166, 191, 0.11), transparent 32%),
-      linear-gradient(155deg, rgba(12, 25, 38, 0.98), rgba(8, 17, 28, 0.99));
-  }
-
-  body:not([data-page="jarvis-lab"]) .side-menu-rail-dark {
-    padding-inline: 0.7rem;
-    background: linear-gradient(180deg, #0b1d2d, #07121e);
-  }
-
-  body:not([data-page="jarvis-lab"]) .side-menu-rail-accent {
-    opacity: 1;
-    background: linear-gradient(180deg, #8cb4c8, #376884 48%, #c49a55);
-    box-shadow: inset 1px 0 rgba(255, 255, 255, 0.18), inset -1px 0 rgba(0, 0, 0, 0.22);
-  }
-
-  body:not([data-page="jarvis-lab"]) :is(.side-menu-group-label, .side-menu-primary-meta) {
-    color: rgba(211, 225, 234, 0.66);
-  }
-
-  body:not([data-page="jarvis-lab"]) :is(.side-menu-close, .side-menu-section-link) {
-    color: rgba(237, 245, 249, 0.86);
-  }
-
-  body:not([data-page="jarvis-lab"]) .side-menu-primary-link.is-current {
-    color: #ffffff;
-    background: rgba(119, 174, 198, 0.12);
-    border-color: rgba(143, 195, 217, 0.3);
-  }
+  body:not([data-page="jarvis-lab"]) .side-menu-rail-dark { padding-inline: 0.7rem; }
 
   body.side-menu-open .m3-bottom-nav {
     opacity: 0;
