@@ -28,6 +28,21 @@
   const eligible = new WeakSet();
   // Only a successful first formation counts. Off-screen jobs can still be retried.
   const formed = new WeakSet();
+  const keys = new WeakMap();
+  const storageKey = 'story:formed-v1:' + body.dataset.page;
+  const seen = new Set();
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(storageKey));
+    if (Array.isArray(saved)) saved.forEach(id => seen.add(id));
+  } catch { /* The current page still remembers its completed content. */ }
+
+  function finish(element) {
+    delete element.dataset.formingPhoto;
+    element.removeAttribute('data-awaiting-grains');
+    if (!publicPage || !keys.has(element)) return;
+    seen.add(keys.get(element));
+    try { sessionStorage.setItem(storageKey, JSON.stringify([...seen])); } catch { /* optional */ }
+  }
   const pending = new Map();
   const playing = [];
   const bearings = [];
@@ -184,12 +199,14 @@
     }
     const heading = element.matches('h1,h2,h3');
     const duration = photo ? 3250 : element.matches('h1,h2') ? 2650 : 2100;
-    // Keep the headline and picture recognizable while the particles fit into place.
+    // The sampled image or glyphs settle at 73% of the beat.
+    element.removeAttribute('data-awaiting-grains');
+    if (photo) element.dataset.formingPhoto = '';
     const reveal = element.animate(
-      [{ opacity: 1 }, { opacity: photo ? .19 : heading ? .55 : .81, offset: .21 },
-       { opacity: photo ? .35 : heading ? .65 : .86, offset: .61 }, { opacity: 1, offset: .94 }],
+      [{ opacity: 0 }, { opacity: 0, offset: .73 }, { opacity: 1, offset: .97 }],
       { duration }
     );
+    reveal.onfinish = () => finish(element);
     const pitch = photo ? clamp(Math.sqrt(box.width * box.height / (narrow.matches ? 6700 : 12500)), 1.7, 8) : 0;
     if (publicPage) {
       formed.add(element);
@@ -328,7 +345,7 @@
 
   function visibleBox(element) {
     const box = element.getBoundingClientRect();
-    if (!box.width || !box.height || box.top >= height - 25 || box.bottom < 12 ||
+    if (!box.width || !box.height || box.top >= height || box.bottom <= 0 ||
         box.right <= 0 || box.left >= width) return null;
     return box;
   }
@@ -348,6 +365,7 @@
       const beat = playing[i];
       const box = beat.element.isConnected && visibleBox(beat.element);
       if (now - beat.now >= beat.duration || !box) {
+        finish(beat.element);
         beat.reveal.cancel();
         playing.splice(i, 1);
       }
@@ -362,7 +380,8 @@
       }
       if (job.photo && playing.filter(beat => beat.photo).length >= 2) continue;
       pending.delete(element);
-      launch(element, box, now);
+      try { launch(element, box, now); }
+      finally { element.removeAttribute('data-awaiting-grains'); }
       lastLaunch = now;
       break;
     }
@@ -385,7 +404,8 @@
   function reset() {
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
-    playing.forEach(beat => beat.reveal.cancel());
+    playing.forEach(beat => { finish(beat.element); beat.reveal.cancel(); });
+    pending.forEach((_, element) => element.removeAttribute('data-awaiting-grains'));
     playing.length = 0;
     pending.clear();
     bearings.length = 0;
@@ -406,7 +426,7 @@
           playing.some(beat => beat.element === element)) return;
       pending.set(element, { photo, priority, top: element.getBoundingClientRect().top });
       requestFrame();
-    }).catch(() => {});
+    }).catch(() => element.removeAttribute('data-awaiting-grains'));
   }
 
   const inView = new Set();
@@ -421,12 +441,12 @@
       if (!entry.isIntersecting) {
         inView.delete(element);
         pending.delete(element);
-      } else if (!inView.has(element) && entry.intersectionRatio > .01) {
+      } else if (!inView.has(element) && entry.intersectionRatio >= .01) {
         inView.add(element);
         queue(element);
       }
     }
-  }, { rootMargin: '0px 0px -6% 0px', threshold: [0, .02, .1] });
+  }, { rootMargin: '0px', threshold: [0, .01, .1] });
 
   const excluded = '.glass-dock-copy, .glass-optical-layer, .sr-only, form, [contenteditable], [role="dialog"], dialog, .jb-chat-messages, [data-glass-exclude], [hidden]';
   const subjects = [
@@ -441,11 +461,22 @@
   ] : []).join(', ');
 
   function register(root) {
+    const counts = new Map();
     for (const element of root.querySelectorAll(subjects)) {
+      const group = element.closest('section[id],article[id]')?.id || 'main';
+      const base = group + ':' + (element.dataset.i18n || element.getAttribute('src') || element.tagName);
+      const serial = counts.get(base) || 0;
+      counts.set(base, serial + 1);
       if (eligible.has(element) || element.closest(excluded) ||
           element.closest('.glass-card-optics, .glass-copy, [inert], .media-controls, .contact-form') ||
           element.matches('li:has(a), p:has(img), p:has(.landing-word-label)')) continue;
       eligible.add(element);
+      if (publicPage) {
+        const key = base + ':' + serial;
+        keys.set(element, key);
+        if (seen.has(key)) { formed.add(element); continue; }
+        if (!motion.matches && !navigator.connection?.saveData) element.dataset.awaitingGrains = '';
+      }
       observer.observe(element);
     }
   }
@@ -480,6 +511,7 @@
     previousTheme = document.documentElement.dataset.theme;
     readPalette();
     register(main);
+    delete document.documentElement.dataset.assembling;
     const gallery = main.querySelector('#gallery');
     if (gallery) new MutationObserver(() => register(gallery)).observe(gallery, { childList: true, subtree: true });
     // JASE keeps its own orb. Only the public evidence arriving beside it uses the shared particles.
@@ -515,7 +547,10 @@
     if (document.hidden) reset();
     else { register(main); inView.forEach(queue); }
   });
-  motion.addEventListener('change', reset);
+  motion.addEventListener('change', () => {
+    reset();
+    main.querySelectorAll('[data-awaiting-grains]').forEach(el => el.removeAttribute('data-awaiting-grains'));
+  });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialize, { once: true });
   else initialize();
 })();

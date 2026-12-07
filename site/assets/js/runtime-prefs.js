@@ -183,6 +183,12 @@
     });
   }, { once: true });
 
+  // Hold the first paint until the page has classified its public content.
+  if (!matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches && !navigator.connection?.saveData) {
+    root.dataset.assembling = '';
+    setTimeout(() => { delete root.dataset.assembling; }, 2500);
+  }
+
   // Keep a first-visit cover only while the initial page is being prepared.
   const navigation = performance.getEntriesByType('navigation')[0];
   if (!document.currentScript?.hasAttribute('data-site-loader') || location.hash || (navigation && navigation.type !== 'navigate')) return;

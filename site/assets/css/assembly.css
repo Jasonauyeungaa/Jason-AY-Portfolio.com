@@ -204,3 +204,10 @@ dialog.jase-arrival {
 }
 
 :lang(zh) .jase-arrival .arrival-title { letter-spacing: -.025em; }
+
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  html[data-assembling] body:not([data-page="jarvis-lab"],[data-page="jasonbot"]) main,
+  main [data-awaiting-grains]:not(:focus-within) { opacity: 0 !important; }
+  .home-browser-stage:has(.home-portrait-image[data-awaiting-grains]) .browser-stage-image { opacity: 0 !important; }
+}
+.home-browser-stage:has(.home-portrait-image[data-forming-photo]) .browser-stage-image { opacity: 0 !important; }
