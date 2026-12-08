@@ -45,39 +45,8 @@
     targets.forEach((el) => observer.observe(el));
   };
 
-  // --- Timeline line draw: the spine fills in as the user scrolls past ---
-  const initTimelineDraw = () => {
-    const timeline = document.querySelector('.timeline');
-    if (!timeline) return;
-
-    timeline.classList.add('has-spine');
-
-    let frame = null;
-    const update = () => {
-      frame = null;
-      const rect = timeline.getBoundingClientRect();
-      const viewH = window.innerHeight;
-      // Progress: 0 when the timeline top enters the lower viewport,
-      // 1 when its bottom passes the upper third.
-      const total = rect.height + viewH * 0.5;
-      const passed = viewH * 0.82 - rect.top;
-      const progress = Math.max(0, Math.min(1, passed / total));
-      timeline.style.setProperty('--timeline-progress', progress.toFixed(4));
-    };
-
-    const requestUpdate = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(update);
-    };
-
-    window.addEventListener('scroll', requestUpdate, { passive: true });
-    window.addEventListener('resize', requestUpdate, { passive: true });
-    update();
-  };
-
   const init = () => {
     initCountUp();
-    initTimelineDraw();
   };
 
   if (document.readyState === 'loading') {
