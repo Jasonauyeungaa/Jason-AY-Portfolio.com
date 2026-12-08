@@ -8,8 +8,7 @@
   const motion = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
   const wide = matchMedia('(color-gamut: p3)');
   const publicPage = !['jarvis-lab', 'jasonbot', 'not-found'].includes(body.dataset.page);
-  const narrow = matchMedia('(max-width: 768px)');
-  const photoBudget = () => narrow.matches ? 3200 : 12500;
+  const narrow = matchMedia('(max-width: 680px)');
   const blocked = () => motion.matches || navigator.connection?.saveData || document.hidden ||
     Boolean(document.querySelector('.jase-arrival[open]'));
   const clamp = (value, lower = 0, upper = 1) => Math.min(upper, Math.max(lower, value));
@@ -70,7 +69,7 @@
     if (width === innerWidth && height === innerHeight) return;
     width = innerWidth;
     height = innerHeight;
-    scale = Math.min(devicePixelRatio || 1, narrow.matches ? 1 : 1.6, Math.sqrt(3200000 / (width * height)));
+    scale = Math.min(devicePixelRatio || 1, narrow.matches ? 1.5 : 1.6, Math.sqrt(3200000 / (width * height)));
     stage.width = Math.round(width * scale);
     stage.height = Math.round(height * scale);
     context.setTransform(scale, 0, 0, scale, 0, 0);
@@ -80,7 +79,7 @@
   function photoSamples(image, box) {
     if (!image.naturalWidth || new URL(image.currentSrc || image.src).origin !== location.origin) return [];
     const style = getComputedStyle(image);
-    const pixelBudget = photoBudget();
+    const pixelBudget = narrow.matches ? 6700 : 12500;
     const columns = Math.max(1, Math.min(190, Math.round(Math.sqrt(pixelBudget * box.width / box.height))));
     const rows = Math.max(1, Math.min(190, Math.round(pixelBudget / columns)));
     const [px, py] = style.objectPosition.split(' ');
@@ -142,7 +141,7 @@
     }
     const { data } = sampler.getImageData(0, 0, sampleWidth, sampleHeight);
     const textScale = parseFloat(getComputedStyle(element).fontSize);
-    const step = Math.max(2, Math.round(textScale * ratio / 20), Math.ceil(Math.sqrt(sampleWidth * sampleHeight / (narrow.matches ? 7000 : 18000))));
+    const step = Math.max(2, Math.round(textScale * ratio / 20), Math.ceil(Math.sqrt(sampleWidth * sampleHeight / 18000)));
     const groups = colors.map(color => ({ color, dots: [] }));
     for (let y = 0; y < sampleHeight; y += step) {
       for (let x = 0; x < sampleWidth; x += step) {
@@ -199,9 +198,7 @@
       }
     }
     const heading = element.matches('h1,h2,h3');
-    const duration = narrow.matches
-      ? photo ? 2200 : heading ? 1650 : 1050
-      : photo ? 3250 : element.matches('h1,h2') ? 2650 : 2100;
+    const duration = photo ? 3250 : element.matches('h1,h2') ? 2650 : 2100;
     // The sampled image or glyphs settle at 73% of the beat.
     element.removeAttribute('data-awaiting-grains');
     if (photo) element.dataset.formingPhoto = '';
@@ -210,7 +207,7 @@
       { duration }
     );
     reveal.onfinish = () => finish(element);
-    const pitch = photo ? clamp(Math.sqrt(box.width * box.height / photoBudget()), 1.7, 8) : 0;
+    const pitch = photo ? clamp(Math.sqrt(box.width * box.height / (narrow.matches ? 6700 : 12500)), 1.7, 8) : 0;
     if (publicPage) {
       formed.add(element);
       observer.unobserve(element);
@@ -275,21 +272,13 @@
     const source = trail && elapsed < .49 ? trail :
       { x: beat.origin.x, y: clamp(beat.origin.y + beat.scroll - viewTop(), 10, height - 12) };
     const advance = ease(elapsed / .49);
-    if (!narrow.matches && (leading || elapsed < .42)) {
-      drawLight(source, target, advance, clamp(1 - elapsed * 1.22));
-    }
+    if (leading || elapsed < .42) drawLight(source, target, advance, clamp(1 - elapsed * 1.22));
     const formation = (elapsed - .048) / .66;
     const inlet = arcPoint(source, target, advance);
     const fade = Math.min(clamp(elapsed * 5), clamp((1 - elapsed) * 4.3));
     if (formation < 0 || fade < .01) return;
     context.save();
     if (beat.photo) clipImage(beat.element, box);
-    else if (narrow.matches) {
-      // Keep forming text clear of neighbouring logos, headings and controls.
-      context.beginPath();
-      context.rect(box.left, box.top, box.width, box.height);
-      context.clip();
-    }
     context.globalAlpha = fade * (beat.photo ? .94 : beat.heading ? .76 : .54);
     for (const group of beat.groups) {
       context.fillStyle = group.color;
@@ -312,14 +301,14 @@
   let lastTick = 0;
   function drawScroll(now) {
     const passed = now - crossedAt;
-    if (!publicPage || narrow.matches || passed > 1600) {
+    if (!publicPage || passed > 1600) {
       trail = null;
       bearings.length = 0;
       return false;
     }
     const dt = clamp((now - lastTick) / 1000, .001, .06);
     lastTick = now;
-    const x = clamp((width - 1190) / 2, 30, 155);
+    const x = narrow.matches ? 17 : clamp((width - 1190) / 2, 30, 155);
     const y = height * (direction > 0 ? .68 : .34);
     const drift = Math.min(85, Math.abs(speed) * 1.8) * Math.exp(-passed / 540);
     if (!trail) trail = { x, y: y - direction * 140 };
@@ -382,7 +371,7 @@
       }
     }
     const moving = drawScroll(now);
-    const ordered = now - lastLaunch < 75 || playing.length >= (narrow.matches ? 6 : 16) ? [] : [...pending].sort((a, b) => a[1].priority - b[1].priority || a[1].top - b[1].top);
+    const ordered = now - lastLaunch < 75 || playing.length >= 16 ? [] : [...pending].sort((a, b) => a[1].priority - b[1].priority || a[1].top - b[1].top);
     for (const [element, job] of ordered) {
       const box = element.isConnected && visibleBox(element);
       if (!box) {
@@ -496,7 +485,7 @@
     const next = viewTop();
     const delta = next - scrollPosition;
     scrollPosition = next;
-    if (Math.abs(delta) < .4 || narrow.matches || blocked()) return;
+    if (Math.abs(delta) < .4 || blocked()) return;
     if (Math.sign(delta) !== direction || Math.abs(delta) > height * .76) bearings.length = 0;
     direction = Math.sign(delta);
     speed = delta;

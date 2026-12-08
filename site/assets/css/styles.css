@@ -5180,6 +5180,32 @@ a.site-search-result.is-active {
   border-color: rgba(173, 193, 223, 0.16);
 }
 
+/* Timeline spine: draws itself in as the user scrolls (animate.js) */
+.timeline.has-spine {
+  position: relative;
+  --timeline-progress: 0;
+}
+
+.timeline.has-spine::before {
+  content: '';
+  position: absolute;
+  left: 51px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--accent-solid), rgba(84, 137, 205, 0.25));
+  transform: scaleY(var(--timeline-progress));
+  transform-origin: top;
+  pointer-events: none;
+}
+
+@media (max-width: 768px) {
+  .timeline.has-spine::before {
+    left: 41px;
+  }
+}
+
 /* ============================================
    2026 Modernization — approved 2026-07-05
    ============================================ */
