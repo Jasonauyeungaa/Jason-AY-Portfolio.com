@@ -1061,7 +1061,6 @@
     if (typeof query === 'string') input.value = query;
     isOpen = true;
     document.body.classList.add('search-open');
-    document.querySelectorAll('.lang-dropdown').forEach((dropdown) => dropdown.classList.remove('show'));
     backdrop.setAttribute('aria-hidden', 'false');
     modal.setAttribute('aria-hidden', 'false');
     backdrop.classList.add('active');

@@ -144,6 +144,53 @@
   // ---- Apply stored prefs before first paint ----
   const storedPrefs = JPStore.get('prefs', {}) || {};
 
+  const compactDisplay = matchMedia('(pointer: coarse), (max-width: 820px)');
+  const solidDisplay = matchMedia('(prefers-reduced-transparency: reduce), (forced-colors: active), (prefers-contrast: more)');
+  const constrained = navigator.connection?.saveData || navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2;
+  let slowFrames = false;
+  function quality() {
+    if (constrained) return 'low';
+    const compact = compactDisplay.matches || navigator.deviceMemory <= 4 || navigator.hardwareConcurrency <= 4;
+    if (slowFrames) return compact ? 'low' : 'balanced';
+    return compact ? 'balanced' : 'full';
+  }
+  runtimePrefs.applyMaterial = (choice, level, visitFocus) => {
+    const colors = { engineering: 'ocean', operations: 'jade', startup: 'amber' };
+    if (visitFocus === undefined) {
+      try { visitFocus = JSON.parse(sessionStorage.getItem('jase:visit-v1'))?.focus; } catch { /* Optional storage. */ }
+    }
+    root.dataset.quality = quality();
+    root.dataset.accentChoice = ['ocean', 'jade', 'amber'].includes(choice) ? choice : 'auto';
+    root.dataset.accent = root.dataset.accentChoice === 'auto' ? colors[visitFocus] || 'ocean' : choice;
+    root.dataset.glassChoice = ['off', 'medium', 'high'].includes(level) ? level : 'auto';
+    const automatic = { low: 'off', balanced: 'medium', full: 'high' }[root.dataset.quality];
+    root.dataset.glass = solidDisplay.matches ? 'off' : root.dataset.glassChoice === 'auto' ? automatic : level;
+    window.dispatchEvent(new Event('site:materialchange'));
+  };
+  runtimePrefs.applyMaterial(storedPrefs.accent, storedPrefs.glass);
+  const adjust = () => runtimePrefs.applyMaterial(root.dataset.accentChoice, root.dataset.glassChoice);
+  compactDisplay.addEventListener('change', adjust);
+  solidDisplay.addEventListener('change', adjust);
+  window.addEventListener('site:localdataclear', () => {
+    try { sessionStorage.removeItem('jase:visit-v1'); } catch { /* Optional storage. */ }
+    runtimePrefs.applyMaterial('auto', 'auto', '');
+  });
+  // Sample a short stretch of the actual scene, ignoring background tabs and resume gaps.
+  window.addEventListener('load', () => {
+    if (!['home','jarvis-lab'].includes(document.body.dataset.page) || constrained ||
+        matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let previous = 0, frames = 0, late = 0;
+    function sample(now) {
+      if (document.hidden) return;
+      const interval = now - previous;
+      if (previous && interval < 500) { frames++; if (interval > 42) late++; }
+      previous = now;
+      if (frames < 45) requestAnimationFrame(sample);
+      else if (late > 22) { slowFrames = true; adjust(); }
+    }
+    setTimeout(() => requestAnimationFrame(sample), 750);
+  }, { once: true });
+
   const language = supportedLanguages.has(storedPrefs.language)
     ? storedPrefs.language
     : (runtimePrefs.language || root.lang || 'en');
@@ -157,40 +204,29 @@
   runtimePrefs.theme = root.getAttribute('data-theme');
   runtimePrefs.botMode = supportedBotModes.has(storedPrefs.botMode) ? storedPrefs.botMode : 'instant';
 
-  // Keep the browser chrome and JASE controls in step with the saved site theme.
   const themeMeta = document.querySelector('meta[name="theme-color"]');
-  function syncTheme() {
-    const light = root.dataset.theme === 'light';
-    if (themeMeta) themeMeta.content = light ? '#ffffff' : '#000000';
-    const button = document.getElementById('jaseTheme');
-    if (!button) return;
-    const labels = {
-      en: ['Switch to light mode', 'Switch to dark mode'],
-      'zh-TW': ['切換到淺色模式', '切換到深色模式'],
-      'zh-CN': ['切换到浅色模式', '切换到深色模式'],
-      es: ['Activar modo claro', 'Activar modo oscuro']
-    };
-    button.setAttribute('aria-label', (labels[root.lang] || labels.en)[Number(light)]);
-  }
-  syncTheme();
-  new MutationObserver(syncTheme).observe(root, { attributes: true, attributeFilter: ['data-theme', 'lang'] });
-  document.addEventListener('DOMContentLoaded', () => {
+  const syncTheme = () => {
+    if (themeMeta) themeMeta.content = root.dataset.theme === 'light' ? '#ffffff' : '#000000';
+  };
+  runtimePrefs.setTheme = next => {
+    if (!supportedThemes.has(next)) return;
+    runtimePrefs.theme = root.dataset.theme = next;
+    JPStore.set('prefs', { ...JPStore.get('prefs', {}), theme: next });
     syncTheme();
-    document.getElementById('jaseTheme')?.addEventListener('click', () => {
-      const next = root.dataset.theme === 'light' ? 'dark' : 'light';
-      runtimePrefs.theme = root.dataset.theme = next;
-      JPStore.set('prefs', { ...JPStore.get('prefs', {}), theme: next });
-    });
-  }, { once: true });
+  };
+  runtimePrefs.toggleTheme = () => runtimePrefs.setTheme(root.dataset.theme === 'light' ? 'dark' : 'light');
+  syncTheme();
+
+  const navigation = performance.getEntriesByType('navigation')[0];
+  runtimePrefs.animatePageArrival = !navigation || navigation.type === 'navigate';
 
   // Hold the first paint until the page has classified its public content.
-  if (!matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches && !navigator.connection?.saveData) {
+  if (runtimePrefs.animatePageArrival && !location.hash && !matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches && !navigator.connection?.saveData) {
     root.dataset.assembling = '';
     setTimeout(() => { delete root.dataset.assembling; }, 2500);
   }
 
   // Keep a first-visit cover only while the initial page is being prepared.
-  const navigation = performance.getEntriesByType('navigation')[0];
   if (!document.currentScript?.hasAttribute('data-site-loader') || location.hash || (navigation && navigation.type !== 'navigate')) return;
 
   root.dataset.siteLoading = '';

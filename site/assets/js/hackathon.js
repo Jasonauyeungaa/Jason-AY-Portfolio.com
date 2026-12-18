@@ -15,12 +15,12 @@
     video.src = videoPath;
     video.poster = videoContainer.dataset.demoPoster;
     video.controls = true;
-    video.preload = 'metadata';
+    video.preload = 'none';
     video.playsInline = true;
 
     video.addEventListener('error', () => {
       videoContainer.innerHTML = '<p class="video-fallback">Demo video unavailable.</p>';
-    });
+    }, { once: true });
 
     videoContainer.innerHTML = '';
     videoContainer.appendChild(video);

@@ -112,56 +112,35 @@
 }
 
 .policy-map-container {
-  position: relative;
-  width: 100%;
-  min-height: 280px;
+  padding: clamp(.65rem, 1.6vw, 1.2rem);
+  border: 1px solid var(--border);
   border-radius: 12px;
-  overflow: hidden;
-  background: #f5f5f0;
-}
-
-.policy-map-container.has-map {
-  height: 420px;
-}
-
-.policy-map-message {
-  margin: 0;
-  padding: 60px 20px;
-  text-align: center;
-  opacity: 0.7;
-}
-
-[data-theme="dark"] .policy-map-container {
   background: var(--surface-bg);
 }
-
-.policy-map-loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 280px;
-  color: var(--text-secondary);
-  font-size: 0.95rem;
+.policy-world {
+  display: block;
+  width: 100%;
+  aspect-ratio: 20 / 9;
+  background: color-mix(in srgb, var(--surface-bg) 91%, #526e91);
 }
-
-.policy-map-total {
-  position: absolute;
-  bottom: 8px;
-  right: 12px;
-  background: rgba(255,255,255,.88);
-  padding: 4px 12px;
+.policy-world-dot { fill: #ffc771; stroke: #192d44; stroke-width: 2; fill-opacity: .78; }
+.policy-world-dot.is-selected { fill: #9de1ff; fill-opacity: 1; stroke: #23475e; }
+.policy-map-summary { margin: .7rem 0; color: var(--text-primary); font-weight: 650; }
+.policy-map-cities { display: flex; flex-wrap: wrap; gap: .25rem .65rem; list-style: none; margin: 0; padding: 0; }
+.policy-map-cities button, .policy-map-reset {
+  min-height: 44px;
+  padding: .3rem .6rem;
+  border: 1px solid var(--border);
+  background: transparent;
   border-radius: 6px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: #333;
-  z-index: 1000;
-  pointer-events: none;
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
 }
-
-[data-theme="dark"] .policy-map-total {
-  background: var(--surface-bg);
-  color: #ccc;
-}
+.policy-map-cities button[aria-pressed=true] { background: var(--accent-soft); border-color: currentColor; }
+.policy-map-reset { margin-top: .55rem; }
+.policy-map-reset:disabled { opacity: .58; cursor: default; }
+.policy-map-loading { padding: 1rem; color: var(--text-secondary); }
 
 .policy-map-note {
   font-size: 0.82rem;
@@ -170,17 +149,9 @@
   font-style: italic;
 }
 
-/* Fix Leaflet z-index issues with side menu */
-.leaflet-container {
-  z-index: 0;
-}
-
 @media (max-width: 768px) {
   .policy-grid { grid-template-columns: 1fr; gap: 1rem; }
   .policy-card--wide { grid-column: auto; }
-  .policy-map-container {
-    min-height: 240px;
-  }
 
   .policy-hero {
     padding-top: 1.5rem;

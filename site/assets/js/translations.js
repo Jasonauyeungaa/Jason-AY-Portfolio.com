@@ -314,6 +314,11 @@ const translations = {
         
         // Projects Section
         'proj.title': 'Featured Projects',
+        'proj.awsResult': 'Team Grand Prize · 130+ teams',
+        'proj.hkResult': 'Selected · January 2027 intake',
+        'proj.more': 'Project details',
+        'proj.public': 'Public projects',
+        'proj.university': 'HKUST projects',
         'proj.haeco.badge': "Team Grand Prize",
         'proj.haeco.title': 'HAECO Bay Management System',
         'proj.haeco.programme': 'AWS AI Hackathon Hong Kong 2025',
@@ -574,14 +579,14 @@ const translations = {
         'policy.independence.title': 'Personal Views and Independence',
         'policy.independence.body': '<p>Unless explicitly stated otherwise, the content on this website reflects my personal work, learning, and experience. It does not represent the official views, policies, or positions of any employer, institution, client, competition organizer, or affiliated organization.</p>',
         'policy.chatbot.title': 'About JASE Dot and JASE',
-        'policy.chatbot.body': '<p>JASE Dot is the question-and-answer assistant; JASE is the interactive story guide. Both use a curated portfolio knowledge base and deterministic retrieval rules in your browser. For comparisons, explanations, recommendations or unanswered questions, Detailed mode may send the current question, language and page to Cloudflare Workers AI. The request excludes chat history and contact forms.</p><p>On suitable devices, optional Alive Mode can improve the wording of already verified answers. Only after you approve it, the browser downloads the pinned model files from the model provider, caches them and processes questions on the device. The provider receives the ordinary file request, but not your questions or answers.</p><p>Assistant answers may still be incomplete or wrong; JASE evidence cards remain controlled by verified portfolio data. For formal details, use the latest CV or contact Jason directly.</p>',
+        'policy.chatbot.body': '<p>JASE Dot is the question-and-answer assistant; JASE is the interactive story guide. Both use a curated portfolio knowledge base and deterministic retrieval rules in your browser. When cloud assistance is available, Detailed mode may send the current question, language and page to Cloudflare Workers AI to find relevant portfolio evidence. The request excludes chat history and contact forms.</p><p>On suitable devices, optional Alive Mode can improve the wording of already verified answers. Only after you approve it, the browser downloads the pinned model files from the model provider, caches them and processes questions on the device. The provider receives the ordinary file request, but not your questions or answers.</p><p>Assistant answers may still be incomplete or wrong; JASE evidence cards remain controlled by verified portfolio data. For formal details, use the latest CV or contact Jason directly.</p>',
         'policy.thirdparty.title': 'Third-Party Names and Materials',
         'policy.thirdparty.body': '<p>Company names, logos, trademarks, event names, and external references are included for identification, context, or attribution only. All trademarks and brand assets remain the property of their respective owners, and their appearance does not imply endorsement.</p>',
         'policy.advice.title': 'No Professional Reliance',
         'policy.advice.body': '<p>Nothing on this website should be interpreted as professional advice, official documentation, or a binding representation of capability, availability, or future engagement. This website is a portfolio summary and not a contractual or certified record.</p>',
         'policy.data.title': 'Data Storage & Your Privacy',
         'policy.data.dotReading': "JASE Dot uses the last portfolio page or section you read in this tab to suggest a next question. The hint stays in this tab for up to 30 minutes. Use “Reading suggestions” in the chat to turn it off and clear the hint.",
-        'policy.data.body': '<p>This site stores preferences, optional chat history, and recent search terms in your browser under the <code>jp:</code> prefix.</p><p>For anonymous site measurement, it sends the page, referrer domain, screen category, approximate country and city, and page duration to Google Apps Script. A random per-page visit ID joins the start and duration records. The analytics sheet does not store names, email addresses, IP addresses, cookies, advertising identifiers, or browser fingerprints, and its rows are scheduled for deletion after 30 days.</p><p>If you submit the contact form, the selected purpose and details you provide are stored in a private Google Sheet so Jason can reply. Cloudflare Turnstile may process a short-lived anti-spam challenge. A one-time ipwho.is lookup supplies approximate country and city; that service receives the request, but this site does not send the returned IP address to Google Apps Script or store it.</p><p>Optional Alive Mode can cache about 570 MB for Qwen3 0.6B q4f16, plus supporting files. Nothing is downloaded automatically. The model files are served by this portfolio; jsDelivr only serves the Transformers.js runtime library, while JASE questions and answers remain on the device. You can turn Alive Mode off or remove its cache from its panel.</p><p>You can remove local data at any time using “Clear My Data” in the footer.</p><p>Contact forms ask Google Apps Script to store the message, reply address and details you provide in a private Google Sheet. The default retention for regular contact records is 180 days. When enabled, Cloudflare Turnstile verifies an anti-spam challenge. To display the visitor map, the site groups visits using approximate city coordinates. Browser diagnostics record the page name and type of error.</p>',
+        'policy.data.body': '<p>This site stores your language, theme, accent colour, glass settings, optional chat history and recent searches in your browser. Your guided route is kept for the current tab.</p><p>For anonymous site measurement, it sends the page, referrer domain, screen category, approximate country and city, and approximate time the page was visible to Google Apps Script. A random per-page visit ID joins the start and duration records. The analytics sheet does not store names, email addresses, IP addresses, cookies, advertising identifiers, or browser fingerprints, and its rows are scheduled for deletion after 30 days.</p><p>If you submit the contact form, the selected purpose and details you provide are stored in a private Google Sheet so Jason can reply. Cloudflare Turnstile may process a short-lived anti-spam challenge. A one-time ipwho.is lookup supplies approximate country and city; that service receives the request, but this site does not send the returned IP address to Google Apps Script or store it.</p><p>Optional Alive Mode can cache about 570 MB for Qwen3 0.6B q4f16, plus supporting files. Nothing is downloaded automatically. On the public portfolio, the model files come from Hugging Face and the Transformers.js runtime comes from jsDelivr. Alive Mode processes JASE questions and answers on the device. You can turn Alive Mode off or remove its cache from its panel.</p><p>You can remove local data at any time using “Clear My Data” in the footer.</p><p>Contact forms ask Google Apps Script to store the message, reply address and details you provide in a private Google Sheet. The default retention for regular contact records is 180 days. When enabled, Cloudflare Turnstile verifies an anti-spam challenge. To display the visitor map, the site groups visits using approximate city coordinates. Browser diagnostics record the page name and type of error.</p>',
         'policy.contact.title': 'Corrections and Contact',
         'policy.contact.body': '<p>If you notice an error, require clarification, or need the most current formal version of my information, please contact me directly. Updated materials or my latest CV can be provided when appropriate.</p>',
         'policy.map.title': 'Visitor Map (Past 30 Days)',
@@ -1001,7 +1006,7 @@ const translations = {
         'jb.mode.detailed': 'Detailed',
         'jb.mode.instantHelp': 'The main answer and its source',
         'jb.mode.detailedHelp': 'Extra methods, results and sources',
-        'jb.subtitle': "Find a project, open Jason’s CV, or ask about his work.",
+        'jb.subtitle': "I’m JASE. Ask me about a project or let me open Jason’s CV.",
         'jb.inputPlaceholder': 'Ask about Jason…',
         'jb.back': 'Portfolio',
         'jb.history.close': 'Close chats',
@@ -1339,6 +1344,11 @@ const translations = {
         
         // Projects Section
         'proj.title': '精選項目',
+        'proj.awsResult': '團隊大獎 · 逾 130 隊參賽',
+        'proj.hkResult': '入選計劃 · 2027 年 1 月開始',
+        'proj.more': '項目詳情',
+        'proj.public': '公開項目',
+        'proj.university': '科大項目',
         'proj.haeco.badge': "團隊總冠軍",
         'proj.haeco.title': '港機工程機位管理系統',
         'proj.haeco.programme': 'AWS AI Hackathon 香港 2025',
@@ -1599,14 +1609,14 @@ const translations = {
         'policy.independence.title': '個人觀點與獨立性',
         'policy.independence.body': '<p>除非另有明確說明，本站內容均反映我的個人工作、學習及經驗，並不代表任何僱主、院校、客戶、比賽主辦方或相關機構的官方觀點、政策或立場。</p>',
         'policy.chatbot.title': '關於 JASE Dot 同 JASE',
-        'policy.chatbot.body': '<p>JASE Dot 係問答助手；JASE 係互動故事導覽。兩者都會喺你嘅瀏覽器使用經整理嘅作品集知識庫同固定檢索規則。查詢比較、解釋、推薦或網站答唔到嘅問題時，詳細模式可能會將當次問題、語言同頁面傳送畀 Cloudflare Workers AI。請求唔包括聊天記錄同聯絡表格。</p><p>合適裝置可以選擇 Alive Mode，改善已核實答案嘅語氣。只有你確認之後，瀏覽器先會由模型供應者下載已鎖定版本嘅檔案、快取並喺裝置上處理問題。供應者會收到一般檔案下載請求，但唔會收到你嘅問題或答案。</p><p>助手回覆仍可能不完整或錯誤；JASE 資料卡只會由作品集已核實資料控制。正式資料請以最新履歷或 Jason 直接確認為準。</p>',
+        'policy.chatbot.body': '<p>JASE Dot 係問答助手；JASE 係互動故事導覽。兩者都會喺你嘅瀏覽器使用經整理嘅作品集知識庫同固定檢索規則。雲端輔助可用時，詳細模式可能將當次問題、語言同頁面傳送畀 Cloudflare Workers AI，以配對相關作品。請求唔包括聊天記錄同聯絡表格。</p><p>合適裝置可以選擇 Alive Mode，改善已核實答案嘅語氣。只有你確認之後，瀏覽器先會由模型供應者下載已鎖定版本嘅檔案、快取並喺裝置上處理問題。供應者會收到一般檔案下載請求，但唔會收到你嘅問題或答案。</p><p>助手回覆仍可能不完整或錯誤；JASE 資料卡只會由作品集已核實資料控制。正式資料請以最新履歷或 Jason 直接確認為準。</p>',
         'policy.thirdparty.title': '第三方名稱與資料',
         'policy.thirdparty.body': '<p>公司名稱、標誌、商標、活動名稱及外部參考資料僅作識別、背景說明或出處標註之用。所有商標及品牌素材均屬其各自擁有人所有，其出現並不表示任何形式的認可或背書。</p>',
         'policy.advice.title': '不構成專業依賴',
         'policy.advice.body': '<p>本站任何內容均不應被詮釋為專業意見、官方文件，或對能力、可用性或未來合作作出具約束力的陳述。本網站屬作品集摘要，並非合約性或經認證的紀錄。</p>',
         'policy.data.title': '資料儲存與私隱',
         'policy.data.dotReading': "JASE Dot 會按你喺呢個分頁最近睇過嘅作品集頁面或段落建議下一條問題。呢個線索只會暫存喺分頁，最多 30 分鐘。你可以喺對話入面關閉「閱讀建議」，同時清除呢個線索。",
-        'policy.data.body': '<p>本網站會在你的瀏覽器中，以 <code>jp:</code> 前綴儲存偏好設定、可選的聊天記錄及最近搜尋字詞。</p><p>為了解匿名使用情況，網站會把頁面、來源網域、螢幕類別、約略國家／城市及停留時間傳送至 Google Apps Script。隨機的單頁瀏覽編號只用來合併開始及停留時間記錄。分析表不儲存姓名、電郵、IP 地址、Cookie、廣告識別碼或瀏覽器指紋，資料會由排程在 30 天後刪除。</p><p>如提交聯絡表單，你選擇的目的及所填資料會存入私人 Google Sheet，供 Jason 查看及回覆。Cloudflare Turnstile 可能處理短暫的防垃圾訊息驗證；ipwho.is 的一次性查詢提供約略國家及城市，該服務會接收網絡請求，但本網站不會把返回的 IP 地址傳送至 Google Apps Script 或儲存。</p><p>可選 Alive Mode 會快取約 570 MB 嘅 Qwen3 0.6B q4f16，另加支援檔案，絕不會自動下載。模型檔案由作品集本身提供；只有 Transformers.js 執行程式庫會由 jsDelivr 載入；JASE 問題與答案仍留喺裝置。你可以關閉 Alive Mode 或喺面板移除快取。</p><p>你可隨時用頁尾的「清除我的資料」移除本地資料。</p><p>聯絡表格經 Google Apps Script 將訊息、回覆電郵同你提供嘅資料記錄喺私人 Google 試算表。一般聯絡記錄預設保留 180 日。啟用時，Cloudflare Turnstile 會核對防垃圾訊息驗證。訪客地圖按約略城市座標合計瀏覽次數。瀏覽器診斷只記錄頁面名稱同錯誤類別。</p>',
+        'policy.data.body': '<p>網站會喺你嘅瀏覽器儲存語言、主題、重點色、玻璃設定、可選嘅聊天記錄同最近搜尋。你揀嘅參觀路線會保留喺目前分頁。</p><p>為了解匿名使用情況，網站會把頁面、來源網域、螢幕類別、約略國家／城市同頁面可見嘅大約時間傳送至 Google Apps Script。隨機的單頁瀏覽編號只用來合併開始及停留時間記錄。分析表不儲存姓名、電郵、IP 地址、Cookie、廣告識別碼或瀏覽器指紋，資料會由排程在 30 天後刪除。</p><p>如提交聯絡表單，你選擇的目的及所填資料會存入私人 Google Sheet，供 Jason 查看及回覆。Cloudflare Turnstile 可能處理短暫的防垃圾訊息驗證；ipwho.is 的一次性查詢提供約略國家及城市，該服務會接收網絡請求，但本網站不會把返回的 IP 地址傳送至 Google Apps Script 或儲存。</p><p>可選 Alive Mode 會快取約 570 MB 嘅 Qwen3 0.6B q4f16，另加支援檔案，絕不會自動下載。正式作品集嘅模型檔案由 Hugging Face 提供，Transformers.js 執行程式庫由 jsDelivr 載入。Alive Mode 喺你部裝置處理 JASE 嘅問題同答案。你可以關閉 Alive Mode 或喺面板移除快取。</p><p>你可隨時用頁尾的「清除我的資料」移除本地資料。</p><p>聯絡表格經 Google Apps Script 將訊息、回覆電郵同你提供嘅資料記錄喺私人 Google 試算表。一般聯絡記錄預設保留 180 日。啟用時，Cloudflare Turnstile 會核對防垃圾訊息驗證。訪客地圖按約略城市座標合計瀏覽次數。瀏覽器診斷只記錄頁面名稱同錯誤類別。</p>',
         'policy.contact.title': '更正與聯絡',
         'policy.contact.body': '<p>如你發現錯誤、需要進一步澄清，或需要我最新及正式版本的資料，歡迎直接聯絡我。我可按情況提供更新資料或最新履歷。</p>',
         'policy.map.title': '訪客地圖（過去30天）',
@@ -2023,7 +2033,7 @@ const translations = {
         'jb.mode.detailed': '詳細',
         'jb.mode.instantHelp': '重點答案同來源',
         'jb.mode.detailedHelp': '補充做法、結果同相關資料',
-        'jb.subtitle': "搵案例、開履歷，或者問 Jason 做過嘅項目。",
+        'jb.subtitle': "我係 JASE。想了解邊個項目，定係想我幫你開 Jason 嘅履歷？",
         'jb.inputPlaceholder': '問 Jason 嘅作品…',
         'jb.back': '作品集',
         'jb.history.close': '關閉對話記錄',
@@ -2361,6 +2371,11 @@ const translations = {
         
         // Projects Section
         'proj.title': '精选项目',
+        'proj.awsResult': '团队大奖 · 超过 130 队参赛',
+        'proj.hkResult': '入选计划 · 2027 年 1 月开始',
+        'proj.more': '项目详情',
+        'proj.public': '公开项目',
+        'proj.university': '科大项目',
         'proj.haeco.badge': "团队总冠军",
         'proj.haeco.title': '港机工程机位管理系统',
         'proj.haeco.programme': 'AWS AI Hackathon 香港 2025',
@@ -2621,14 +2636,14 @@ const translations = {
         'policy.independence.title': '个人观点与独立性',
         'policy.independence.body': '<p>除非另有明确说明，本站内容均反映我的个人工作、学习及经验，并不代表任何雇主、院校、客户、比赛主办方或相关机构的官方观点、政策或立场。</p>',
         'policy.chatbot.title': '关于 JASE Dot 和 JASE',
-        'policy.chatbot.body': '<p>JASE Dot 是问答助手；JASE 是互动故事导览。两者都在浏览器中使用整理过的作品集知识库和固定检索规则。比较、解释、推荐或网站无法回答时，详细模式可能会将当前问题、语言和页面发送给 Cloudflare Workers AI。请求不包含聊天记录和联系表格。</p><p>合适设备可以选择 Alive Mode，改善已核实答案的表达。只有你确认后，浏览器才会从模型供应商下载已锁定版本的文件、缓存并在设备上处理问题。供应商会收到普通文件下载请求，但不会收到你的问题或答案。</p><p>助手回复仍可能不完整或错误；JASE 信息卡只由作品集已核实资料控制。正式资料请以最新简历或 Jason 直接确认为准。</p>',
+        'policy.chatbot.body': '<p>JASE Dot 是问答助手；JASE 是互动故事导览。两者都在浏览器中使用整理过的作品集知识库和固定检索规则。云端辅助可用时，详细模式可能将当前问题、语言和页面发送给 Cloudflare Workers AI，以匹配相关作品。请求不包含聊天记录和联系表格。</p><p>合适设备可以选择 Alive Mode，改善已核实答案的表达。只有你确认后，浏览器才会从模型供应商下载已锁定版本的文件、缓存并在设备上处理问题。供应商会收到普通文件下载请求，但不会收到你的问题或答案。</p><p>助手回复仍可能不完整或错误；JASE 信息卡只由作品集已核实资料控制。正式资料请以最新简历或 Jason 直接确认为准。</p>',
         'policy.thirdparty.title': '第三方名称与资料',
         'policy.thirdparty.body': '<p>公司名称、标志、商标、活动名称及外部参考资料仅作识别、背景说明或出处标注之用。所有商标及品牌素材均属于其各自拥有者，其出现并不表示任何形式的认可或背书。</p>',
         'policy.advice.title': '不构成专业依赖',
         'policy.advice.body': '<p>本站任何内容均不应被解释为专业意见、官方文件，或对能力、可用性或未来合作作出具约束力的陈述。本网站属作品集摘要，并非合同性或经认证的记录。</p>',
         'policy.data.title': '数据存储与隐私',
         'policy.data.dotReading': "JASE Dot 会根据你在此标签页最近读过的作品集页面或段落建议下一条问题。此线索只在当前标签页暂存，最长 30 分钟。你可以在对话中关闭“阅读建议”，同时清除此线索。",
-        'policy.data.body': '<p>本网站会在你的浏览器中，以 <code>jp:</code> 前缀存储偏好设置、可选聊天记录和最近搜索词。</p><p>为了了解匿名使用情况，网站会把页面、来源域名、屏幕类别、大致国家／城市和停留时间发送至 Google Apps Script。随机的单页浏览编号只用于合并开始及停留时间记录。分析表不存储姓名、邮箱、IP 地址、Cookie、广告标识符或浏览器指纹，数据会由定时任务在 30 天后删除。</p><p>如提交联系表单，你选择的目的及所填资料会存入私人 Google Sheet，供 Jason 查看及回复。Cloudflare Turnstile 可能处理短暂的反垃圾验证；ipwho.is 的一次性查询提供大致国家和城市，该服务会接收网络请求，但本网站不会把返回的 IP 地址发送至 Google Apps Script 或存储。</p><p>可选 Alive Mode 会缓存约 570 MB 的 Qwen3 0.6B q4f16，另加支持文件，而且不会自动下载。模型文件由本作品集提供；只有 Transformers.js 运行库从 jsDelivr 载入；JASE 问题与答案仍留在设备。你可以关闭 Alive Mode 或在面板移除缓存。</p><p>你可随时用页脚的“清除我的数据”移除本地数据。</p><p>联系表格通过 Google Apps Script 将消息、回复邮箱和你提供的资料记录在私有 Google 表格中。普通联系记录默认保留 180 天。启用时，Cloudflare Turnstile 会核验反垃圾挑战。访客地图按大致城市坐标汇总浏览量。浏览器诊断记录页面名称和错误类型。</p>',
+        'policy.data.body': '<p>网站会在浏览器中存储语言、主题、强调色、玻璃设置、可选聊天记录和最近搜索词。你选择的参观路线保留在当前标签页。</p><p>为了了解匿名使用情况，网站会把页面、来源域名、屏幕类别、大致国家／城市和页面可见的大致时长发送至 Google Apps Script。随机的单页浏览编号只用于合并开始及停留时间记录。分析表不存储姓名、邮箱、IP 地址、Cookie、广告标识符或浏览器指纹，数据会由定时任务在 30 天后删除。</p><p>如提交联系表单，你选择的目的及所填资料会存入私人 Google Sheet，供 Jason 查看及回复。Cloudflare Turnstile 可能处理短暂的反垃圾验证；ipwho.is 的一次性查询提供大致国家和城市，该服务会接收网络请求，但本网站不会把返回的 IP 地址发送至 Google Apps Script 或存储。</p><p>可选 Alive Mode 会缓存约 570 MB 的 Qwen3 0.6B q4f16，另加支持文件，而且不会自动下载。公开作品集的模型文件由 Hugging Face 提供，Transformers.js 运行库从 jsDelivr 加载。Alive Mode 在设备上处理 JASE 问题和答案。你可以关闭 Alive Mode 或在面板移除缓存。</p><p>你可随时用页脚的“清除我的数据”移除本地数据。</p><p>联系表格通过 Google Apps Script 将消息、回复邮箱和你提供的资料记录在私有 Google 表格中。普通联系记录默认保留 180 天。启用时，Cloudflare Turnstile 会核验反垃圾挑战。访客地图按大致城市坐标汇总浏览量。浏览器诊断记录页面名称和错误类型。</p>',
         'policy.contact.title': '更正与联络',
         'policy.contact.body': '<p>如果你发现错误、需要进一步澄清，或需要我最新及正式版本的资料，欢迎直接联系我。我可按情况提供更新资料或最新履历。</p>',
         'policy.map.title': '访客地图（过去30天）',
@@ -3045,7 +3060,7 @@ const translations = {
         'jb.mode.detailed': '详细',
         'jb.mode.instantHelp': '重点答案和来源',
         'jb.mode.detailedHelp': '补充方法、结果和参考资料',
-        'jb.subtitle': "找案例、打开简历，或了解 Jason 做过的项目。",
+        'jb.subtitle': "我是 JASE。想了解哪个项目，还是让我打开 Jason 的简历？",
         'jb.inputPlaceholder': '询问 Jason 的项目…',
         'jb.back': '作品集',
         'jb.history.close': '关闭对话记录',
@@ -3385,6 +3400,11 @@ const translations = {
         
         // Projects Section
         'proj.title': 'Proyectos Destacados',
+        'proj.awsResult': 'Gran Premio por equipos · Más de 130 equipos',
+        'proj.hkResult': 'Selección para enero de 2027',
+        'proj.more': 'Detalles del proyecto',
+        'proj.public': 'Públicos',
+        'proj.university': 'Universitarios · HKUST',
         'proj.haeco.badge': "Gran Premio de equipo",
         'proj.haeco.title': 'Sistema de gestión de bahías de HAECO',
         'proj.haeco.programme': 'AWS AI Hackathon Hong Kong 2025',
@@ -3645,14 +3665,14 @@ const translations = {
         'policy.independence.title': 'Opiniones personales e independencia',
         'policy.independence.body': '<p>Salvo que se indique expresamente lo contrario, el contenido de este sitio refleja mi trabajo, aprendizaje y experiencia personales. No representa las opiniones, políticas ni posturas oficiales de ningún empleador, institución, cliente, organizador de concursos u organización afiliada.</p>',
         'policy.chatbot.title': 'Acerca de JASE Dot y JASE',
-        'policy.chatbot.body': '<p>JASE Dot es el asistente de preguntas y respuestas; JASE es la guía narrativa interactiva. Ambos usan en el navegador una base de conocimiento verificada y reglas deterministas. Para comparar, explicar, recomendar o responder preguntas pendientes, el modo detallado puede enviar la pregunta actual, el idioma y la página a Cloudflare Workers AI. La solicitud excluye el historial y los formularios de contacto.</p><p>En dispositivos adecuados, Alive Mode puede mejorar el tono de respuestas ya verificadas. Solo tras tu aprobación, el navegador descarga del proveedor los archivos de una versión fijada del modelo, los guarda y procesa las preguntas en el dispositivo. El proveedor recibe la solicitud normal de descarga, pero no tus preguntas ni respuestas.</p><p>Las respuestas pueden ser incompletas o incorrectas; las tarjetas de JASE siguen controladas por datos verificados. Para información formal, consulta el CV más reciente o contacta con Jason.</p>',
+        'policy.chatbot.body': '<p>JASE Dot es el asistente de preguntas y respuestas; JASE es la guía narrativa interactiva. Ambos usan en el navegador una base de conocimiento verificada y reglas deterministas. Cuando la asistencia en la nube está disponible, el modo detallado puede enviar la pregunta actual, el idioma y la página a Cloudflare Workers AI para buscar ejemplos relevantes. La solicitud excluye el historial y los formularios de contacto.</p><p>En dispositivos adecuados, Alive Mode puede mejorar el tono de respuestas ya verificadas. Solo tras tu aprobación, el navegador descarga del proveedor los archivos de una versión fijada del modelo, los guarda y procesa las preguntas en el dispositivo. El proveedor recibe la solicitud normal de descarga, pero no tus preguntas ni respuestas.</p><p>Las respuestas pueden ser incompletas o incorrectas; las tarjetas de JASE siguen controladas por datos verificados. Para información formal, consulta el CV más reciente o contacta con Jason.</p>',
         'policy.thirdparty.title': 'Nombres y materiales de terceros',
         'policy.thirdparty.body': '<p>Los nombres de empresas, logotipos, marcas, nombres de eventos y referencias externas se incluyen solo con fines de identificación, contexto o atribución. Todas las marcas y activos de marca siguen siendo propiedad de sus respectivos titulares, y su aparición no implica respaldo.</p>',
         'policy.advice.title': 'Sin dependencia profesional',
         'policy.advice.body': '<p>Nada de este sitio web debe interpretarse como asesoramiento profesional, documentación oficial ni una representación vinculante de capacidad, disponibilidad o futura colaboración. Este sitio web es un resumen de portafolio y no un registro contractual ni certificado.</p>',
         'policy.data.title': 'Almacenamiento de Datos y Privacidad',
         'policy.data.dotReading': "JASE Dot sugiere una pregunta a partir de la última página o sección que leíste en esta pestaña. La pista se queda en la pestaña durante un máximo de 30 minutos. Desactiva “Sugerencias de lectura” en el chat para borrarla.",
-        'policy.data.body': '<p>Este sitio guarda en tu navegador las preferencias, el historial de chat opcional y búsquedas recientes bajo el prefijo <code>jp:</code>.</p><p>Para medir el uso de forma anónima, envía la página, el dominio de referencia, la categoría de pantalla, el país y ciudad aproximados y la duración a Google Apps Script. Un identificador aleatorio por página une el inicio y la duración. La hoja de análisis no guarda nombres, correos, direcciones IP, cookies, identificadores publicitarios ni huellas del navegador, y sus filas se eliminan de forma programada tras 30 días.</p><p>Si envías el formulario, el propósito elegido y los datos introducidos se guardan en una hoja privada de Google para que Jason pueda responder. Cloudflare Turnstile puede procesar un desafío antispam breve. Una consulta puntual a ipwho.is aporta el país y la ciudad aproximados; ese servicio recibe la solicitud, pero este sitio no envía la dirección IP devuelta a Google Apps Script ni la almacena.</p><p>Alive Mode puede guardar unos 570 MB para Qwen3 0.6B q4f16, además de archivos de soporte. Nada se descarga automáticamente. Los archivos del modelo se sirven desde este portafolio y solo la biblioteca Transformers.js se carga desde jsDelivr, mientras las preguntas y respuestas de JASE permanecen en el dispositivo. Puedes desactivar Alive Mode o borrar su caché desde el panel.</p><p>Puedes borrar los datos locales en cualquier momento con “Borrar mis datos” en el pie de página.</p><p>El formulario guarda el mensaje, la dirección de respuesta y los datos facilitados en una hoja privada de Google mediante Apps Script. Los mensajes ordinarios se conservan 180 días de forma predeterminada. Si se activa Turnstile, Cloudflare comprueba el reto antispam. El mapa agrupa las visitas por coordenadas aproximadas de ciudad. Los diagnósticos del navegador registran la página y el tipo de error.</p>',
+        'policy.data.body': '<p>Este sitio guarda en tu navegador el idioma, el tema, el color de acento, el ajuste de cristal, el historial de chat opcional y las búsquedas recientes. Tu recorrido se conserva en la pestaña actual.</p><p>Para medir el uso de forma anónima, envía la página, el dominio de referencia, la categoría de pantalla, el país y ciudad aproximados y el tiempo aproximado durante el que la página estuvo visible a Google Apps Script. Un identificador aleatorio por página une el inicio y la duración. La hoja de análisis no guarda nombres, correos, direcciones IP, cookies, identificadores publicitarios ni huellas del navegador, y sus filas se eliminan de forma programada tras 30 días.</p><p>Si envías el formulario, el propósito elegido y los datos introducidos se guardan en una hoja privada de Google para que Jason pueda responder. Cloudflare Turnstile puede procesar un desafío antispam breve. Una consulta puntual a ipwho.is aporta el país y la ciudad aproximados; ese servicio recibe la solicitud, pero este sitio no envía la dirección IP devuelta a Google Apps Script ni la almacena.</p><p>Alive Mode puede guardar unos 570 MB para Qwen3 0.6B q4f16, además de archivos de soporte. Nada se descarga automáticamente. En el portafolio público, los archivos del modelo provienen de Hugging Face y la biblioteca Transformers.js se carga desde jsDelivr. Alive Mode procesa las preguntas y respuestas de JASE en tu dispositivo. Puedes desactivar Alive Mode o borrar su caché desde el panel.</p><p>Puedes borrar los datos locales en cualquier momento con “Borrar mis datos” en el pie de página.</p><p>El formulario guarda el mensaje, la dirección de respuesta y los datos facilitados en una hoja privada de Google mediante Apps Script. Los mensajes ordinarios se conservan 180 días de forma predeterminada. Si se activa Turnstile, Cloudflare comprueba el reto antispam. El mapa agrupa las visitas por coordenadas aproximadas de ciudad. Los diagnósticos del navegador registran la página y el tipo de error.</p>',
         'policy.contact.title': 'Correcciones y contacto',
         'policy.contact.body': '<p>Si detectas un error, necesitas una aclaración o requieres la versión formal más reciente de mi información, puedes contactarme directamente. Puedo proporcionar materiales actualizados o mi CV más reciente cuando corresponda.</p>',
         'policy.map.title': 'Mapa de Visitantes (Últimos 30 Días)',
@@ -4070,7 +4090,7 @@ const translations = {
         'jb.mode.detailed': 'Detallado',
         'jb.mode.instantHelp': 'Respuesta principal y fuente',
         'jb.mode.detailedHelp': 'Métodos, resultados y fuentes adicionales',
-        'jb.subtitle': "Busca un proyecto, abre el CV de Jason o pregunta por su trabajo.",
+        'jb.subtitle': "Soy JASE. Pregúntame por un proyecto o pídeme que abra el CV de Jason.",
         'jb.inputPlaceholder': 'Pregunta sobre Jason…',
         'jb.back': 'Portafolio',
         'jb.history.close': 'Cerrar chats',
@@ -4108,17 +4128,7 @@ let currentLang = runtimePrefs.language || document.documentElement.lang || 'en'
 document.documentElement.lang = currentLang;
 runtimePrefs.language = currentLang;
 
-// Initialize language on page load
-document.addEventListener('DOMContentLoaded', () => {
-    setLanguage(currentLang);
-    
-    // Close dropdown when clicking outside
-    document.addEventListener('click', (e) => {
-        if (!e.target.closest('.lang-switcher')) {
-            document.querySelectorAll('.lang-dropdown').forEach(d => d.classList.remove('show'));
-        }
-    });
-});
+document.addEventListener('DOMContentLoaded', () => setLanguage(currentLang), { once: true });
 
 const pageTitles = {
     home: {
@@ -4159,32 +4169,12 @@ window.JasonI18n = {
     getCurrentLanguage: () => currentLang,
     translate: (key, lang = currentLang) => translations[lang]?.[key] || translations.en?.[key] || ''};
 
-// Toggle language dropdown
-function toggleLangDropdown() {
-    const dropdown = document.querySelector('.lang-dropdown');
-    if (!dropdown) return;
-
-    const shouldOpen = !dropdown.classList.contains('show');
-    document.querySelectorAll('.lang-dropdown').forEach(d => d.classList.remove('show'));
-    if (shouldOpen) {
-        dropdown.classList.add('show');
-    }
-}
-
 // Set language function
 function setLanguage(lang) {
     currentLang = lang;
     runtimePrefs.language = lang;
     document.documentElement.lang = lang;
     persistPrefs({ language: lang });
-    
-    // Update active button
-    document.querySelectorAll('.lang-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.lang === lang);
-    });
-    
-    // Close dropdown
-    document.querySelectorAll('.lang-dropdown').forEach(d => d.classList.remove('show'));
     
     // Apply translations
     applyTranslations();
