@@ -165,6 +165,9 @@
     // Seconds per automatic shape, including the gather and release.
     const period = 6.5;
     const gather = 1.35, releaseTime = 1.15;
+    // Let the original currents form on entry and flow freely between shapes.
+    const opening = 6.5, orbRest = 4;
+    const span = orbRest + period;
     const sequence = [
       ['JASE',0], ['flight',1], ['AWS',4], ['knot',2], ['C4T',3],
       ['JASON',0], ['HAECO',1], ['eclipse',4], ['SF',2], ['spiral',3]
@@ -216,10 +219,14 @@
       energy *= Math.exp(-dt * (held ? .025 : .105));
       if (response && t - response.at > response.duration) { response = null; cycle = 0; }
       if (!held && !response) cycle += dt;
-      const [shape, topic] = response?.shape || sequence[Math.max(0,Math.floor(cycle / period)) % sequence.length];
+      // The first rest gets extra time for the initial inflow.
+      const elapsed = Math.max(0, cycle - (opening - orbRest));
+      const index = Math.floor(elapsed / span) % sequence.length;
+      const step = elapsed % span - orbRest;
+      const [target, topic] = response?.shape || sequence[index];
+      const shape = !response && step < 0 ? 'orb' : target;
       describe(topic);
       if (canvas.dataset.shape !== shape) canvas.dataset.shape = shape;
-      const step = cycle % period;
       const travel = (t-transitionAt) / (response?.firstChoice ? 1.18 : .82);
       const blend = response ? smooth((response.duration-t+response.at)/(response.firstChoice ? releaseTime : .48))
         : smooth(step / gather) * smooth((period - step) / releaseTime);
