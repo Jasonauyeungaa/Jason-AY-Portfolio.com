@@ -2596,7 +2596,14 @@ const findIntent = (query) => {
 };
 
 const handleRuleInterrupt = async (question, { allowRemote = false } = {}) => {
-  const response = getBasicAssistantResponse(question);
+  let response = getBasicAssistantResponse(question);
+  const fallback = window.JasonAiFallback;
+  const safe = !response.unsupported && !window.JasonAssistantEngine?.isContactIntent?.(question) && !window.JasonAssistantEngine?.containsPrivateChatText?.(question);
+  const plan = safe && fallback?.recommend?.(question, state.language, basicAssistant.engine);
+  if (plan) response = {
+    answer: plan.text, sources: plan.actions, topic: plan.topic, verified: true,
+    target: detailChapters[plan.detail] || topicChapters[plan.topic] || null
+  };
   const { target } = response;
   clearStoryTimer();
   cancelSpeech();
@@ -2610,9 +2617,8 @@ const handleRuleInterrupt = async (question, { allowRemote = false } = {}) => {
   if (token !== state.nodeToken) return;
 
   let answer = response.answer;
-  let assisted = false;
-  const fallback = window.JasonAiFallback;
-  if (allowRemote && response.unhandled && fallback?.enabled) {
+  if (!plan && safe && allowRemote && fallback?.canRequest?.("detailed") &&
+      (response.unhandled || fallback.wantsExplanation?.(question))) {
     setOrbState('thinking');
     orb.setSpeaking(false);
     let reply;
@@ -2625,11 +2631,11 @@ const handleRuleInterrupt = async (question, { allowRemote = false } = {}) => {
     if (reply) {
       answer = ui('aiAssistedReply') + ' ' + reply.text;
       setQuestionEvidence({ sources: reply.sources.map(source => ({ text: source.label, link: source.href })) });
-      assisted = true;
+      response = { ...response, topic: reply.topic, unhandled: false };
     }
   }
   await typeCaption(answer, token, 'human', { immediate: true });
-  if (token !== state.nodeToken || assisted || response.unhandled || response.unsupported) return;
+  if (token !== state.nodeToken || response.unhandled || response.unsupported) return;
   basicAssistant.lastUserQuery = question;
   basicAssistant.lastTopic = response.topic || '';
   saveSharedJaseExchange(question, answer);
@@ -2999,8 +3005,7 @@ const handleInterrupt = async (query) => {
     handleAliveInterrupt(normalized);
     return;
   }
-  const detailed = window.JasonRuntimePrefs?.botMode === 'detailed'
-    && basicAssistant.engine?.answerMode(normalized, 'short') === 'detailed';
+  const detailed = window.JasonRuntimePrefs?.botMode === 'detailed';
   await handleRuleInterrupt(normalized, { allowRemote: detailed });
 };
 

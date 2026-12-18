@@ -2435,10 +2435,15 @@ class JasonAssistant {
     const dot = window.JasonDot;
     const guided = window.JasonDotGuide?.purpose(responseMessage, lang);
     if (guided) this.dotConversation?.offerResults([]);
-    const command = guided || this.dotConversation?.respond(responseMessage, lang, {
+    let command = guided || this.dotConversation?.respond(responseMessage, lang, {
       messageCount: this.messageCount + 1,
       createdAt: this.conversationStart
     });
+    // Let the local guide handle a goal when keyword search returned no links.
+    if (command?.results?.length === 0 && window.JasonAiFallback?.recommend?.(responseMessage, lang, this.engine)) {
+      this.dotConversation.waiting = '';
+      command = null;
+    }
     if (command?.newChat) {
       this.resetFloatChat();
       input.focus();
@@ -2473,7 +2478,8 @@ class JasonAssistant {
       let response;
       let progressTimer;
       try {
-        const prepared = command || turn?.reply;
+        const fallback = window.JasonAiFallback;
+        const prepared = command || turn?.reply || (!privateTurn && !turn?.followUp && fallback?.recommend?.(responseMessage, lang, this.engine));
         response = prepared || this.generateResponse(lookup, contextSectionId || null, this.engine, { lang, mode });
         if (command?.effect) {
           if (command.effect.type === 'navigate' && window.location.pathname.endsWith('/' + command.effect.href.split('#')[0])) this.closeChat();
@@ -2483,17 +2489,18 @@ class JasonAssistant {
             if (form) response.actions = [{ text: dot.copy(lang).contactPrompt, link: 'index.html#contact' }];
           }
         }
-        const fallback = window.JasonAiFallback;
-        if (!prepared && response.unanswered && !privateTurn && !turn?.followUp) {
+        const explain = fallback?.canRequest?.(selectedMode) && fallback.wantsExplanation(responseMessage);
+        if (!prepared && (response.unanswered || explain) && !privateTurn && !turn?.followUp) {
           progressTimer = window.setTimeout(() => {
             if (epoch === this.chatEpoch) this.showTyping();
           }, 180);
-          const guidedReply = await guide?.intentReply(responseMessage, lang);
+          const guidedReply = !explain && await guide?.intentReply(responseMessage, lang);
           if (guidedReply) response = guidedReply;
-          else if (epoch === this.chatEpoch && selectedMode === 'detailed' && mode === 'detailed' && fallback?.enabled) {
+          else if (epoch === this.chatEpoch && fallback?.canRequest?.(selectedMode)) {
             const page = { home: 'index', sf: 'sf-supply-chain' }[this.page] || this.page;
             const answer = await fallback.answer(responseMessage, { lang, page });
             if (answer) response = {
+              topic: answer.topic, verified: true,
               text: '**' + fallback.text(lang).label + '**\n\n' + answer.text,
               actions: answer.sources.map(source => ({ text: source.label, link: source.href })),
               suggestions: []

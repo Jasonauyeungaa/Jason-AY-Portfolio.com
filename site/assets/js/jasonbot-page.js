@@ -831,10 +831,15 @@
     }
     const guided = window.JasonDotGuide?.purpose(question, lang);
     if (guided) conversation?.offerResults([]);
-    const command = guided || conversation?.respond(question, lang, {
+    let command = guided || conversation?.respond(question, lang, {
       messageCount: (currentSession?.messages.filter(message => message.sender === 'user').length || 0) + 1,
       createdAt: currentSession?.createdAt
     });
+    // Let the local guide handle a goal when keyword search returned no links.
+    if (command?.results?.length === 0 && window.JasonAiFallback?.recommend?.(question, lang, getSessionEngine(activeId))) {
+      conversation.waiting = '';
+      command = null;
+    }
     if (command?.newChat) {
       newSession();
       return true;
@@ -864,15 +869,16 @@
       let progressTimer;
       try {
         if (!sessions.some(session => session.id === sessionId)) return;
-        const prepared = command || turn?.reply;
+        const fallback = window.JasonAiFallback;
+        const prepared = command || turn?.reply || (!privateTurn && !turn?.followUp && fallback?.recommend?.(question, lang, engine));
         response = prepared ? asChatReply(prepared, lang, previous) : getBotResponse(lookup, sessionId, lang, mode);
         if (command?.effect && activeId === sessionId && !dot.runEffect(command.effect, { opener: dom.chatInput })) {
           const form = command.effect.type === 'contact';
           response.text = form ? dot.copy(lang).contactProblem : dot.copy(lang).problem;
           if (form) response.suggestions = [{ display: dot.copy(lang).contactPrompt, action: 'open-url', url: 'index.html#contact' }];
         }
-        const fallback = window.JasonAiFallback;
-        if (!prepared && response.unanswered && !privateTurn && !turn?.followUp) {
+        const explain = fallback?.canRequest?.(selectedMode) && fallback.wantsExplanation(question);
+        if (!prepared && (response.unanswered || explain) && !privateTurn && !turn?.followUp) {
           progressTimer = window.setTimeout(() => {
             visibleProgress.add(sessionId);
             if (activeId === sessionId) {
@@ -880,12 +886,13 @@
               renderMessages({ scroll: followsLatestReply() ? 'latest' : 'preserve' });
             }
           }, 180);
-          const guidedReply = await guide?.intentReply(question, lang);
+          const guidedReply = !explain && await guide?.intentReply(question, lang);
           if (guidedReply) response = asChatReply(guidedReply, lang);
-          else if (selectedMode === 'detailed' && mode === 'detailed' && fallback?.enabled) {
+          else if (fallback?.canRequest?.(selectedMode)) {
             const answer = await fallback.answer(question, { lang: response.lang, page: 'jasonbot' });
             if (answer) response = {
               ...response,
+              topic: answer.topic, verified: true,
               text: '**' + fallback.text(lang).label + '**\n\n' + answer.text,
               suggestions: answer.sources.map(source => ({ display: source.label, action: 'open-url', url: source.href })),
               unanswered: false

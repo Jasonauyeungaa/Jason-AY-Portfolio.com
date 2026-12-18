@@ -525,6 +525,16 @@
       return preferred === 'zh-CN' ? 'zh-CN' : 'zh-TW';
     }
 
+    static isContactIntent(message) {
+      const query = String(message || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().normalize('NFKC')
+        .replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+      const deliberateContact = /^(?:(?:please|how (?:can|could|do|should) i|(?:can|could|would) (?:i|you(?: help me)?)|(?:i want|i would like|i d like) to) )?(?:(?:contact|email|message|write to|reach(?: out to)?|talk (?:to|with)|speak (?:to|with)|get in touch with|hire) (?:jason|him)\b|(?:send|leave) (?:an? )?(?:email|message|note) (?:to|for) (?:jason|him)\b)/;
+      const chineseContact = /^(?:(?:我想|想|請問|请问|想問|想问|點樣|点样|怎樣|怎样|怎麼|怎么|如何|我可以|可以|可唔可以|能不能|幫我|帮我)\s*)*(?:(?:聯絡|联络|聯繫|联系|搵|找|留言(?:俾|畀|給|给)?|電郵(?:俾|畀|給|给)?|电邮(?:給|给)?|寄信(?:俾|畀|給|给)?)\s*(?:jason|佢|他)|(?:同|跟)\s*(?:jason|佢|他)\s*(?:傾|聊|講|谈))/;
+      const spanishContact = /^(?:(?:como (?:puedo|podria)|(?:puedes|podrias) ayudarme a|quiero|me gustaria|quisiera) )?(?:contactar(?: a| con)?|hablar con|escribir a|ponerme en contacto con|enviar (?:un )?(?:mensaje|correo) a) jason\b/;
+      return deliberateContact.test(query) || chineseContact.test(query) || spanishContact.test(query)
+        || /^(?:contact form|formulario de contacto|聯絡表格|联系表单)$/.test(query);
+    }
+
     static containsPrivateChatText(text) {
       return /[^\s@]+@[^\s@]+\.[^\s@]+|(?:\+?\d[\s().-]*){8,}|\b(?:password|private key|access token|secret key)\b|密碼|密码|私鑰|私钥/i.test(text);
     }
