@@ -2473,13 +2473,14 @@ class JasonAssistant {
       const previous = this.dialogueReply;
       const guide = window.JasonDotGuide;
       const turn = !command && !privateTurn ? guide?.resolve(responseMessage, lang, previous) : null;
+      const visitor = !command && !privateTurn && window.JasonAiFallback?.visitorReply?.(responseMessage, lang, previous, this.engine);
       const lookup = turn?.question || responseMessage;
       const mode = this.engine?.answerMode(lookup, selectedMode) || 'short';
       let response;
       let progressTimer;
       try {
         const fallback = window.JasonAiFallback;
-        const prepared = command || turn?.reply || (!privateTurn && !turn?.followUp && fallback?.recommend?.(responseMessage, lang, this.engine));
+        const prepared = command || visitor || turn?.reply || (!privateTurn && !turn?.followUp && fallback?.recommend?.(responseMessage, lang, this.engine));
         response = prepared || this.generateResponse(lookup, contextSectionId || null, this.engine, { lang, mode });
         if (command?.effect) {
           if (command.effect.type === 'navigate' && window.location.pathname.endsWith('/' + command.effect.href.split('#')[0])) this.closeChat();
@@ -2522,6 +2523,7 @@ class JasonAssistant {
       }
       this.dialogueReply = privateTurn ? null : response;
       this.addMessage(response.text, 'assistant', response.actions, response.suggestions, { privateTurn, followUp: response.followUp });
+      if (!privateTurn && response.actions?.length) window.JasonAiFallback?.pointToEvidence?.('.chat-avatar','#chatMessages .message-actions a:first-child');
       if (!privateTurn) this.syncToBotPageSessions();
     }).catch(() => {
       if (epoch !== this.chatEpoch) return;
