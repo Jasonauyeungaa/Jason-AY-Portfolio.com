@@ -162,6 +162,9 @@
       }
       return dots;
     }
+    // Seconds per automatic shape, including the gather and release.
+    const period = 6.5;
+    const gather = 1.35, releaseTime = 1.15;
     const sequence = [
       ['JASE',0], ['flight',1], ['AWS',4], ['knot',2], ['C4T',3],
       ['JASON',0], ['HAECO',1], ['eclipse',4], ['SF',2], ['spiral',3]
@@ -179,12 +182,12 @@
       }
       transitionAt = t;
       if (!replies[choice]) { response = null; cycle = 0; return; }
-      response = { shape: replies[choice], at: t, duration: choice === 'hiring' || choice === 'explore' ? 4 : 1.6 };
+      const firstChoice = choice === 'hiring' || choice === 'explore';
+      response = { shape: replies[choice], at: t, duration: firstChoice ? period : 1.6, firstChoice };
       describe(response.shape[1]);
       request();
     }
     let transitionAt = -10;
-    const period = 3.05;
     const projected = [0,0];
     function formation(dot,type,i,yaw,pitch) {
       const [x,y,z] = dot.volume[type] ||= window.jaseGrain(type,i);
@@ -217,9 +220,9 @@
       describe(topic);
       if (canvas.dataset.shape !== shape) canvas.dataset.shape = shape;
       const step = cycle % period;
-      const travel = (t-transitionAt) / (response?.duration === 4 ? 1.18 : .82);
-      const blend = response ? smooth((response.duration-t+response.at)/.48)
-        : smooth(step / .92) * smooth((period - step) / .85);
+      const travel = (t-transitionAt) / (response?.firstChoice ? 1.18 : .82);
+      const blend = response ? smooth((response.duration-t+response.at)/(response.firstChoice ? releaseTime : .48))
+        : smooth(step / gather) * smooth((period - step) / releaseTime);
       const charge = Math.round(energy * 100);
       if (canvas.dataset.charge !== String(charge)) canvas.dataset.charge = String(charge);
       const word = words.get(shape);
