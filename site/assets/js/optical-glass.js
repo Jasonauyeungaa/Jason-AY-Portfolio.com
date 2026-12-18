@@ -45,7 +45,7 @@
   };
 
   function displacementScale(kind) {
-    const strength = { off: 0, medium: 1, high: 1.55 }[document.documentElement.dataset.glass] ?? 1;
+    const strength = { off: 0, medium: .6, high: 1.12 }[document.documentElement.dataset.glass] ?? 1;
     return profiles[kind].scale * strength;
   }
   window.addEventListener('site:materialchange', () => {
@@ -461,9 +461,9 @@
       if (!w || !h || solid.matches || level === 'off') return;
       const style = getComputedStyle(surface);
       const r = Math.min(w/2,h/2,Math.max(...[style.borderTopLeftRadius,style.borderTopRightRadius].map(parseFloat)));
-      const width = Math.min(24,h*.42,w*.3);
+      const width = Math.min(22,h*.34,w*.25);
       // Strength changes only the displacement scale. Reuse the existing normal map.
-      warp.setAttribute('scale',width*(level==='high'?2.1:.78));
+      warp.setAttribute('scale',width*(level==='high'?1.22:.55));
       const key = [w,h,r].join('/');
       if (key === last) return;
       last = key;
@@ -476,7 +476,9 @@
         const dx=Math.max(0,a), dy=Math.max(0,b), len=Math.hypot(dx,dy);
         const d=r-len-Math.min(0,Math.max(a,b));
         const t=Math.max(0,Math.min(1,d/width));
-        const bend=124*Math.pow(1-t,1.55);
+        // Ease the normal to zero at both the edge and the flat centre.
+        // Peak refraction lies just inside the silhouette, along the rounded bevel.
+        const bend=124 * 6.75 * t * (1-t) * (1-t);
         const k=(j*W+i)*4;
         pixels.data[k]=128-Math.sign(x)*bend*(len?dx/len:Number(a>b));
         pixels.data[k+1]=128-Math.sign(y)*bend*(len?dy/len:Number(b>=a));
@@ -535,7 +537,12 @@
   });
   document.querySelectorAll('.site-header-nav').forEach(surface => attach(surface, { kind: 'header' }));
   document.querySelectorAll('.side-menu-panel').forEach(surface => attach(surface, { kind: 'menu' }));
-  document.querySelectorAll('#chatQuickBar').forEach(surface => attach(surface, { kind: 'composer' }));
+  function attachComposer() {
+    const composer = document.getElementById('chatQuickBar');
+    if (composer) attach(composer, { kind: 'composer' });
+  }
+  attachComposer();
+  window.addEventListener('portfolio:composer-ready', attachComposer, {once:true});
   document.querySelectorAll('main #contact form.contact-form-shell').forEach(surface => attach(surface, { kind: 'form' }));
   if (footer) attach(footer, { kind: 'footer', sources: [footer] });
   const edgeActions = '.contact-form-actions button, .project-link, .official-site-button';
@@ -555,7 +562,7 @@
   const quiet = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
   let lastPulse = 0;
   function reflect(x, color) {
-    if (document.querySelector('.jase-guide-light') || quiet.matches || document.hidden || document.documentElement.dataset.glass === 'off' || performance.now() - lastPulse < 220) return;
+    if (document.querySelector('.jase-guide-light') || quiet.matches || document.hidden || document.documentElement.dataset.glass === 'off' || performance.now() - lastPulse < 860) return;
     lastPulse = performance.now();
     for (const el of document.querySelectorAll('.interrupt-form, .jb-chat-input-shell, .chat-quickbar, .lab-topbar, .site-header-bar')) {
       const rect = el.getBoundingClientRect();
@@ -567,7 +574,7 @@
       strip.style.color = el.matches('.lab-topbar,.site-header-bar') ? 'var(--chip-glint)' : color;
       el.append(strip);
       const flash = strip.animate([{ opacity: 0, transform: 'translateX(-50%) scaleX(.08)' },
-        { opacity: 1, offset: .24 }, { opacity: 0, transform: 'translateX(-50%) scaleX(1)' }],
+        { opacity: .38, offset: .36 }, { opacity: 0, transform: 'translateX(-50%) scaleX(1)' }],
         { duration: 1100, easing: 'ease-out' });
       flash.onfinish = () => strip.remove();
     }
@@ -621,6 +628,21 @@
       if (rect.width<40 || rect.right<=0 || rect.left>=innerWidth || rect.top>=innerHeight || rect.bottom<=0) continue;
       candidates.push({img,rect});
     }
+    // Use only image geometry, never the contents of a draft or conversation.
+    // Fade the tint as a large image passes underneath each control.
+    const coverage = [];
+    for (const surface of document.querySelectorAll('.site-header-nav,#chatQuickBar,.m3-bottom-nav')) {
+      const box = surface.getBoundingClientRect();
+      if (!box.width || !box.height) continue;
+      let fraction = 0;
+      for (const {rect} of candidates) {
+        if (rect.width < box.width * .35 || rect.height < box.height * 2) continue;
+        const width = Math.max(0,Math.min(rect.right,box.right)-Math.max(rect.left,box.left));
+        const height = Math.max(0,Math.min(rect.bottom,box.bottom)-Math.max(rect.top,box.top));
+        fraction = Math.max(fraction, width*height/(box.width*box.height));
+      }
+      coverage.push([surface,fraction.toFixed(2)]);
+    }
     const frame = orb?.getBoundingClientRect();
     const light = window.JasonDotPresence?.position || (frame?.width && {
       x:frame.left+frame.width/2, y:frame.top+frame.height/2
@@ -633,20 +655,28 @@
           Math.min(95,Math.max(5,100*(light.x-box.left)/box.width))+'%');
       }
     }
+    for (const [surface,share] of coverage) {
+      if (surface.style.getPropertyValue('--photo-share') !== share) surface.style.setProperty('--photo-share',share);
+    }
     const y = light?.y ?? innerHeight*.58;
     const distance = ({rect}) => Math.max(0,rect.top-y,y-rect.bottom);
     candidates.sort((a,b) => distance(a)-distance(b));
-    let hue = 28 + Math.round(240*scrollY/Math.max(1,root.scrollHeight-innerHeight));
+    let hue = null;
     for (const {img,rect} of candidates) {
       const rows = palette(img);
       const row = Math.max(0,Math.min(3,Math.floor(4*(y-rect.top)/rect.height)));
       const value = rows[row] ?? rows.find(h=>h!==null);
       if (value!=null) { hue=value; break; }
     }
-    root.style.setProperty('--scene-hue',String(hue));
+    // Neutral on plain pages. Borrow a small amount of colour from local artwork.
+    root.style.setProperty('--scene-chroma', hue == null ? '0%' : '36%');
+    if (hue != null) root.style.setProperty('--scene-hue',String(hue));
   }
-  function schedule(){clearTimeout(timer);timer=setTimeout(update,105);}
-  for(const name of ['scroll','resize','pageshow','site:materialchange','site:layoutchange','story:light']) window.addEventListener(name,schedule,{passive:true});
+  function schedule(){
+    if (timer) return;
+    timer=setTimeout(() => { timer=0; update(); },100);
+  }
+  for(const name of ['scroll','resize','pageshow','site:materialchange','site:layoutchange','portfolio:composer-ready','story:light']) window.addEventListener(name,schedule,{passive:true});
   if (orb) {
     new ResizeObserver(schedule).observe(orb);
     document.querySelector('.orb-zone')?.addEventListener('transitionend',schedule);

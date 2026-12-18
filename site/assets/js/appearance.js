@@ -61,7 +61,9 @@
       const dx = x-Math.max(184,Math.min(456,x)), dy=y-110;
       const radius = Math.hypot(dx,dy)/56;
       if(radius>1) continue;
-      const bend = (level===2?1.04:.32)*radius**3;
+      // Match the live rail's bevel profile and preserve the central lettering.
+      const t = Math.min(1,(1-radius)/.68);
+      const bend = (level===2 ? .405 : .18)*6.75*t*(1-t)**2 / (radius || 1);
       const u = Math.round(x-dx*bend), v = Math.round(y-dy*bend);
       const index = (640*y+x)*4;
       for(let c=0;c<3;c++) dest.data[index+c]=source.data[(640*v+u)*4+c];

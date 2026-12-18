@@ -46,7 +46,7 @@ body .appearance-toggle:is(:hover,:focus-visible),.appearance-panel .appearance-
   font: 500 1rem/1.4 system-ui,sans-serif; color-scheme: light; text-align: start;
 }
 [data-theme="dark"] .appearance-panel { color-scheme: dark; }
-.appearance-panel::backdrop { background: #0a111b66; }
+.appearance-panel::backdrop { background: #0004; }
 .appearance-panel header,.appearance-fields label { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
 .appearance-panel h2 { margin: 0; font: 650 1.35rem/1.2 system-ui,sans-serif; letter-spacing: -.025em; color: inherit; }
 .appearance-panel .appearance-close { font-size: 1.5rem; }
@@ -110,17 +110,17 @@ body[data-page="not-found"] { background: var(--surface); color: var(--surface-i
 .appearance-fields .appearance-auto { border: 0; min-height: 40px; font-size: .88rem; }
 .appearance-auto input { width: 20px; height: 20px; accent-color: var(--visitor-accent); }
 /* Two public stories share the full measure. University work sits side by side. */
-#projects .project-switch:not([hidden]) {
+:is(#projects,[data-optical-source-id=projects]) .project-switch:not([hidden]) {
   display:flex; gap:clamp(1.35rem,4vw,3rem); justify-content:center;
   margin:-1.2rem auto 1.5rem;
 }
-#projects .project-switch button {
+:is(#projects,[data-optical-source-id=projects]) .project-switch button {
   appearance:none; background:none; box-shadow:none; border:0; padding:0 0 .25rem;
   font:inherit; font-weight:560; color:var(--text-secondary); min-height:44px;
   position:relative; cursor:pointer;
 }
-#projects .project-switch button:is([aria-pressed=true],:hover,:focus-visible) { color:var(--surface-ink); }
-#projects .project-switch button[aria-pressed=true]::after {
+:is(#projects,[data-optical-source-id=projects]) .project-switch button:is([aria-pressed=true],:hover,:focus-visible) { color:var(--surface-ink); }
+:is(#projects,[data-optical-source-id=projects]) .project-switch button[aria-pressed=true]::after {
   content:''; position:absolute; inset:auto 0 0; height:2px;
   background:var(--film,currentColor); border-bottom:1px solid currentColor;
 }
@@ -159,19 +159,18 @@ html[data-glass="off"] body #chatQuickBar { background: var(--surface); }
 /* runtime-prefs maps reduced transparency to data-glass=off. WebKit can
    discard an entire condition containing a negated unsupported feature. */
 @media (prefers-contrast: no-preference) and (forced-colors: none) {
-  html[data-glass="high"] .appearance-lens {
-    mask-image: none;
-    background:
-      radial-gradient(ellipse 38% 12px at var(--chip-spot-x,32%) 0%,#fff9,transparent),
-      linear-gradient(110deg,#fff3,transparent 9% 90%,#fff2),
-      linear-gradient(0deg,transparent,color-mix(in srgb,var(--surface) 91%,transparent) 15% 85%,transparent);
-    backdrop-filter: blur(.6px) saturate(108%);
-    -webkit-backdrop-filter: blur(.6px) saturate(108%);
-    box-shadow: inset 0 1px 2px #fffd,inset 0 -2px 3px #ffffff61,inset 4px 0 8px #ffffff28,0 7px 22px #0003;
+  html:not([data-glass=off]) .appearance-panel {
+    background:color-mix(in srgb,var(--surface) 93%,transparent);
+    border-color:color-mix(in srgb,var(--surface-ink) 10%,transparent);
+    box-shadow:0 14px 48px #0003,inset 0 1px 2px #ffffff1a;
+    -webkit-backdrop-filter:blur(18px) saturate(110%);
+    backdrop-filter:blur(18px) saturate(110%);
   }
-
-  html[data-glass="high"] .m3-bottom-nav[data-glass-surface] { box-shadow: inset 0 1px 2px #fff8,0 -4px 22px #0002; }
-  .appearance-panel { box-shadow: 0 20px 70px #0004,inset 0 1px 1px #fff5; }
+  .appearance-panel .appearance-glass input {border-radius:1rem}
+  .appearance-panel .appearance-glass input:focus-visible {
+    outline:1px solid color-mix(in srgb,currentColor 56%,transparent);
+    outline-offset:1px;
+  }
   .appearance-preview {
     background: repeating-linear-gradient(115deg,transparent 0 16px,#fff9 17px 18px),
       radial-gradient(ellipse at 86% 10%,#77ebde,transparent 54%),linear-gradient(120deg,#132748,#7665bb 44%,#f6bc8d 56%,#584790);
@@ -506,10 +505,7 @@ html:not([data-theme=light]) .jb-chat-empty {
     box-shadow:none;
     background:linear-gradient(120deg,#ffffff70,transparent 38% 78%,#ffffff52);
   }
-  html[data-glass]:not([data-glass=off]) body #chatQuickBar {
-    border:1px solid color-mix(in srgb,var(--surface-ink) 15%,transparent);
-    box-shadow:0 6px 18px #0001;
-  }
+
   /* WebKit uses the native backdrop instead of the SVG lens. */
   html[data-glass]:not([data-glass=off]) body .site-header-nav[data-glass-surface]:not(.live-lens) > .glass-optical-layer {
     background:radial-gradient(ellipse 22% 2px at var(--jase-x,25%) var(--jase-side,0%),rgb(255 255 255 / var(--jase-glint,.18)),transparent),
@@ -547,55 +543,33 @@ html[data-theme] body .site-header-nav .site-header-links li a:is([aria-current]
   }
 }
 
-/* Keep the centre legible while the upper and lower edges bend the page. */
 @media (forced-colors:none) and (prefers-contrast:no-preference) {
-  html[data-glass=high]:not([data-glass=off]) body .site-header-nav[data-glass-surface] {
-    --lens-tint:57%; --lens-blur:.6px;
-  }
-  html[data-glass=high]:not([data-glass=off]) body .site-header-nav[data-glass-surface] > .glass-optical-layer,
-  html[data-glass=high] body .appearance-lens {
-    background:
-      radial-gradient(ellipse 28% 4px at var(--jase-x,30%) var(--jase-side,0%),#fffd,transparent),
-      linear-gradient(112deg,#ffffff15,transparent 30% 70%,#ffffff10),
-      linear-gradient(transparent,color-mix(in srgb,var(--surface) 74%,transparent) 34% 66%,transparent),
-      color-mix(in srgb,var(--surface) 32%,transparent);
-    box-shadow:inset 0 1px 0 #ffffff52,inset 0 -1px 0 #ffffff36;
-  }
-  html[data-glass=high]:not([data-glass=off]) body :is(#chatQuickBar,.jb-chat-input-shell,#interruptForm,.m3-bottom-nav)[data-glass-surface] > .glass-optical-layer > .glass-optical-rim {
-    opacity:.74;
-    background:linear-gradient(118deg,#fff9,transparent 25%,#ffffff47 52%,transparent 71%,#fffa);
-  }
-  html[data-glass=high] body .appearance-lens {
-    border-color:#ffffff73;
-  }
-  html[data-glass=high] body .site-header-nav[data-glass-surface]:not(.live-lens) > .glass-optical-layer,
-  html[data-glass=high] body .appearance-lens {
-    -webkit-backdrop-filter:blur(2px) saturate(135%);
-    backdrop-filter:blur(2px) saturate(135%);
-  }
-
   .appearance-lens { width:76%; text-align:center; }
 }
 
 @media (forced-colors:none) and (prefers-contrast:no-preference) {
   html:not([data-glass=off]) body :is(.site-header-nav,.m3-bottom-nav,#chatQuickBar,.jb-chat-input-shell,#interruptForm,#evidenceCard,#projects,.editorial-entry) {
-    --foil:hsl(var(--scene-hue,35) 76% 79%);
-    --foil-alt:hsl(calc(var(--scene-hue,35) + 96) 68% 81%);
+    --foil:hsl(var(--scene-hue,35) var(--scene-chroma,0%) 84%);
+    --foil-alt:hsl(calc(var(--scene-hue,35) + 18) var(--scene-chroma,0%) 82%);
     --glint-at:var(--drag-light,var(--jase-x,var(--scene-x,40%)));
-    --film:linear-gradient(112deg,var(--foil),#fff var(--glint-at),var(--foil-alt));
+    --film:radial-gradient(ellipse 30% 55% at var(--glint-at) 0%,#fffd,transparent),
+      linear-gradient(132deg,#ffffff60,transparent 29% 67%,#ffffff48 94%,transparent);
   }
   html:not([data-glass=off]) body .site-header-nav .site-header-links li a:is([aria-current],.is-active,:hover),
   html:not([data-glass=off]) body .m3-bottom-nav .m3-nav-item:is(.is-active,.is-lens-target) :is(.m3-nav-label,.m3-nav-icon) {
-    color:color-mix(in srgb,var(--foil) 46%,var(--surface-ink));
-    text-shadow:0 0 10px color-mix(in srgb,var(--foil) 36%,transparent);
+    color:color-mix(in srgb,var(--foil) 19%,var(--surface-ink));
+    text-shadow:0 0 10px color-mix(in srgb,var(--foil) 16%,transparent);
   }
   html:not([data-glass=off]) body .m3-bottom-nav .m3-nav-item:not(.is-active,.is-lens-target) .m3-nav-icon {color:var(--surface-ink);opacity:.82}
   html:not([data-glass=off]) body .m3-bottom-nav .m3-active-lens {
-    background:radial-gradient(ellipse 45% 6px at var(--shine,50%) 0%,#fffc,transparent),
-      linear-gradient(124deg,color-mix(in srgb,var(--foil) 22%,transparent),#fff1 45%,color-mix(in srgb,var(--foil-alt) 20%,transparent));
-    border-color:color-mix(in srgb,var(--foil) 40%,transparent);
-    box-shadow:inset 0 1px 1px #fff7,inset 0 -1px 2px #fff4;
+    --shine-strength:.14;
+    background:radial-gradient(ellipse 76% 40% at var(--shine,38%) 0%,rgb(255 255 255 / var(--shine-strength)),transparent),
+      linear-gradient(128deg,color-mix(in srgb,var(--foil) 9%,transparent),transparent 60%,#ffffff12),
+      color-mix(in srgb,var(--surface-ink) 9%,transparent);
+    border-color:transparent;
+    box-shadow:inset 0 1px 1px #ffffff26,inset 0 -1px 3px #ffffff0f,0 3px 10px #0002;
   }
+  html:not([data-glass=off]) body .m3-bottom-nav.is-dragging .m3-active-lens {--shine-strength:.34}
   html:not([data-glass=off]) body :is(.m3-bottom-nav,.site-header-nav,#chatQuickBar,.jb-chat-input-shell,#interruptForm)[data-glass-surface] > .glass-optical-layer > .glass-optical-rim {
     background:var(--film);
   }
@@ -604,7 +578,7 @@ html[data-theme] body .site-header-nav .site-header-links li a:is([aria-current]
     background:linear-gradient(112deg,transparent 25%,#fff3 49%,transparent 68%);
     opacity:0;
   }
-  html:not([data-glass=off]) body .m3-bottom-nav .m3-nav-item.is-lens-target::after {opacity:.55}
+  html:not([data-glass=off]) body .m3-bottom-nav .m3-nav-item.is-lens-target::after {opacity:.14}
   html:not([data-glass=off]) body .m3-bottom-nav.is-dragging .m3-active-lens {
     transform:translate3d(var(--m3-lens-x),0,0) scale(var(--pull-x,1),var(--pull-y,1));
     transition:transform 105ms ease-out;
@@ -680,51 +654,52 @@ html[data-theme] body[data-page=home] main #awards .award-card {
 @media (forced-colors:none) and (prefers-contrast:no-preference) {
   html[data-glass]:not([data-glass=off]) body .site-header .site-header-nav[data-glass-surface=header] {
     --lens-blur:0px;
-    --rail-shade:64%;
+    --rail-shade:86%;
     background:none;
     -webkit-backdrop-filter:none;
     backdrop-filter:var(--lens-warp,none);
     box-shadow:none;
   }
-  html[data-glass=high] body .site-header .site-header-nav[data-glass-surface=header] {--rail-shade:52%}
+  html[data-glass=high]:not([data-glass=off]) body .site-header .site-header-nav[data-glass-surface=header] {--rail-shade:77%}
   html[data-glass]:not([data-glass=off]) body .site-header .site-header-nav[data-glass-surface=header] > .glass-optical-layer {
-    background:radial-gradient(ellipse 24% 2px at var(--jase-x,30%) 100%,#fff8,transparent),
-      color-mix(in srgb,var(--surface) var(--rail-shade),transparent) !important;
+    background:radial-gradient(ellipse 24% 5px at var(--jase-x,30%) 100%,#ffffff13,transparent),
+      color-mix(in srgb,var(--surface) calc(var(--rail-shade) - 20% * var(--photo-share,0)),transparent) !important;
     backdrop-filter:none!important; -webkit-backdrop-filter:none!important;
-    box-shadow:inset 0 -1px 0 #ffffff24;
+    box-shadow:none;
   }
+  html[data-glass]:not([data-glass=off]) :is(.site-header-nav,.m3-bottom-nav) > .glass-optical-layer::after {opacity:.24}
   html[data-glass]:not([data-glass=off]) body .site-header .site-header-nav.live-lens {
     backdrop-filter:var(--lens-warp) !important;
   }
   html[data-theme] body .site-header-nav .site-header-links li a:is([aria-current],.is-active)::after {display:none}
   html[data-theme] body .site-header .site-header-nav .site-header-links li a:is([aria-current],.is-active) {
-    color:var(--surface-ink);font-weight:750;
+    color:var(--surface-ink);font-weight:650;
     text-shadow:0 0 9px var(--foil,currentColor),0 1px 3px var(--surface);
   }
   html[data-theme] body .site-header .site-header-nav .side-menu-toggle:not(:hover) {background:none;box-shadow:none}
 }
 
 html[data-theme] body:is([data-page=sf],[data-page=coop],[data-page=hackathon],[data-page=policy]) main section[id] :is(.editorial-entry,.sf-workstream-card,.sf-training-card,.month-section,.policy-card,.link-card,.hackathon-info),
-html[data-theme] body[data-page=home] main :is(#experience,#projects,#education) .editorial-entry.glass-card {
+html[data-theme] body[data-page=home] :is(main :is(#experience,#projects,#education),[data-optical-source-id=experience],[data-optical-source-id=projects],[data-optical-source-id=education]) .editorial-entry.glass-card {
   padding-inline:0; border-image:none; transform:none;
   border:0; border-radius:0; box-shadow:none; background:none;
   backdrop-filter:none; -webkit-backdrop-filter:none;
   border-block-start:1px solid color-mix(in srgb,currentColor 22%,transparent);
 }
 html[data-theme] body:is([data-page=sf],[data-page=coop],[data-page=hackathon],[data-page=policy]) main section[id] :is(.editorial-entry,.sf-workstream-card,.sf-training-card,.month-section,.policy-card,.link-card,.hackathon-info) > .glass-card-optics,
-html[data-theme] body[data-page=home] main :is(#experience,#projects,#education) .editorial-entry > .glass-card-optics {
+html[data-theme] body[data-page=home] :is(main :is(#experience,#projects,#education),[data-optical-source-id=experience],[data-optical-source-id=projects],[data-optical-source-id=education]) .editorial-entry > .glass-card-optics {
   inset:-1px 0 auto; block-size:1px; padding:0; mask:none; opacity:.68;
   background:linear-gradient(90deg,transparent,var(--foil,#ddc6ac),#fff9 var(--glint-at,50%),var(--foil-alt,#c4b8d1),transparent);
 }
-body[data-page=home] main :is(.editorial-entry,.skill-tags,.honours-langs) :is(.tag,.project-badge) {
+body[data-page=home] :is(main,:where(.glass-dock-copy)) :is(.editorial-entry,.skill-tags,.honours-langs) :is(.tag,.project-badge) {
   background:none;border:0;border-radius:0;box-shadow:none;padding:.18em 0;color:inherit;
 }
-body[data-page=home] main :is(.timeline-tags,.project-tech) {gap:.35rem .65rem}
-body[data-page=home] main :is(.timeline-tags,.project-tech) .tag + .tag::before {
+body[data-page=home] :is(main,:where(.glass-dock-copy)) :is(.timeline-tags,.project-tech) {gap:.35rem .65rem}
+body[data-page=home] :is(main,:where(.glass-dock-copy)) :is(.timeline-tags,.project-tech) .tag + .tag::before {
   content:'·';margin-inline-end:.65rem;color:var(--muted,currentColor);
 }
 html[data-theme] body .site-header .site-header-nav .site-header-links li a:is([aria-current],.is-active,:hover) {
-  color:var(--surface-ink);text-shadow:0 0 10px color-mix(in srgb,var(--surface-ink) 48%,transparent),0 1px 3px var(--surface);
+  color:var(--surface-ink);text-shadow:0 0 10px color-mix(in srgb,var(--surface-ink) 18%,transparent),0 1px 2px var(--surface);
 }
 html[data-theme] .jase-arrival .arrival-options {gap:.2rem clamp(.75rem,3vw,2rem)}
 html[data-theme] .jase-arrival .arrival-options button {
@@ -817,42 +792,50 @@ html[data-theme] body .site-header-nav .site-header-links a[href$="jason-dot.htm
 }
 @media (forced-colors:none) and (prefers-contrast:no-preference) {
   html[data-glass]:not([data-glass=off]) body[data-page=jarvis-lab].story-active #evidenceCard {
-    --light:hsl(var(--scene-hue,32) 74% 73% / .13);
+    --light:hsl(var(--scene-hue,32) 42% 76% / .075);
     border-radius:clamp(20px,2vw,32px);
-    border:1px solid color-mix(in srgb,currentColor 18%,transparent);
+    border:1px solid color-mix(in srgb,currentColor 9%,transparent);
     background:radial-gradient(ellipse 72% 54% at var(--glint-at) 0%,var(--light),transparent),
       linear-gradient(127deg,#fff1,transparent 39% 80%,var(--light)),
       color-mix(in srgb,var(--surface) 54%,transparent);
-    box-shadow:inset 0 1px #fff5,inset 0 -1px #fff2,0 16px 54px #0002;
+    box-shadow:inset 0 1px 3px #ffffff17,0 14px 48px #0002;
     -webkit-backdrop-filter:none;
     backdrop-filter:var(--lens-warp,none);
   }
   /* Only the inset controls diffuse light. The lens and type stay sharp even while typing. */
   html[data-glass]:not([data-glass=off]) body :is(#chatQuickBar,#interruptForm,.jb-chat-input-shell,.m3-bottom-nav)[data-glass-surface] {
-    --edge-fill:32%; --ink-fill:72%; --rim-strength:.46;
+    --edge-fill:calc(56% - 13% * var(--photo-share,0));
+    --ink-fill:calc(92% - 24% * var(--photo-share,0));
+    --rim-strength:.36;
+    border-color:color-mix(in srgb,var(--surface-ink) 8%,transparent);
+    box-shadow:0 5px 18px #0002;
     background:transparent;
     -webkit-backdrop-filter:none;
     backdrop-filter:var(--lens-warp,none);
   }
   html[data-glass=high]:not([data-glass=off]) body :is(#chatQuickBar,#interruptForm,.jb-chat-input-shell,.m3-bottom-nav)[data-glass-surface] {
-    --edge-fill:12%; --rim-strength:.8;
+    --edge-fill:calc(34% - 17% * var(--photo-share,0)); --rim-strength:.52;
   }
   html[data-glass]:not([data-glass=off]) body :is(#chatQuickBar,#interruptForm,.jb-chat-input-shell,.m3-bottom-nav)[data-glass-surface]:focus-within {
-    --ink-fill:84%;
+    --ink-fill:94%; --rim-strength:.72;
   }
   html[data-glass]:not([data-glass=off]) body :is(#chatQuickBar,#interruptForm,.jb-chat-input-shell,.m3-bottom-nav)[data-glass-surface] > .glass-optical-layer {
     mask-image:none;
     -webkit-backdrop-filter:none;
     backdrop-filter:none;
     background:
-      radial-gradient(ellipse 27% 3px at var(--glint-at) 0%,#fffe,transparent),
-      radial-gradient(ellipse 46% 64% at var(--glint-at) 0%,color-mix(in srgb,var(--foil) 16%,transparent),transparent),
-      linear-gradient(transparent,color-mix(in srgb,var(--surface) var(--ink-fill),transparent) 33% 67%,transparent),
+      linear-gradient(150deg,#ffffff0b,transparent 40% 78%,#ffffff08),
+      radial-gradient(ellipse 25% 10px at var(--glint-at) 0%,rgb(255 255 255 / calc(var(--jase-glint,.18) * .58)),transparent),
+      radial-gradient(ellipse 46% 64% at var(--glint-at) 0%,color-mix(in srgb,var(--foil) 7%,transparent),transparent),
+      linear-gradient(transparent,color-mix(in srgb,var(--surface) var(--ink-fill),transparent) 26% 74%,transparent),
       color-mix(in srgb,var(--surface) var(--edge-fill),transparent);
-    box-shadow:inset 0 1px #fff4,inset 0 -1px #fff2;
+    box-shadow:inset 0 2px 6px #ffffff0e,inset 0 -2px 5px #ffffff08;
   }
   html[data-glass]:not([data-glass=off]) body :is(#chatQuickBar,#interruptForm,.jb-chat-input-shell,.m3-bottom-nav)[data-glass-surface] > .glass-optical-layer > .glass-optical-rim {
     background:var(--film); opacity:var(--rim-strength);
+  }
+  html[data-glass]:not([data-glass=off]) body .m3-bottom-nav[data-glass-surface] {
+    --ink-fill:calc(95% - 20% * var(--photo-share,0));
   }
   html[data-glass]:not([data-glass=off]) body :is(#chatQuickBar,#interruptForm,.jb-chat-input-shell,#evidenceCard) button:is(:hover,:focus-visible,:active) {
     -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px);
@@ -867,49 +850,49 @@ html[data-theme] body .site-header-nav .site-header-links a[href$="jason-dot.htm
 }
 
 /* Equal optical bounds, including the transparent margins within individual source files. */
-body[data-page=home] main :is(.timeline-badge,.edu-icon,.project-logo) {
+body[data-page=home] :is(main,:where(.glass-dock-copy)) :is(.timeline-badge,.edu-icon,.project-logo) {
   --mark-size:clamp(64px,6.25vw,82px);
   box-sizing:border-box; width:var(--mark-size); height:var(--mark-size);
   flex:none; padding:calc(var(--mark-size) * .13); transition-property:transform,box-shadow;
   background:#fff; border:1px solid #0002; border-radius:22%; box-shadow:none;
   object-fit:contain;
 }
-body[data-page=home] main :is(.company-logo,.edu-logo) {
+body[data-page=home] :is(main,:where(.glass-dock-copy)) :is(.company-logo,.edu-logo) {
   width:100%; height:100%; object-fit:contain; filter:none; transform:none;
 }
-body[data-page=home] main .timeline-badge:has([src$="haeco-logo.png"]) {padding:3px}
-body[data-page=home] main :is(.timeline-badge:has([src$="speedy-logo.png"]),.timeline-badge:has([src$="c4t-mark.svg"]),.project-logo[src$="c4t-mark.svg"]) {padding:calc(var(--mark-size) * .09)}
-body[data-page=home] main .project-logo[src$="aws-logo.png"] {object-position:50% 45%}
-body[data-page=home] main :is(#experience,#projects) :is(.project-links,.timeline-header) a[href] {
+body[data-page=home] :is(main,:where(.glass-dock-copy)) .timeline-badge:has([src$="haeco-logo.png"]) {padding:3px}
+body[data-page=home] :is(main,:where(.glass-dock-copy)) :is(.timeline-badge:has([src$="speedy-logo.png"]),.timeline-badge:has([src$="c4t-mark.svg"]),.project-logo[src$="c4t-mark.svg"]) {padding:calc(var(--mark-size) * .09)}
+body[data-page=home] :is(main,:where(.glass-dock-copy)) .project-logo[src$="aws-logo.png"] {object-position:50% 45%}
+body[data-page=home] :is(main :is(#experience,#projects),[data-optical-source-id=experience],[data-optical-source-id=projects]) :is(.project-links,.timeline-header) a[href] {
   min-height:44px; display:inline-flex; align-items:center; justify-content:start; gap:.45em;
   padding:.4rem 0; margin:0; background:none; border:0; box-shadow:none; border-radius:0;
   backdrop-filter:none; -webkit-backdrop-filter:none; color:inherit;
   text-decoration:underline; text-underline-offset:.32em;
   text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);
 }
-body[data-page=home] main #projects .project-links {align-items:center; gap:.2rem 1.45rem; flex-wrap:wrap}
-body[data-page=home] main #projects .project-links a[href]:hover {text-decoration-color:currentColor}
+body[data-page=home] :is(main #projects,[data-optical-source-id=projects]) .project-links {align-items:center; gap:.2rem 1.45rem; flex-wrap:wrap}
+body[data-page=home] :is(main #projects,[data-optical-source-id=projects]) .project-links a[href]:hover {text-decoration-color:currentColor}
 
 /* Public work uses the same reading order at every width. */
-#projects .projects-grid > :is(#aws-project,#handsel-project):not([hidden]) {
+:is(#projects,[data-optical-source-id=projects]) .projects-grid > :is(#aws-project,#handsel-project,[data-optical-source-id=aws-project],[data-optical-source-id=handsel-project]):not([hidden]) {
   display:grid; grid-template-columns:minmax(0, 4fr) minmax(0, 5fr);
   gap:clamp(1rem,5vw,5rem); align-items:start;
 }
-#projects :is(#aws-project,#handsel-project) .fp-main {gap:.75rem; padding:0; min-width:0}
-#projects :is(#aws-project,#handsel-project) .project-badge {
+:is(#projects,[data-optical-source-id=projects]) :is(#aws-project,#handsel-project,[data-optical-source-id=aws-project],[data-optical-source-id=handsel-project]) .fp-main {gap:.75rem; padding:0; min-width:0}
+:is(#projects,[data-optical-source-id=projects]) :is(#aws-project,#handsel-project,[data-optical-source-id=aws-project],[data-optical-source-id=handsel-project]) .project-badge {
   font-size:1rem; font-weight:700; line-height:1.35; color:var(--surface-ink);
 }
-#projects .project-result {min-width:0; display:grid; gap:.85rem; position:relative}
-#projects .project-result > strong {
+:is(#projects,[data-optical-source-id=projects]) .project-result {min-width:0; display:grid; gap:.85rem; position:relative}
+:is(#projects,[data-optical-source-id=projects]) .project-result > strong {
   font:650 clamp(1.25rem,2vw,1.65rem)/1.2 system-ui,sans-serif;
   letter-spacing:-.025em; color:color-mix(in srgb,var(--surface-ink) 56%,#e39738);
 }
-#projects #handsel-project .project-result > strong {color:color-mix(in srgb,var(--surface-ink) 55%,#36ab91)}
-#projects .project-result :is(.project-desc,.project-links,.project-tech) {margin:0; align-self:start}
-#projects .project-result summary {cursor:pointer; font-weight:650; padding:.5rem 0}
-#projects .project-result details > :not(summary) {margin-block:.85rem}
+:is(#projects,[data-optical-source-id=projects]) :is(#handsel-project,[data-optical-source-id=handsel-project]) .project-result > strong {color:color-mix(in srgb,var(--surface-ink) 55%,#36ab91)}
+:is(#projects,[data-optical-source-id=projects]) .project-result :is(.project-desc,.project-links,.project-tech) {margin:0; align-self:start}
+:is(#projects,[data-optical-source-id=projects]) .project-result summary {cursor:pointer; font-weight:650; padding:.5rem 0}
+:is(#projects,[data-optical-source-id=projects]) .project-result details > :not(summary) {margin-block:.85rem}
 @media(max-width:800px){
-  #projects .projects-grid > :is(#aws-project,#handsel-project):not([hidden]) {grid-template-columns:100%;gap:1rem}
+  :is(#projects,[data-optical-source-id=projects]) .projects-grid > :is(#aws-project,#handsel-project,[data-optical-source-id=aws-project],[data-optical-source-id=handsel-project]):not([hidden]) {grid-template-columns:100%;gap:1rem}
 }
 #highlights .highlights-grid .highlight-card.deboxed-card {
   background:none!important; border:0!important; box-shadow:none!important; border-radius:0;
@@ -955,45 +938,24 @@ html[data-glass] body .appearance-panel .appearance-lens {
   width:60%; height:50.91%;padding:0;pointer-events:none;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
 }
-@media (forced-colors:none) and (prefers-contrast:no-preference){
-  html[data-glass]:not([data-glass=off]) body .appearance-panel .appearance-lens {
-    color:white;background:linear-gradient(#fff2,#0008 30% 70%,#fff2)!important;
-    border:1px solid #fffa;text-shadow:0 1px 4px #000;
-  }
-  html[data-glass=high] body .appearance-panel .appearance-lens {
-    box-shadow:inset 0 2px 2px white,inset 0 -3px 6px #fff9,0 8px 12px #0005;
-  }
-}
-
-/* Keep reflection confined to the bevel. The centre protects typed text. */
 @media (forced-colors:none) and (prefers-contrast:no-preference) {
   html[data-glass]:not([data-glass=off]) body .appearance-panel .appearance-lens {
-    border-color:#ffffff30;
-    box-shadow:inset 0 1px 3px #fff3,0 6px 16px #0002;
-    background:radial-gradient(ellipse 38% 12% at 26% 0%,#fff7,transparent),
-      linear-gradient(transparent,#0008 38% 62%,transparent)!important;
+    color:white; border-color:#ffffff25; text-shadow:0 1px 5px #0009;
+    box-shadow:inset 0 2px 5px #ffffff18,0 5px 16px #0002;
+    background:radial-gradient(ellipse 36% 24% at 25% 0%,#ffffff30,transparent),
+      linear-gradient(transparent,#0008 35% 65%,transparent)!important;
   }
-  html[data-glass]:not([data-glass=off]) body #chatQuickBar[data-glass-surface] {
-    border-color:color-mix(in srgb,currentColor 12%,transparent);
-    box-shadow:0 5px 20px #0002;
-    --rim-strength:.23; --ink-fill:88%; --edge-fill:56%;
-  }
-  html[data-glass=high]:not([data-glass=off]) body #chatQuickBar[data-glass-surface] {
-    --rim-strength:.34; --edge-fill:36%;
-  }
-  html[data-glass]:not([data-glass=off]) body #chatQuickBar[data-glass-surface] > .glass-optical-layer {
-    box-shadow:inset 0 1px 3px #fff1;
-    background:radial-gradient(ellipse 22% 6px at var(--glint-at,30%) 0%,#fff5,transparent),
-      radial-gradient(ellipse 34% 64% at var(--glint-at,30%) 0%,color-mix(in srgb,var(--foil) 13%,transparent),transparent),
-      linear-gradient(transparent,color-mix(in srgb,var(--surface) var(--ink-fill),transparent) 29% 71%,transparent),
-      color-mix(in srgb,var(--surface) var(--edge-fill),transparent);
+  /* WebKit's section copy is displaced along the edge, never flipped through the text. */
+  html[data-glass]:not([data-glass=off]) body #chatQuickBar[data-refraction-source][data-glass-surface] {
+    /* Suppress the second, undistorted copy underneath the reflected text. */
+    --edge-fill:calc(82% - 41% * var(--photo-share,0));
   }
   #chatQuickBar[data-glass-surface] .glass-dock-refractor {
-    opacity:.34; transform:scaleY(-1);filter:none!important;
-    mask-image:linear-gradient(#000,transparent 15% 85%,#000);
+    opacity:.32;
+    mask-image:linear-gradient(#000,transparent 18% 82%,#000);
   }
   html[data-glass=high] #chatQuickBar[data-glass-surface] .glass-dock-refractor {
-    opacity:.58; mask-image:linear-gradient(#000 5%,transparent 29% 71%,#000 95%);
+    opacity:.53; mask-image:linear-gradient(#000,transparent 30% 70%,#000);
   }
   html[data-glass] body .site-header-nav[data-glass-surface] .glass-dock-refractor {
     mask-image:linear-gradient(#0009,transparent 27% 73%,#0009);
@@ -1017,11 +979,11 @@ html .jase-arrival #arrivalSkill em {
 }
 html[data-theme=light] .jase-arrival #arrivalSkill em {color:var(--day)}
 html[data-theme=dark] .jase-arrival #arrivalSkill em {color:var(--night)}
-#arrivalSkill em[data-style="0"] {--day:#814416;--night:#ffcf9d;font:italic 600 1.17em Georgia,serif}
-#arrivalSkill em[data-style="1"] {--day:#4e4085;--night:#dbc5ff;font:600 .95em ui-monospace,monospace}
-#arrivalSkill em[data-style="2"] {--day:#136154;--night:#aaf3db;font:750 1.06em system-ui,sans-serif}
-#arrivalSkill em[data-style="3"] {--day:#8d3155;--night:#ffbccc;font:italic 700 1.13em 'Avenir Next',system-ui,sans-serif}
-#arrivalSkill em[data-style="4"] {--day:#764e08;--night:#ffe197;font:700 1.13em 'Palatino Linotype',Palatino,serif}
+#arrivalSkill em[data-style="0"] {--day:#814416;--night:#ffcf9d;font:italic 500 1.14em Georgia,serif}
+#arrivalSkill em[data-style="1"] {--day:#4e4085;--night:#dbc5ff;font:550 1.04em system-ui,sans-serif}
+#arrivalSkill em[data-style="2"] {--day:#136154;--night:#aaf3db;font:600 1.04em system-ui,sans-serif}
+#arrivalSkill em[data-style="3"] {--day:#8d3155;--night:#ffbccc;font:italic 550 1.06em 'Avenir Next',system-ui,sans-serif}
+#arrivalSkill em[data-style="4"] {--day:#764e08;--night:#ffe197;font:600 1.12em 'Palatino Linotype',Palatino,serif}
 @media(min-width:740px) {
   html .jase-arrival #arrivalSkill {min-height:3em}
 }
@@ -1030,12 +992,12 @@ html[data-theme=dark] .jase-arrival #arrivalSkill em {color:var(--night)}
 }
 @media(prefers-reduced-motion:no-preference){
   html:not([data-quality=low]) .jase-arrival.arrival-drift .sky-frame > .jase-sky {
-    animation:sky-tide 16s ease-in-out infinite alternate;
+    animation:sky-tide 34s ease-in-out infinite alternate;
   }
   .jase-arrival.arrival-drift[data-paused] .sky-frame > .jase-sky {animation-play-state:paused!important}
   @keyframes sky-tide {
     from {transform:scale(1.09) translate(-2%,1%) rotate(-1deg)}
-    to {transform:scale(1.14) translate(2%,-2%) rotate(1.5deg)}
+    to {transform:scale(1.11) translate(.5%,-.5%) rotate(.3deg)}
   }
   :where(main,header,nav,.jase-arrival,.appearance-panel) :is(button:not(:disabled),a[href],summary) {
     transition-property:color,background-color,box-shadow,transform,scale;
@@ -1044,12 +1006,34 @@ html[data-theme=dark] .jase-arrival #arrivalSkill em {color:var(--night)}
   :where(main,header,nav,.jase-arrival,.appearance-panel) :is(button:not(:disabled),a[href],summary):active {
     scale:.965;transition-duration:80ms;
   }
-  @supports (animation-timeline:view()) {
-    main section :is(.editorial-entry,.timeline-item,.sf-workstream-card,.month-section,.policy-card,.link-card) {
-      animation:story-rise linear both;
-      animation-timeline:view();
-      animation-range:entry 0% entry 55%;
-    }
-    @keyframes story-rise {from {translate:0 14px} to {translate:0 0}}
-  }
+  /* Keep reading positions stable so the optical copy follows the original text. */
+}
+
+/* Keep the specialism and the direct route in view without another panel. */
+.jase-arrival .arrival-specialty {
+  margin: -.35rem auto 1rem;
+  font-weight: 520;
+  font-size: clamp(.92rem, 1.45vw, 1.16rem);
+  text-wrap: balance;
+}
+.jase-arrival .arrival-projects {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: .5em;
+  font-size: .95rem;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .34em;
+  text-decoration-color: color-mix(in srgb,currentColor 38%,transparent);
+}
+.jase-arrival .arrival-projects:is(:hover,:focus-visible) { text-decoration-color: currentColor; }
+.jase-arrival :is(.arrival-projects,.arrival-specialty)[hidden] { display: none; }
+@media (min-height: 541px) {
+  .jase-arrival .arrival-visual { width: min(96vw, 49svh, 490px); }
+  .jase-arrival .arrival-body { padding-bottom: max(1rem,env(safe-area-inset-bottom)); }
+}
+@media (min-height: 541px) and (max-height: 730px) {
+  .jase-arrival .arrival-visual { width: min(90vw, 40svh); }
+  .jase-arrival .arrival-specialty { margin-bottom: .45rem; }
 }

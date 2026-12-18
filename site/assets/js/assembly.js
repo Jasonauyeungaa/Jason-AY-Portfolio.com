@@ -41,7 +41,6 @@
   } catch { /* The current page still remembers its completed content. */ }
 
   function finish(element) {
-    delete element.dataset.formingPhoto;
     element.removeAttribute('data-awaiting-grains');
     if (!publicPage || !keys.has(element)) return;
     seen.add(keys.get(element));
@@ -210,9 +209,8 @@
       }
     }
     const heading = element.matches('h1,h2,h3');
-    const duration = photo ? 1550 : heading ? 1170 : 840;
+    const duration = photo ? 1100 : heading ? 940 : 740;
     element.removeAttribute('data-awaiting-grains');
-    if (photo) element.dataset.formingPhoto = '';
     const reveal = element.animate(
       [{ opacity: 0, clipPath:'inset(0 100% 0 0)' },
        { opacity: 0, clipPath:'inset(0 100% 0 0)', offset: .47 },
@@ -301,7 +299,7 @@
       context.rect(box.left, box.top, box.width, box.height);
       context.clip();
     }
-    context.globalAlpha = fade * (beat.photo ? 1 : beat.heading ? 1 : .89);
+    context.globalAlpha = fade * (beat.photo ? .5 : beat.heading ? .82 : .66);
     for (const group of beat.groups) {
       context.fillStyle = group.color;
       for (const dot of group.dots) {
@@ -542,8 +540,7 @@
 
   const inView = new Set();
   function queue(element) {
-    const priority = element.matches('.home-portrait-image, .case-photo') ? 0 :
-      element.matches('h1, .section-title, h2') ? 1 : element.matches('img,h3,.landing-word-label') ? 2 : 3;
+    const priority = element.matches('h1, .section-title, h2') ? 1 : element.matches('img,h3,.landing-word-label') ? 2 : 3;
     prepare(element, priority);
   }
   const observer = new IntersectionObserver(entries => {
@@ -567,14 +564,12 @@
 
   const excluded = '.case-brand, .company-logo, .project-logo, .edu-logo, .evidence-media__logo, .glass-dock-copy, .glass-optical-layer, .sr-only, form, [contenteditable], [role="dialog"], dialog, .jb-chat-messages, [data-glass-exclude], [hidden]';
   const subjects = [
-    'h1', '.section-title', '.landing-word-label', '.case-tagline',
-    '.case-photo', '.home-portrait-image', '.case-story-link strong',
+    'h1', '.section-title', '.landing-word-label',
     '.visit-path h2', '.policy-card h2', '.project-card h3', '.timeline-item h3',
     '.award-card h3', '.sf-workstream-card h3', '.skill-category h3', '#gallery img'
   ].concat(publicPage ? [
-    'h2', 'h3', 'h4', 'p:not(.landing-words)', 'li:not(:has(p, h3, h4, li, strong, img))',
-    '.home-snapshot-item strong', '.metric-label', '.visit-path strong', '.hero-kicker', '.hero-cta-actions a',
-    'img:not(.browser-stage-image, .case-photo, .home-portrait-image)', 'figcaption', 'blockquote:not(:has(p))'
+    // Keep faces, copy and controls readable while JASE draws section headings.
+    'h2', '.visit-path strong'
   ] : []).join(', ');
 
   function register(root) {

@@ -8,23 +8,24 @@
 
   const copy = {
     en: {
-      title: 'I’m JASE, Jason’s assistant.', question: 'What brings you here?',
+      title: 'Jason Au‑Yeung', specialty: 'AI engineering · Operations automation', projects: 'View projects', question: 'What brings you here?',
       skip: 'Skip intro', change: 'Change focus', guide: 'Continue with JASE', route: 'Your visit', browse: 'Browse without a guide'
     },
     'zh-TW': {
-      title: '我係 JASE，Jason 嘅助手。', question: '今次嚟想了解啲咩？',
+      title: 'Jason Au‑Yeung', specialty: 'AI 工程 · 營運自動化', projects: '直接睇作品', question: '今次嚟想了解啲咩？',
       skip: '略過開場', change: '更改方向', guide: '繼續 JASE 導覽', route: '為你揀選', browse: '自行瀏覽'
     },
     'zh-CN': {
-      title: '我是 JASE，Jason 的助手。', question: '这次想了解些什么？',
+      title: 'Jason Au‑Yeung', specialty: 'AI 工程 · 运营自动化', projects: '直接看项目', question: '这次想了解些什么？',
       skip: '跳过开场', change: '更改方向', guide: '继续 JASE 导览', route: '为你挑选', browse: '自行浏览'
     },
     es: {
-      title: 'Soy JASE, el asistente de Jason.', question: '¿Qué te trae por aquí?',
+      title: 'Jason Au‑Yeung', specialty: 'Ingeniería de IA · Automatización de procesos', projects: 'Ver proyectos', question: '¿Qué te trae por aquí?',
       skip: 'Saltar introducción', change: 'Cambiar enfoque', guide: 'Continuar con JASE', route: 'Tu recorrido', browse: 'Explorar sin guía'
     }
   };
 
+  const exampleSeconds = 7.5;
   const greeting = {
     en: [['Good morning', 'Good afternoon', 'Good evening'], 'I can show you', ['how Jason builds AI agents.', 'his work in aviation.', 'how he automates procurement.', 'what he’s building at C4T Labs.', 'his team’s AWS hackathon project.'], 'What brings you here?', 'Pause motion', 'Play motion'],
     'zh-TW': [['早晨', '午安', '晚上好'], '我可以帶你睇', ['Jason 點樣開發 AI 助手。', '佢喺航空業做過嘅項目。', '佢點樣將採購流程自動化。', '佢喺 C4T Labs 做緊啲咩。', '佢哋團隊嘅 AWS 比賽作品。'], '你今次想了解啲咩？', '暫停動畫', '播放動畫'],
@@ -162,13 +163,10 @@
       }
       return dots;
     }
-    const sequence = [
-      ['JASE',0], ['flight',1], ['AWS',4], ['knot',2], ['C4T',3],
-      ['JASON',0], ['HAECO',1], ['eclipse',4], ['SF',2], ['spiral',3]
-    ];
-    const words = new Map(sequence.map(([shape]) => shape).filter(x => x === x.toUpperCase()).map(x => [x, lettering(x)]));
-    let held = null, nextFeed = 0, cycle = 0, energy = 0, response = null;
+    // Keep the signature legible. Only a visitor's choice changes its shape.
+    const words = new Map();
     const replies = { hiring: ['flight',1], explore: ['knot',2], engineering: ['AWS',4], operations: ['SF',2], startup: ['C4T',3] };
+    let held = null, nextFeed = 0, cycle = 0, energy = 0, response = null;
     function respond(choice) {
       // Retarget the visible formation, even if the previous choice is still forming.
       if (!response && !replies[choice]) return;
@@ -178,13 +176,12 @@
         dot.startZ = dot.z;
       }
       transitionAt = t;
-      if (!replies[choice]) { response = null; cycle = 0; return; }
-      response = { shape: replies[choice], at: t, duration: choice === 'hiring' || choice === 'explore' ? 4 : 1.6 };
-      describe(response.shape[1]);
+      response = replies[choice] || null;
+      cycle = 0;
+      describe(response?.[1] ?? 0);
       request();
     }
     let transitionAt = -10;
-    const period = 3.05;
     const projected = [0,0];
     function formation(dot,type,i,yaw,pitch) {
       const [x,y,z] = dot.volume[type] ||= window.jaseGrain(type,i);
@@ -205,26 +202,26 @@
       if (quiet || paused) return;
       request();
       const quality = document.documentElement.dataset.quality;
-      if (now - last < ({low: 44, balanced: 30, full: 15}[quality])) return;
+      // Avoid alternating long and short frames near the display's refresh rate.
+      const interval = 1000 / ({low: 20, balanced: 30, full: 60}[quality] || 30);
+      if (now - last < interval - 1.5) return;
       const dt = Math.min(.06, (now - last) / 1000);
       last = now;
       t += dt;
       if (held && t >= nextFeed) feed();
       energy *= Math.exp(-dt * (held ? .025 : .105));
-      if (response && t - response.at > response.duration) { response = null; cycle = 0; }
       if (!held && !response) cycle += dt;
-      const [shape, topic] = response?.shape || sequence[Math.max(0,Math.floor(cycle / period)) % sequence.length];
-      describe(topic);
+      const shape = response?.[0] ?? 'JASE';
+      if (!response) describe(Math.floor(cycle / exampleSeconds), cycle % exampleSeconds);
       if (canvas.dataset.shape !== shape) canvas.dataset.shape = shape;
-      const step = cycle % period;
-      const travel = (t-transitionAt) / (response?.duration === 4 ? 1.18 : .82);
-      const blend = response ? smooth((response.duration-t+response.at)/.48)
-        : smooth(step / .92) * smooth((period - step) / .85);
+      const travel = (t-transitionAt) / (dialog.dataset.selected ? .9 : 1.35);
+      const blend = response ? 1 : smooth(t / 1.55);
+      if (shape === shape.toUpperCase() && !words.has(shape)) words.set(shape, lettering(shape));
       const charge = Math.round(energy * 100);
       if (canvas.dataset.charge !== String(charge)) canvas.dataset.charge = String(charge);
       const word = words.get(shape);
       const axis = angle => ({s:sin(angle),c:cos(angle)});
-      const modelYaw = axis(.58*sin(t*.74)), modelPitch=axis(.24*cos(t*.86));
+      const modelYaw = axis(.45*sin(t*.44)), modelPitch=axis(.2*cos(t*.52));
       const touches = cursor && !held ? [cursor] : [];
       ctx.setTransform(scale, 0, 0, scale, 300 * scale, 300 * scale);
       ctx.clearRect(-300, -300, 600, 600);
@@ -263,9 +260,11 @@
           if (blend) {
             const target = word?.length ? word[((i * streams.length + lane) * 7919) % word.length] : formation(dot,shape,i,modelYaw,modelPitch);
             if (!word) z += (target[2]*.62-z)*blend;
-            const mix = blend;
-            px += (target[0] + sin(dot.noise+t)*1.7 - px) * mix;
-            py += (target[1] + cos(dot.noise+t)*1.7 - py) * mix;
+            // A few grains at a time leave the lettering and rejoin it.
+            const drift = Math.max(0, 1 - Math.abs(phase - .5) * 12);
+            const mix = blend * (1 - smooth(drift) * (.34 + energy * .28));
+            px += (target[0] + sin(dot.noise+t*.7)*1.25 - px) * mix;
+            py += (target[1] + cos(dot.noise+t*.7)*1.25 - py) * mix;
           }
           if (travel < 1 && dot.startX != null) {
             const mix = smooth((travel - dot.delay * .08) / .88);
@@ -302,10 +301,10 @@
           py += dot.dy;
           const intensity = flight < 1 ? .88 : smooth(phase * 9) * smooth((1 - phase) * 5) * smooth((t - dot.delay*.55 + .32) * 2);
           const fade = smooth((297 - Math.hypot(px, py)) / 60) * smooth((226 - py) / 48);
-          const luminosity = intensity * fade * (.68 + .32 * z) * (.83 + .17 * cos(dot.noise + t * 3));
+          const luminosity = intensity * fade * (.68 + .32 * z) * (.83 + .17 * cos(dot.noise + t * 1.3));
           if (luminosity < .015) continue;
-          ctx.globalAlpha = Math.min(1, luminosity * (1 + energy*.38));
-          const point = dot.weight * (1.42 + .74 * z + energy*.22);
+          ctx.globalAlpha = Math.min(1, luminosity * (.78 + energy*.48));
+          const point = dot.weight * (1.29 + .54 * z + energy*.22);
           if (dot.white) ctx.fillStyle = light ? '#29224c' : '#fff9ea';
           ctx.fillRect(px, py, point, point);
           if (dot.white) ctx.fillStyle = color;
@@ -385,7 +384,10 @@
     document.addEventListener('visibilitychange', () => { release(); request(); }, {signal});
     motion.addEventListener('change', () => {
       release();
-      if (motion.matches) dialog.querySelectorAll('.arrival-mote').forEach(mote => mote.remove());
+      if (motion.matches) {
+        dialog.querySelectorAll('.arrival-mote').forEach(mote => mote.remove());
+        dialog.querySelector('#arrivalSkill em').style.opacity = '';
+      }
       request();
     }, {signal});
     request();
@@ -412,6 +414,14 @@
     const heading = node('h2', 'arrival-title');
     heading.id = 'arrivalQuestion';
     heading.tabIndex = -1;
+    const specialty = node('p', 'arrival-specialty', labels.specialty);
+    const projects = node('a', 'arrival-projects', labels.projects);
+    projects.href = '#projects';
+    projects.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      enter('projects');
+    });
     const prompt = node('p', 'arrival-prompt', labels.question);
     prompt.id = 'arrivalPrompt';
     const options = node('div', 'arrival-options');
@@ -438,11 +448,11 @@
       dialog.toggleAttribute('data-paused', paused);
       pause.textContent = paused ? playText : pauseText;
       orb.pause?.(paused);
-      dialog.getAnimations({ subtree: true }).filter(a => a.effect?.target?.classList.contains('arrival-mote'))
+      dialog.getAnimations({ subtree: true }).filter(a => a.effect?.target === accent || a.effect?.target?.classList.contains('arrival-mote'))
         .forEach(a => paused ? a.pause() : a.play());
     }, 'arrival-pause');
     pause.hidden = motion.matches || navigator.connection?.saveData || false;
-    introduction.append(clock, heading, skill, prompt, options, back);
+    introduction.append(clock, heading, specialty, skill, prompt, options, projects, back);
     container.append(pause);
     container.append(visual, introduction, skip);
     dialog.setAttribute('aria-labelledby', heading.id);
@@ -464,16 +474,20 @@
     const orb = drawOrb(canvas, artwork, events.signal, describe);
     let departure = null;
     const clockTimer = setInterval(tick, 15000);
-    function describe(topic) {
+    function describe(index, elapsed = 0) {
+      const topic = index % examples.length;
+      // Let the old example recede before changing type. Pause freezes this clock.
+      const outgoing = elapsed > exampleSeconds - .42;
+      if (outgoing || accent.style.opacity) {
+        accent.style.opacity = outgoing ? String(.35 + .65 * (exampleSeconds - elapsed) / .42) : '';
+      }
       if (topic === example) return;
       example = topic;
       accent.textContent = examples[example];
       accent.dataset.style = String(example);
       if (paused || motion.matches || navigator.connection?.saveData) return;
-      accent.animate([
-        { opacity: .18, transform: 'translateY(.32em)', filter: 'blur(3px)' },
-        { opacity: 1, transform: 'none', filter: 'blur(0)' }
-      ], { duration: 360, easing: 'cubic-bezier(.2,.75,.2,1)' });
+      accent.getAnimations().forEach(animation => animation.cancel());
+      accent.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 680, easing: 'ease-out' });
     }
 
     let selectedPurpose = '';
@@ -487,6 +501,8 @@
       skill.replaceChildren(prefix + ' ', accent);
       pause.textContent = paused ? playText : pauseText;
       skip.textContent = labels.skip;
+      specialty.textContent = labels.specialty;
+      projects.textContent = labels.projects;
       back.textContent = jase.previous;
       prompt.textContent = help;
       ask(selectedPurpose);
@@ -495,7 +511,7 @@
       selectedPurpose = purpose;
       heading.textContent = purpose ? jase[purpose === 'hiring' ? 'hiringPrompt' : 'explorePrompt'] : labels.title;
       if (!purpose) orb.respond?.('');
-      prompt.hidden = Boolean(purpose);
+      prompt.hidden = specialty.hidden = projects.hidden = Boolean(purpose);
       const choices = purpose ? focusOptions : purposeOptions;
       options.replaceChildren(...choices.map(([id, label]) => button(jase[label], () => {
         if (!purpose) {
@@ -522,6 +538,7 @@
 
     function enter(reason) {
       if (departure) return;
+      window.dispatchEvent(new Event('portfolio:welcome-leaving'));
       const box = visual.getBoundingClientRect();
       departure = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
       if (motion.matches || navigator.connection?.saveData) dialog.close(reason);
@@ -543,7 +560,13 @@
       dialogOpen = false;
       if (!visit) save({ skipped: true });
       const name = document.querySelector('.home-browser-copy h1');
-      if (name && (!returnFocus || returnFocus === document.body)) {
+      if (dialog.returnValue === 'projects') {
+        const target = document.getElementById('project-heading');
+        history.replaceState(history.state, '', '#projects');
+        document.getElementById('projects').scrollIntoView({ behavior: 'instant' });
+        target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+      } else if (name && (!returnFocus || returnFocus === document.body)) {
         name.tabIndex = -1;
         name.focus({ preventScroll: true });
       } else if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
