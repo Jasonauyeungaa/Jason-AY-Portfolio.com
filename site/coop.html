@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-voc/ANKfzjsqcpb7SJBj5OUhjkzdOK2uEXglOOk5mpg='; img-src 'self' data:; connect-src 'self' https://jason-portfolio-answer.jasonayc0122.workers.dev https://script.google.com https://script.googleusercontent.com https://ipwho.is; form-action 'self' https://script.google.com; base-uri 'self';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'sha256-voc/ANKfzjsqcpb7SJBj5OUhjkzdOK2uEXglOOk5mpg='; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ipwho.is https://jason-portfolio-answer.jasonayc0122.workers.dev; form-action 'self' https://script.google.com; base-uri 'self';">
     <style>html{background:#000;color-scheme:dark}html[data-theme="light"]{background:#f8f8f8;color-scheme:light}</style>
     <meta name="theme-color" content="#000000">
     <link rel="preconnect" href="https://script.google.com">
@@ -14,7 +14,7 @@
     <link rel="shortcut icon" href="assets/images/logos/web-logo/favicon.ico">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/images/logos/web-logo/apple-touch-icon.png">
     <link rel="stylesheet" href="assets/css/site-loader.css?v=20261206chip">
-    <script src="assets/js/runtime-prefs.js?v=20261207once" data-site-loader></script>
+    <script src="assets/js/runtime-prefs.js?v=20261218public" data-site-loader></script>
     <title>HAECO Co-op Experience | Jason Au-Yeung</title>
     <meta name="description" content="One-year co-op at HAECO: data analytics, lean improvement and digital innovation in aircraft maintenance operations.">
     <meta property="og:type" content="website">
@@ -29,19 +29,22 @@
     <meta name="twitter:description" content="One-year co-op at HAECO: data analytics, lean improvement and digital innovation in aircraft maintenance operations.">
     <meta name="twitter:image" content="https://jasonauyeungaa.github.io/Jason-AY-Portfolio.com/site/assets/images/CV/Me.webp">
     <link rel="stylesheet" href="assets/css/tokens.css?v=20261206chip">
-    <link rel="stylesheet" href="assets/css/styles.css?v=20261208mobile">
-    <link rel="stylesheet" href="assets/css/m3-nav.css?v=20261206chip">
+    <link rel="stylesheet" href="assets/css/styles.css?v=20261213menu">
+    <link rel="stylesheet" href="assets/css/m3-nav.css?v=20261213flow">
     <link rel="stylesheet" href="assets/css/coop.css?v=20261206chip">
     <link rel="stylesheet" href="assets/css/chat.css?v=20261206chip">
-    <link rel="stylesheet" href="assets/css/spectral.css?v=20261206chip">
-    <link rel="stylesheet" href="assets/css/case-story.css?v=20261206edge">
-    <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261207cinema">
-    <link rel="stylesheet" href="assets/css/portfolio-header.css?v=20261206chip">
-    <script src="assets/js/translations.js?v=20261218cf"></script>
+    <link rel="stylesheet" href="assets/css/spectral.css?v=20261212cover">
+    <link rel="stylesheet" href="assets/css/case-story.css?v=20261217blend">
+    <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261217silk">
+    <link rel="stylesheet" href="assets/css/portfolio-header.css?v=20261213flow">
+    <script src="assets/js/translations.js?v=20261218public"></script>
     <link rel="stylesheet" href="assets/css/dot-contact.css?v=20261205dot">
-    <link rel="stylesheet" href="assets/css/assembly.css?v=20261207once">
-    <script defer src="assets/js/assembly.js?v=20261208mobile"></script>
-    <link rel="stylesheet" href="assets/css/daylight.css?v=20261207day">
+    <link rel="stylesheet" href="assets/css/assembly.css?v=20261212lens3">
+    <script defer src="assets/js/assembly.js?v=20261217prism"></script>
+    <link rel="stylesheet" href="assets/css/daylight.css?v=20261217prism">
+    <link rel="stylesheet" href="assets/css/appearance.css?v=20261217orbit">
+    <script defer src="assets/js/visit-layout.js?v=20261217prism"></script>
+    <script defer src="assets/js/appearance.js?v=20261217silk"></script>
 </head>
 <body data-page="coop">
     <div class="site-loader" hidden aria-hidden="true">
@@ -63,6 +66,12 @@
     <nav class="glass-nav site-header-nav portfolio-header">
         <div class="nav-container site-header-bar">
             <div class="site-header-leading">
+                <button type="button" class="control-btn side-menu-toggle" aria-controls="siteSideMenu" aria-expanded="false" aria-label="Open navigation menu">
+                    <span class="side-menu-toggle-icon" aria-hidden="true">
+                        <span class="side-menu-toggle-line"></span><span class="side-menu-toggle-line"></span><span class="side-menu-toggle-line"></span>
+                    </span>
+                    <span class="side-menu-toggle-label" aria-hidden="true">Menu</span>
+                </button>
                 <a class="portfolio-brand" href="index.html" data-i18n-aria="header.home" aria-label="Back to portfolio">
                     <span class="portfolio-brand-mark portfolio-brand-mark--personal"><img src="assets/images/logos/web-logo/icon-transparent.png" alt="" decoding="async"></span>
                     <span class="portfolio-brand-label" data-i18n="header.haeco">HAECO</span>
@@ -79,16 +88,7 @@
             </div>
             <div class="nav-controls site-header-controls">
                 <button id="siteSearchToggle" class="control-btn search-toggle" type="button" aria-label="Search" data-ui-icon="search"></button>
-                <div class="lang-switcher">
-                    <button class="lang-toggle" type="button" aria-label="Language" data-ui-icon="globe"></button>
-                    <div class="lang-dropdown">
-                        <button class="lang-btn active" type="button" data-lang="en">English</button>
-                        <button class="lang-btn" type="button" data-lang="zh-TW">繁體中文</button>
-                        <button class="lang-btn" type="button" data-lang="zh-CN">简体中文</button>
-                        <button class="lang-btn" type="button" data-lang="es">Español</button>
-                    </div>
-                </div>
-                <button id="themeToggle" class="control-btn" aria-label="Toggle dark mode" data-ui-icon="moon"></button>
+                <button type="button" class="appearance-toggle" aria-label="Settings" aria-haspopup="dialog" aria-controls="appearancePanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 7h6m5 0h7M3 17h11m5 0h2"/><circle cx="11" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/></svg></button>
             </div>
         </div>
     </nav>
@@ -145,32 +145,32 @@
             <div class="container">
                 <h2 class="section-title" data-i18n="coop.highlights.title">Key Highlights</h2>
                 <div class="highlights-grid">
-                    <div class="highlight-card deboxed-card">
+                    <div class="highlight-card deboxed-card editorial-entry">
                         <div class="highlight-icon" data-icon-slot>🏆</div>
                         <h3 data-i18n="coop.highlights.hackathon.title">AWS AI Hackathon Champion</h3>
                         <p data-i18n="coop.highlights.hackathon.desc">Grand Prize Winner among 130+ teams. Developed HAECO Bay Management System within 14 days.</p>
                     </div>
-                    <div id="techathon" class="highlight-card deboxed-card">
+                    <div id="techathon" class="highlight-card deboxed-card editorial-entry">
                         <div class="highlight-icon" data-icon-slot>💡</div>
                         <h3 data-i18n="coop.highlights.techathon.title">Internal Techathon preparation</h3>
                         <p data-i18n="coop.highlights.techathon.desc">Prepared the framework and materials for HAECO’s first internal Techathon.</p>
                     </div>
-                    <div id="leanday" class="highlight-card deboxed-card">
+                    <div id="leanday" class="highlight-card deboxed-card editorial-entry">
                         <div class="highlight-icon" data-icon-slot>🎤</div>
                         <h3 data-i18n="coop.highlights.leanday.title">Lean Day MC</h3>
                         <p data-i18n="coop.highlights.leanday.desc">Master of Ceremony at HAECO Lean Day 2025, engaging executives in the Annual Kaizen showcase.</p>
                     </div>
-                    <div class="highlight-card deboxed-card">
+                    <div class="highlight-card deboxed-card editorial-entry">
                         <div class="highlight-icon" data-icon-slot>🎙️</div>
                         <h3 data-i18n="coop.highlights.media.title">4 Media Interviews</h3>
                         <p data-i18n="coop.highlights.media.desc">Participated in media and industry interviews following the AWS AI Hackathon championship.</p>
                     </div>
-                    <div class="highlight-card deboxed-card">
+                    <div class="highlight-card deboxed-card editorial-entry">
                         <div class="highlight-icon" data-icon-slot>🌍</div>
                         <h3 data-i18n="coop.highlights.reinvent.title">AWS re:Invent</h3>
                         <p data-i18n="coop.highlights.reinvent.desc">Attended AWS re:Invent conference in Las Vegas, representing HAECO and sharing our innovation.</p>
                     </div>
-                    <div class="highlight-card deboxed-card">
+                    <div class="highlight-card deboxed-card editorial-entry">
                         <div class="highlight-icon" data-icon-slot>🎉</div>
                         <h3 data-i18n="coop.highlights.anniversary.title">75th Anniversary Helper</h3>
                         <p data-i18n="coop.highlights.anniversary.desc">Contributed to HAECO's 75th Birthday Celebration, supporting the milestone event.</p>
@@ -802,11 +802,11 @@
         </div>
     </footer>
 
-    <script defer src="assets/js/icons.js?v=20261206dotface"></script>
-    <script defer src="assets/js/site-core.js?v=20261202conversation"></script>
+    <script defer src="assets/js/icons.js?v=20261213restore"></script>
+    <script defer src="assets/js/site-core.js?v=20261217silk"></script>
     <script defer src="assets/js/media-data.js?v=20261203branded"></script>
-    <script defer src="assets/js/search.js?v=20261207day"></script>
-    <script defer src="assets/js/main.js?v=20261207day"></script>
+    <script defer src="assets/js/search.js?v=20261212cover"></script>
+    <script defer src="assets/js/main.js?v=20261213flow"></script>
     <script defer src="assets/js/animate.js?v=20261208mobile"></script>
     <script defer src="assets/js/gallery-coverflow.js?v=20261203gallery"></script>
     <script defer src="assets/js/coop.js"></script>
@@ -819,11 +819,11 @@
     <script defer src="assets/js/dot-autocomplete.js?v=20261206dialogue"></script>
     <script defer src="assets/js/dot-actions.js?v=20261207day"></script>
     <script defer src="assets/js/dot-contact.js?v=20261205dot"></script>
-    <script defer src="assets/js/dot-presence.js?v=20261206dotface"></script>
-    <script defer src="assets/js/assistant.js?v=20261218guide"></script>
+    <script defer src="assets/js/dot-presence.js?v=20261217light"></script>
+    <script defer src="assets/js/assistant.js?v=20261218public"></script>
     <script defer src="assets/js/highlight-ask.js?v=20261207day"></script>
-    <script defer src="assets/js/context-menu.js?v=20261207day"></script>
-    <script defer src="assets/js/optical-glass.js?v=20261207day"></script>
-    <script defer src="assets/js/m3-nav.js?v=20261207day"></script>
+    <script defer src="assets/js/context-menu.js?v=20261212cover"></script>
+    <script defer src="assets/js/optical-glass.js?v=20261217silk"></script>
+    <script defer src="assets/js/m3-nav.js?v=20261213foil"></script>
 </body>
 </html>

@@ -1,6 +1,5 @@
 // Mobile dock with direct drag and keyboard navigation.
 (() => {
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const currentPage = document.body?.dataset?.page || 'home';
   const onHome = ['home', 'index'].includes(currentPage);
 
@@ -178,6 +177,12 @@
   });
 
   let drag = null;
+  let relax;
+  function releaseStretch() {
+    clearTimeout(relax);
+    lens.style.setProperty('--pull-x','1');
+    lens.style.setProperty('--pull-y','1');
+  }
 
   nav.addEventListener('pointerdown', (event) => {
     if (drag || event.button !== 0 || !event.isPrimary) return;
@@ -191,6 +196,7 @@
       x: event.clientX,
       y: event.clientY,
       center: centerOf(links[startIndex]),
+      lastX: event.clientX, lastTime: event.timeStamp,
       index: startIndex,
       dragging: false
     };
@@ -211,11 +217,23 @@
     const center = Math.min(centerOf(links.at(-1)), Math.max(centerOf(links[0]), drag.center + deltaX));
     drag.index = links.reduce((nearest, link, index) =>
       Math.abs(centerOf(link) - center) < Math.abs(centerOf(links[nearest]) - center) ? index : nearest, 0);
+    const dx = event.clientX - drag.lastX;
+    const stretch = Math.min(1, Math.abs(dx)/Math.max(8,event.timeStamp-drag.lastTime));
+    drag.lastX = event.clientX;
+    drag.lastTime = event.timeStamp;
+    clearTimeout(relax);
+    relax = setTimeout(releaseStretch,75);
+    nav.style.setProperty('--drag-light',100*center/nav.offsetWidth+'%');
+    lens.style.setProperty('--pull-x',1+.32*stretch);
+    lens.style.setProperty('--pull-y',1-.19*stretch);
+    lens.style.setProperty('--shine',dx>0?'78%':'22%');
     positionLens(drag.index, center);
   }, { passive: false });
 
   const finishDrag = (event, cancelled = false) => {
     if (drag?.pointerId !== event.pointerId) return;
+    releaseStretch();
+    nav.style.removeProperty('--drag-light');
     const gesture = drag;
     drag = null;
     nav.classList.remove('is-pressed', 'is-dragging');
@@ -233,38 +251,11 @@
 
   window.requestAnimationFrame(() => setActive(activeIndex));
 
-  if (!prefersReducedMotion) {
-    let lastScrollY = window.scrollY;
-    let direction = 'up';
-    let travel = 0;
-    let hidden = false;
-    let ticking = false;
-
-    const applyHidden = (shouldHide) => {
-      if (hidden === shouldHide) return;
-      hidden = shouldHide;
-      nav.classList.toggle('is-hidden', shouldHide);
-    };
-
-    const update = () => {
-      ticking = false;
-      const currentScrollY = window.scrollY;
-      const delta = currentScrollY - lastScrollY;
-      nav.style.setProperty('--m3-reflect-x', `${24 + (Math.abs(currentScrollY) * 0.045) % 52}%`);
-      if (Math.abs(delta) < 1) return;
-      const nextDirection = delta > 0 ? 'down' : 'up';
-      if (nextDirection !== direction) { direction = nextDirection; travel = delta; }
-      else travel += delta;
-      lastScrollY = currentScrollY;
-      if (currentScrollY <= 100) { travel = 0; applyHidden(false); return; }
-      if (direction === 'down' && travel >= 60) applyHidden(true);
-      else if (direction === 'up' && travel <= -24) applyHidden(false);
-    };
-
-    window.addEventListener('scroll', () => {
-      if (ticking) return;
-      ticking = true;
-      window.requestAnimationFrame(update);
-    }, { passive: true });
-  }
+  // A scroll changes the current destination, never a keyboard or drag preview.
+  if (onHome) window.addEventListener('portfolio:section', event => {
+    const id = event.detail;
+    const index = id === 'contact' ? 4 : ['awards','experience','projects'].includes(id) ? 1 : 0;
+    if (index === activeIndex || keyboardIndex !== null || drag) return;
+    setActive(index);
+  });
 })();

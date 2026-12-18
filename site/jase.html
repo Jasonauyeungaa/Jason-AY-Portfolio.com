@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://challenges.cloudflare.com; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'sha256-m83pk8YLk+wQPAHgLHxdqhLKd3QDztrMcBWfEUi+B88='; img-src 'self' data:; connect-src 'self' https://jason-portfolio-answer.jasonayc0122.workers.dev https://ipwho.is https://script.google.com https://script.googleusercontent.com https://challenges.cloudflare.com https://cdn.jsdelivr.net https://huggingface.co https://*.hf.co https://*.huggingface.co; frame-src https://challenges.cloudflare.com; form-action 'self' https://script.google.com; base-uri 'self';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://challenges.cloudflare.com; worker-src 'self' blob: https://cdn.jsdelivr.net; style-src 'self' 'sha256-m83pk8YLk+wQPAHgLHxdqhLKd3QDztrMcBWfEUi+B88='; img-src 'self' data:; connect-src 'self' https://ipwho.is https://script.google.com https://script.googleusercontent.com https://challenges.cloudflare.com https://cdn.jsdelivr.net https://huggingface.co https://*.hf.co https://*.huggingface.co https://jason-portfolio-answer.jasonayc0122.workers.dev; frame-src https://challenges.cloudflare.com; form-action 'self' https://script.google.com; base-uri 'self';">
     <style>html{background:#000;color-scheme:dark}</style>
     <meta name="theme-color" content="#000000">
     <meta name="description" content="A guided overview of Jason Au-Yeung's projects and work experience.">
@@ -11,25 +11,28 @@
     <link rel="icon" type="image/png" sizes="32x32" href="assets/images/logos/web-logo/favicon.png">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/images/logos/web-logo/apple-touch-icon.png">
     <link rel="stylesheet" href="assets/css/site-loader.css?v=20261206chip">
-    <script src="assets/js/runtime-prefs.js?v=20261207once" data-site-loader></script>
+    <script src="assets/js/runtime-prefs.js?v=20261218public" data-site-loader></script>
     <title>JASE | Jason Au-Yeung</title>
-    <link rel="stylesheet" href="assets/css/jarvis-lab.css?v=20261206edge">
-    <link rel="stylesheet" href="assets/css/spectral.css?v=20261206chip">
-    <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261207cinema">
-    <link rel="stylesheet" href="assets/css/portfolio-header.css?v=20261206chip">
+    <link rel="stylesheet" href="assets/css/jarvis-lab.css?v=20261217prism">
+    <link rel="stylesheet" href="assets/css/spectral.css?v=20261212cover">
+    <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261217silk">
+    <link rel="stylesheet" href="assets/css/portfolio-header.css?v=20261213flow">
     <script src="assets/vendor/gsap-3.15.0.min.js" defer></script>
-    <script src="assets/js/site-core.js?v=20261202conversation" defer></script>
+    <script src="assets/js/site-core.js?v=20261217silk" defer></script>
     <script defer src="assets/js/ai-fallback.js?v=20261218guide"></script>
     <script src="assets/js/assistant-knowledge.js?v=20261206dialogue" defer></script>
     <script src="assets/js/assistant-engine.js?v=20261218cf" defer></script>
     <script src="assets/js/jarvis-story-data.js?v=20261207day" defer></script>
-    <script src="assets/js/jarvis-i18n.js?v=20261207a" defer></script>
-    <script defer src="assets/js/optical-glass.js?v=20261207day"></script>
+    <script src="assets/js/jarvis-i18n.js?v=20261213energy" defer></script>
+    <script defer src="assets/js/optical-glass.js?v=20261217silk"></script>
     <script defer src="assets/js/dot-actions.js?v=20261207day"></script>
-    <script type="module" src="assets/js/jarvis-lab.js?v=20261218guide"></script>
-    <link rel="stylesheet" href="assets/css/assembly.css?v=20261207once">
-    <script defer src="assets/js/assembly.js?v=20261208mobile"></script>
-    <link rel="stylesheet" href="assets/css/daylight.css?v=20261207day">
+    <script defer src="assets/js/jase-sky.js?v=20261217orbit"></script>
+    <script type="module" src="assets/js/jarvis-lab.js?v=20261218public"></script>
+    <link rel="stylesheet" href="assets/css/assembly.css?v=20261212lens3">
+    <script defer src="assets/js/assembly.js?v=20261217prism"></script>
+    <link rel="stylesheet" href="assets/css/daylight.css?v=20261217prism">
+    <link rel="stylesheet" href="assets/css/appearance.css?v=20261217orbit">
+    <script defer src="assets/js/appearance.js?v=20261217silk"></script>
 </head>
 <body data-page="jarvis-lab">
     <div class="site-loader site-loader--jase lab-loading" id="labLoading" hidden aria-hidden="true">
@@ -43,52 +46,23 @@
         <canvas class="glitter-canvas" id="glitterCanvas"></canvas>
     </div>
     <header class="lab-topbar portfolio-lab-header" data-chip-edge="seam">
+        <div class="lab-links">
         <a class="lab-back" href="index.html" aria-label="Back to Jason's portfolio">
             <img class="lab-portfolio-mark" src="assets/images/logos/web-logo/icon-transparent.png" alt="">
             <span data-ui="back">Portfolio</span>
         </a>
+        <a class="lab-dot-link" href="jason-dot.html">JASE Dot ↗</a>
+        </div>
         <div class="lab-brand" aria-label="JASE Lab">
             <span class="lab-brand__signal" aria-hidden="true"></span>
             <span>JASE</span>
             <span class="lab-brand__tag">ADAPTIVE STORY ENGINE</span>
         </div>
         <div class="lab-actions">
-            <button type="button" id="jaseTheme" class="lab-action" aria-label="Switch theme">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
-                    <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
-                    <path class="moon" d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/>
-                </svg>
-            </button>
-            <div class="lab-language" id="languageControl">
-                <button class="lab-action lab-language__trigger" id="languageButton" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="languageMenu" aria-label="Language">
-                    <span id="languageCurrent">EN</span>
-                    <span class="lab-language__chevron" aria-hidden="true"></span>
-                </button>
-                <div class="lab-language__menu" id="languageMenu" role="listbox" aria-label="Language" hidden>
-                    <button type="button" role="option" data-language-option="en" aria-selected="true"><strong>EN</strong><span>English</span></button>
-                    <button type="button" role="option" data-language-option="zh-TW" aria-selected="false"><strong>粵</strong><span>繁體中文</span></button>
-                    <button type="button" role="option" data-language-option="zh-CN" aria-selected="false"><strong>简</strong><span>简体中文</span></button>
-                    <button type="button" role="option" data-language-option="es" aria-selected="false"><strong>ES</strong><span>Español</span></button>
-                </div>
-                <select class="sr-only" id="languageSelect" tabindex="-1" aria-hidden="true">
-                    <option value="en">EN</option>
-                    <option value="zh-TW">粵</option>
-                    <option value="zh-CN">简</option>
-                    <option value="es">ES</option>
-                </select>
-            </div>
             <button class="lab-action" id="voiceButton" type="button" aria-pressed="false">
                 <span class="lab-action__dot" aria-hidden="true"></span>
                 <span data-ui="voiceOff">Voice off</span>
             </button>
-            <label class="lab-select-wrap voice-profile-wrap" aria-label="Voice preference">
-                <span class="sr-only">Voice preference</span>
-                <select class="lab-action lab-select" id="voiceProfileSelect">
-                    <option value="auto">Auto voice</option>
-                    <option value="feminine">Feminine</option>
-                    <option value="masculine">Masculine</option>
-                </select>
-            </label>
             <button class="lab-action lab-action--alive" id="aliveButton" type="button" aria-pressed="false" aria-haspopup="dialog" aria-controls="alivePanel">
                 <span class="alive-glyph" aria-hidden="true">AI</span>
                 <span data-ui="aliveMode">Alive mode</span>
@@ -97,6 +71,7 @@
                 <span class="map-glyph" aria-hidden="true"><i></i><i></i><i></i></span>
                 <span class="desktop-only" data-ui="map">Story map</span>
             </button>
+            <button type="button" class="appearance-toggle" aria-label="Settings" aria-haspopup="dialog" aria-controls="appearancePanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 7h6m5 0h7M3 17h11m5 0h2"/><circle cx="11" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/></svg></button>
         </div>
     </header>
 
@@ -116,7 +91,7 @@
         <section class="orb-zone" aria-label="JASE visual presence">
             <div class="orb-aura" aria-hidden="true"></div>
             <div class="orb-frame" id="orbFrame">
-                <canvas id="orbCanvas" tabindex="0" role="img" aria-label="Interactive JASE orb. Touch nearby particles to scatter them. Use the left and right arrow keys to rotate."></canvas>
+                <canvas id="orbCanvas" tabindex="0" role="img" aria-label="Interactive JASE. Hold or drag to add energy. Use the left and right arrow keys to rotate."></canvas>
                 <div class="orb-fallback" aria-hidden="true"><span></span></div>
                 <div class="orb-core" aria-hidden="true"></div>
                 <div class="orb-status" id="orbStatus">
@@ -133,7 +108,6 @@
                     <span id="cardIndex">01 / 05</span>
                 </div>
                 <figure class="evidence-media" id="cardMedia" hidden>
-                    <img class="evidence-media__ambient" id="cardMediaAmbient" alt="" aria-hidden="true" decoding="async">
                     <img class="evidence-media__image" id="cardMediaImage" alt="" decoding="async">
                     <span class="evidence-media__logo-wrap" id="cardMediaLogoWrap" hidden>
                         <img class="evidence-media__logo" id="cardMediaLogo" alt="" decoding="async">
@@ -164,7 +138,7 @@
                     <button type="button" class="text-action" data-visit-purpose="hiring" data-ui="visitHiring">I’m hiring</button>
                     <button type="button" class="text-action" data-visit-purpose="explore" data-ui="visitExplore">I’m exploring</button>
                     <button type="button" class="text-action" id="guideButton" data-ui="guide">Quick tour</button>
-                </div>
+                    </div>
                 <div class="visit-choices" id="visitFocus" role="group" aria-labelledby="captionText" hidden>
                     <button type="button" class="text-action" data-visit-focus="engineering" data-ui="visitEngineering">AI and engineering</button>
                     <button type="button" class="text-action" data-visit-focus="operations" data-ui="visitOperations">Operations</button>
@@ -220,6 +194,7 @@
                 <button class="panel-close" type="button" data-close-map aria-label="Close story map">&#215;</button>
             </div>
             <p class="story-map__intro" id="mapIntro">Ask about a project to bring related chapters forward, or choose where to go next.</p>
+            <a class="text-action story-chat" href="jason-dot.html">JASE Dot ↗</a>
             <ol class="map-route" id="mapRoute"></ol>
             <div class="map-legend">
                 <span><i class="legend-node legend-node--active"></i><span data-ui="current">Current</span></span>

@@ -61,7 +61,7 @@ body:not([data-page="jarvis-lab"]) :is(.section-title, .experience-title, .proje
   background: var(--chip-trim);
 }
 
-body:not([data-page="jarvis-lab"]) :is(.control-btn, .lang-toggle, .nav-brand-logo, .side-menu-toggle):focus-visible {
+body:not([data-page="jarvis-lab"]) :is(.control-btn, .nav-brand-logo, .side-menu-toggle):focus-visible {
   outline: 2px solid var(--accent-secondary);
   outline-offset: 3px;
 }

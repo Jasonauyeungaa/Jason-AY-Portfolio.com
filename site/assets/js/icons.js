@@ -81,7 +81,7 @@
     const candidates = root.querySelectorAll(
       '.award-icon, .highlight-icon, .challenge-icon, .solution-icon, .edu-icon, ' +
       '.timeline-icon, .feature-icon, .stat-icon, .metric-icon, .takeaway-icon, ' +
-      '.control-btn, .lang-toggle, .search-toggle, .impact-icon, .link-icon, [data-icon-slot], [data-ui-icon]'
+      '.control-btn, .search-toggle, .impact-icon, .link-icon, [data-icon-slot], [data-ui-icon]'
     );
 
     candidates.forEach((el) => {

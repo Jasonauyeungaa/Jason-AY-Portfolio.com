@@ -1,127 +1,120 @@
-// Policy page — visitor world map
-// Loads anonymous analytics data from GAS and renders dots on a Leaflet map.
-// Gracefully degrades if GAS is not yet deployed or Leaflet fails to load.
+// Public city totals from Apps Script, over a same-origin Natural Earth basemap.
 (() => {
   const container = document.getElementById('visitorMap');
   if (!container) return;
 
-  const GAS_URL = window.JasonSite?.GAS_URL || '';
-
-  function showMessage(msg) {
-    container.replaceChildren();
-    const message = document.createElement('p');
-    message.className = 'policy-map-message';
-    message.textContent = msg;
-    container.appendChild(message);
+  const copy = {
+    en: ['Visitor totals are temporarily unavailable.', 'No mapped visits yet.', 'Mapped visits', 'Cities', 'World view', 'City', 'Visits'],
+    'zh-TW': ['訪客數據暫時未能載入。', '暫時未有可顯示於地圖嘅瀏覽紀錄。', '已定位瀏覽次數', '城市', '返回世界地圖', '城市', '瀏覽次數'],
+    'zh-CN': ['访客数据暂时无法加载。', '暂无可在地图上显示的浏览记录。', '已定位浏览次数', '城市', '返回世界地图', '城市', '浏览次数'],
+    es: ['Los datos de visitas no están disponibles temporalmente.', 'Aún no hay visitas localizadas.', 'Visitas localizadas', 'Ciudades', 'Vista mundial', 'Ciudad', 'Visitas']
+  };
+  const width = 1000, height = 450;
+  let cities = [];
+  let status = 'loading';
+  let selected = null;
+  let formatter;
+  const world = '0 0 1000 450';
+  function svg(tag, props) {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [name, value] of Object.entries(props)) el.setAttribute(name, value);
+    return el;
   }
+  function render() {
+    const lang = document.documentElement.lang;
+    const [error, empty, mapped, cityCount, resetLabel, cityLabel, countLabel] = copy[lang] || copy.en;
+    formatter = new Intl.NumberFormat(lang || 'en');
+    const map = svg('svg', { viewBox: world, class: 'policy-world', 'aria-hidden': 'true' });
+    map.append(svg('image', { href: 'assets/images/interface/visitor-land.svg', width, height }));
+    const markers = cities.map(city => {
+      const dot = svg('circle', { cx: city.x, cy: city.y,
+        r: 3 + 11 * Math.sqrt(city.count / cities[0].count), class: 'policy-world-dot' });
+      map.append(dot);
+      return dot;
+    });
+    const summary = document.createElement('p');
+    summary.className = 'policy-map-summary';
+    summary.setAttribute('role', 'status');
+    const loading = window.JasonI18n?.translate?.('policy.map.loading') || 'Loading visitor data…';
+    summary.textContent = status === 'loading' ? loading : status === 'error' ? error :
+      cities.length ? `${mapped} · ${formatter.format(cities.reduce((sum, city) => sum + city.count, 0))}   /   ${cityCount} · ${formatter.format(cities.length)}` : empty;
 
-  // Wait for Leaflet to load (it's deferred)
-  function initWhenReady(retries) {
-    if (typeof L !== 'undefined') {
-      initMap();
-      return;
-    }
-    if (retries > 0) {
-      setTimeout(() => initWhenReady(retries - 1), 300);
-    } else {
-      showMessage('Map unavailable. Visitor data is still being collected.');
-    }
-  }
-
-  function initMap() {
-    if (!GAS_URL) {
-      showMessage('Visitor data is unavailable because the backend URL is not configured.');
-      return;
-    }
-
-    // Fetch analytics data from GAS
-    const controller = typeof AbortController === 'function' ? new AbortController() : null;
-    const timeout = controller ? setTimeout(() => controller.abort(), 8000) : null;
-    fetch(
-      GAS_URL + '?endpoint=analyticsData',
-      controller ? { signal: controller.signal, credentials: 'omit' } : { credentials: 'omit' }
-    )
-      .then(r => {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return r.json();
-      })
-      .then(data => {
-        if (timeout) clearTimeout(timeout);
-        if (data?.ok === false) {
-          throw new Error(data.error || 'Backend error');
-        }
-        if (!data || !data.visitors || !data.visitors.length) {
-          showMessage('No visitor data yet. Check back soon!');
-          return;
-        }
-        renderMap(data);
-      })
-      .catch(() => {
-        if (timeout) clearTimeout(timeout);
-        showMessage('Visitor data not available. The backend may need to be redeployed.');
+    const reset = document.createElement('button');
+    reset.type = 'button';
+    reset.className = 'policy-map-reset';
+    reset.textContent = resetLabel;
+    reset.disabled = selected === null;
+    const list = document.createElement('ul');
+    list.className = 'policy-map-cities';
+    list.setAttribute('aria-label', cityLabel + ' · ' + countLabel);
+    const buttons = cities.map((city, index) => {
+      const item = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = city.name + ' · ' + formatter.format(city.count);
+      button.addEventListener('click', () => {
+        selected = selected === index ? null : index;
+        updateSelection();
       });
-  }
-
-  function renderMap(data) {
-    // Clear loading text
-    container.innerHTML = '';
-    container.classList.add('has-map');
-
-    const map = L.map(container, {
-      center: [20, 0],
-      zoom: 2,
-      scrollWheelZoom: false,
-      attributionControl: false
+      item.append(button);
+      list.append(item);
+      return button;
     });
-
-    // Use CartoDB positron tiles (clean, light, works in both themes)
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>',
-      maxZoom: 19
-    }).addTo(map);
-
-    // Add circle markers for each city
-    const maxCount = Math.max(1, Number(data.visitors[0]?.count) || 1);
-    data.visitors.forEach(v => {
-      const lat = Number(v.lat);
-      const lng = Number(v.lng);
-      const count = Math.max(0, Number(v.count) || 0);
-      if (!Number.isFinite(lat) || !Number.isFinite(lng) || !count) return;
-      const radius = Math.max(5, Math.min(22, (count / maxCount) * 22));
-      const color = count > 3 ? '#2c5777' : '#d4a017';
-      L.circleMarker([lat, lng], {
-        radius: radius,
-        fillColor: color,
-        color: '#fff',
-        weight: 1.5,
-        fillOpacity: 0.75
-      })
-      .bindTooltip(
-        '<strong>' + escH(v.city || v.country) + '</strong><br>' +
-        count + ' visit' + (count !== 1 ? 's' : ''),
-        { direction: 'top', offset: [0, -radius] }
-      )
-      .addTo(map);
+    function updateSelection() {
+      const city = cities[selected];
+      const clamp = (value, max) => Math.max(0, Math.min(value, max));
+      map.setAttribute('viewBox', city ? `${clamp(city.x-175,650)} ${clamp(city.y-78.75,292.5)} 350 157.5` : world);
+      reset.disabled = !city;
+      buttons.forEach((button, index) => {
+        button.setAttribute('aria-pressed', String(index === selected));
+        markers[index].classList.toggle('is-selected', index === selected);
+      });
+    }
+    reset.addEventListener('click', () => {
+      buttons[selected]?.focus();
+      selected = null;
+      updateSelection();
     });
-
-    // Total visits label
-    const totalEl = document.createElement('div');
-    totalEl.className = 'policy-map-total';
-    totalEl.textContent = data.total + ' visits from ' + data.visitors.length + ' cities';
-    container.appendChild(totalEl);
-
-    // Invalidate size after container becomes visible
-    setTimeout(() => map.invalidateSize(), 100);
+    container.replaceChildren(map, summary);
+    if (cities.length) container.append(list, reset);
+    updateSelection();
   }
 
-  function escH(s) {
-    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  async function initMap() {
+    render();
+    window.addEventListener('site:languagechange', render);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    try {
+      const endpoint = window.JasonSite?.GAS_URL;
+      if (!endpoint) throw new Error('Missing visitor endpoint');
+      const response = await fetch(endpoint + '?endpoint=analyticsData', { signal: controller.signal, credentials: 'omit' });
+      if (!response.ok) throw new Error('Could not load visitor totals');
+      const data = await response.json();
+      if (!data.ok || !Array.isArray(data.visitors)) throw new Error('Invalid visitor totals');
+      cities = data.visitors.filter(v =>
+        Number.isFinite(v?.lat) && Math.abs(v.lat) <= 90 && Number.isFinite(v.lng) &&
+        Math.abs(v.lng) <= 180 && Number.isSafeInteger(v.count) && v.count > 0 && (v.city || v.country)
+      ).map(v => ({ name: String(v.city || v.country), count: v.count,
+        x: (v.lng + 180) * width / 360, y: (90 - v.lat) * height / 180
+      })).sort((a, b) => b.count - a.count);
+      status = 'ready';
+    } catch {
+      status = 'error';
+    } finally {
+      clearTimeout(timeout);
+      render();
+    }
   }
 
-  // Start
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => initWhenReady(10));
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      void initMap();
+    }, { rootMargin: '350px 0px' });
+    observer.observe(container);
   } else {
-    initWhenReady(10);
+    void initMap();
   }
 })();
