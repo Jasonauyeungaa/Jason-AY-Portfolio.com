@@ -857,6 +857,7 @@
     const privateTurn = Boolean(command?.privateTurn || window.jasonAI?.isContactIntent(question) || window.jasonAI?.containsSensitiveChatText(question));
     const guide = window.JasonDotGuide;
     const turn = !command && !privateTurn ? guide?.resolve(question, lang, previous) : null;
+    const visitor = !command && !privateTurn && window.JasonAiFallback?.visitorReply?.(question, lang, previous, engine);
     const lookup = turn?.question || question;
     const mode = engine?.answerMode(lookup, selectedMode) || 'short';
     pendingReplies.add(sessionId);
@@ -870,7 +871,7 @@
       try {
         if (!sessions.some(session => session.id === sessionId)) return;
         const fallback = window.JasonAiFallback;
-        const prepared = command || turn?.reply || (!privateTurn && !turn?.followUp && fallback?.recommend?.(question, lang, engine));
+        const prepared = command || visitor || turn?.reply || (!privateTurn && !turn?.followUp && fallback?.recommend?.(question, lang, engine));
         response = prepared ? asChatReply(prepared, lang, previous) : getBotResponse(lookup, sessionId, lang, mode);
         if (command?.effect && activeId === sessionId && !dot.runEffect(command.effect, { opener: dom.chatInput })) {
           const form = command.effect.type === 'contact';
@@ -922,6 +923,7 @@
       if (activeId === sessionId) {
         renderMessages({ scroll: followsLatestReply() ? 'reply' : 'preserve', event: 'reply' });
         motion?.reply(replyReaction(response));
+        if (!privateTurn && results?.length) window.JasonAiFallback?.pointToEvidence?.('#jbDotDock','.jb-chat-msg.assistant');
         renderSidebar();
       }
     }, 0);

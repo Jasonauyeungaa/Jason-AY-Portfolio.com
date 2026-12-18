@@ -2599,7 +2599,8 @@ const handleRuleInterrupt = async (question, { allowRemote = false } = {}) => {
   let response = getBasicAssistantResponse(question);
   const fallback = window.JasonAiFallback;
   const safe = !response.unsupported && !window.JasonAssistantEngine?.isContactIntent?.(question) && !window.JasonAssistantEngine?.containsPrivateChatText?.(question);
-  const plan = safe && fallback?.recommend?.(question, state.language, basicAssistant.engine);
+  const plan = safe && (fallback?.visitorReply?.(question, state.language, {topic:basicAssistant.lastTopic}, basicAssistant.engine) ||
+    fallback?.recommend?.(question, state.language, basicAssistant.engine));
   if (plan) response = {
     answer: plan.text, sources: plan.actions, topic: plan.topic, verified: true,
     target: detailChapters[plan.detail] || topicChapters[plan.topic] || null
@@ -2787,6 +2788,8 @@ const setQuestionEvidence = (reply) => {
   });
   elements.questionEvidence.replaceChildren(...links);
   setHidden(elements.questionEvidence, !links.length);
+  commands?.offerResults(links.map(link => ({ href: link.getAttribute('href'), label: link.textContent })));
+  if (links.length) window.JasonAiFallback?.pointToEvidence?.('#orbFrame','#questionEvidence a:first-child');
 };
 
 const getBasicAssistantResponse = (question) => {
