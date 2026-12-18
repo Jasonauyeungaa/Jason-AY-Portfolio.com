@@ -112,9 +112,7 @@ body:is([data-page="coop"], [data-page="sf"], [data-page="hackathon"]) .section-
   top: clamp(0.6rem, 1.6vw, 1.4rem);
   left: var(--cover-gutter);
   display: grid;
-  --brand-width:clamp(80px,8vw,116px);
-  width:var(--brand-width);
-  filter:drop-shadow(0 1px 3px #0009) drop-shadow(0 0 9px #0006);
+  width: clamp(92px, 9vw, 132px);
   pointer-events: none;
 }
 
@@ -126,8 +124,8 @@ body:is([data-page="coop"], [data-page="sf"], [data-page="hackathon"]) .section-
   filter: brightness(0) invert(.95);
 }
 
-.hackathon-hero .case-brand { transform: translateY(-16%); }
-.coop-hero .case-brand { width:calc(var(--brand-width) * 1.24); transform: translate(-9%, -24%); }
+.hackathon-hero .case-brand { width: clamp(50px, 5.6vw, 78px); }
+.coop-hero .case-brand { transform: translateY(-18%); }
 .case-brand .case-brand-accent { filter: none; }
 .sf-hero .case-brand-accent { clip-path: inset(0 0 36% 47.4%); }
 .hackathon-hero .case-brand-accent { clip-path: inset(62% 0 0); }
@@ -294,7 +292,6 @@ body[data-page] .case-actions .cta-primary::after {
   .coop-hero .case-photo { inset-inline-start: 0; width: 100%; --case-photo-y: 53%; mask-image: none; }
   .sf-hero .case-photo { --case-photo-y: 56%; }
   .hackathon-hero .case-photo { --case-photo-y: 51%; }
-  .hackathon-hero .case-brand { left: 26%; }
   .case-copy { max-width: none; }
   .case-heading h1 {
     max-width: 23ch;
@@ -327,65 +324,4 @@ body[data-page] .case-actions .cta-primary::after {
 
 @media (forced-colors: active) {
   .case-heading { border-block-end: 1px solid CanvasText; }
-}
-
-/* Move the case copy independently of the full-width photograph. */
-.case-content { display: contents; }
-
-@media (min-width: 769px) {
-  :is(.sf-hero, .hackathon-hero) .case-heading {
-    grid-template-rows: auto;
-    justify-items: end;
-    align-items: end;
-    /* Preserve both sides of the 4:3 group photos. Anchor the bottom so
-       excess height comes out of the ceiling, never the outside faces.
-       Reserve the lower 29vw for copy and let long translations flow below. */
-    --group-height: clamp(48vw, calc(100svh - 65px), 67vw);
-    min-block-size:var(--group-height);
-    padding-block-start:calc(var(--group-height) - 29vw);
-  }
-  .hackathon-hero .case-heading { padding-block-start:calc(var(--group-height) - 32vw); }
-  :is(.sf-hero, .hackathon-hero) .case-media {
-    height:var(--group-height);
-  }
-  :is(.sf-hero, .hackathon-hero) .case-media .case-photo {
-    object-position:50% 100%;
-    animation:none!important;
-  }
-  /* Like HAECO, fade into the page colour. Restrict the extra shade to
-     the lower-right copy so it never forms a band across the group. */
-  .sf-hero { --copy-depth: 18vw; }
-  .hackathon-hero { --copy-depth: 21vw; }
-  :is(.sf-hero, .hackathon-hero) .case-media::after {
-    background:
-      linear-gradient(0deg, var(--case-dark), transparent 32vw),
-      radial-gradient(ellipse 48vw 19vw at 72% calc(100% - var(--copy-depth)),
-        color-mix(in srgb, var(--case-dark) 82%, transparent),
-        color-mix(in srgb, var(--case-dark) 64%, transparent) 55%,
-        color-mix(in srgb, var(--case-dark) 15%, transparent) 84%, transparent),
-      radial-gradient(ellipse 23% 25% at 8% 4%, #0006, transparent);
-  }
-  .hackathon-hero .case-brand { top:clamp(1rem, calc(var(--group-height) - 56vw), 9rem); }
-  .case-heading .case-content {
-    display: grid;
-    width: min(46vw, 39rem);
-    min-width: 0;
-    gap: clamp(.55rem, 1.5svh, .9rem);
-  }
-  .case-content .case-copy { max-width: none; }
-  .case-content .case-copy h1 { font-size: clamp(2rem, min(4.6vw,7.8svh), 4.65rem); }
-}
-
-@media (max-width: 768px) {
-  :is(.sf-hero, .hackathon-hero) .case-heading {
-    grid-template-rows: auto auto auto auto;
-    align-content: start;
-  }
-  :is(.sf-hero, .hackathon-hero) .case-media { aspect-ratio: 4 / 3; }
-}
-@media (max-width: 768px) {
-  :is(.sf-hero, .hackathon-hero) .case-heading .case-media::after {
-    background: linear-gradient(0deg,var(--case-dark),transparent 20%),
-      radial-gradient(ellipse 43% 35% at 6% 4%,#000b,transparent);
-  }
 }

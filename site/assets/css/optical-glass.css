@@ -159,7 +159,8 @@ body {
 
 .glass-card-position { position: relative; }
 
-/* A single reflective edge keeps card text and art sharp. */
+/* Refract a narrow light field on public cards without repainting the card's
+   text, art or controls. The navigation uses its separate page-scene lens. */
 .glass-card-optics {
   position: absolute;
   inset: 0 0 auto;
@@ -168,8 +169,13 @@ body {
   overflow: hidden;
   pointer-events: none;
   opacity: 0.85;
-  background: var(--chip-trim);
   mask-image: linear-gradient(#000 0 1px, #0006 2px, transparent 5px);
+}
+
+.glass-card-light {
+  position: absolute;
+  inset: 0;
+  background: var(--chip-trim);
 }
 
 @media (prefers-contrast: more), (prefers-reduced-transparency: reduce), (forced-colors: active) {
@@ -384,7 +390,7 @@ body .chat-quickbar[data-glass-surface="composer"] {
 }
 
 .chat-quickbar[data-glass-surface="composer"] .glass-dock-refractor {
-  mask-image: linear-gradient(to bottom, #000, #0003 33% 67%, #000), linear-gradient(90deg,#000,transparent 10% 90%,#000);
+  mask-image: linear-gradient(to bottom, #000 0%, #0001 24% 76%, #000 100%);
 }
 
 body :is(.site-header-nav, .side-menu-panel, .m3-bottom-nav)[data-glass-surface] {
@@ -429,7 +435,7 @@ body :is(.site-header-nav, .side-menu-panel, .m3-bottom-nav)[data-glass-surface]
 }
 
 body .side-menu-panel[data-glass-surface="menu"] {
-  --glass-scene-opacity: 0.08;
+  --glass-scene-opacity: 0.12;
   border-radius: 0 23px 23px 0;
 }
 
@@ -480,18 +486,18 @@ body .side-menu-panel[data-glass-surface="menu"] .side-menu-close {
 }
 
 /* The shared glass surface sits behind the icon row. */
-body .site-header-nav[data-glass-surface="header"] .site-header-controls .control-btn {
+body .site-header-nav[data-glass-surface="header"] .site-header-controls :is(.control-btn, .lang-toggle) {
   border: 1px solid transparent;
   background: transparent;
   color: var(--glass-chrome-ink);
   box-shadow: none;
 }
 
-body .site-header-nav[data-glass-surface="header"] .site-header-controls .control-btn:is(:hover, :active, [aria-expanded="true"]) {
+body .site-header-nav[data-glass-surface="header"] .site-header-controls :is(.control-btn, .lang-toggle):is(:hover, :active, [aria-expanded="true"]) {
   background: var(--glass-chrome-control);
 }
 
-body .site-header-nav[data-glass-surface="header"] .site-header-controls .control-btn:focus-visible {
+body .site-header-nav[data-glass-surface="header"] .site-header-controls :is(.control-btn, .lang-toggle):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -3px;
 }
@@ -513,15 +519,15 @@ body .side-menu-panel[data-glass-surface="menu"] .side-menu-close:active {
   .m3-bottom-nav[data-glass="optical"] {
     --glass-dock-text: var(--chip-ink);
     --glass-dock-label-scrim: color-mix(in srgb, var(--chip-canvas) 83%, transparent);
-    bottom: max(10px, env(safe-area-inset-bottom));
-    width: calc(100% - 24px);
-    max-width: 460px;
-    height: 70px;
-    padding: 5px;
+    bottom: 0;
+    width: 100%;
+    max-width: none;
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
     background: transparent;
-    border: 1px solid var(--glass-chrome-line);
-    border-radius: 29px;
-    box-shadow: 0 7px 22px #03091a26, inset 0 1px 0 #fff5;
+    border: 0;
+    border-top: 1px solid var(--glass-chrome-line);
+    border-radius: 0;
+    box-shadow: none;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
@@ -531,12 +537,10 @@ body .side-menu-panel[data-glass-surface="menu"] .side-menu-close:active {
   .m3-bottom-nav[data-glass="optical"]::before { content: none; }
 
   .m3-bottom-nav[data-glass="optical"] .m3-active-lens {
-    top: 5px;
-    height: calc(100% - 10px);
-    border-radius: 23px;
-    border: 1px solid color-mix(in srgb, var(--visitor-accent) 22%, transparent);
-    background: color-mix(in srgb, var(--visitor-accent) 14%, transparent);
-    box-shadow: inset 0 1px 1px #fff5, 0 2px 8px #0001;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
   }
 
   .m3-bottom-nav[data-glass="optical"] .m3-active-lens > .glass-optical-layer {
@@ -568,15 +572,7 @@ body .side-menu-panel[data-glass-surface="menu"] .side-menu-close:active {
     background: radial-gradient(ellipse at center 68%, var(--glass-dock-label-scrim), transparent 74%);
   }
 
-  .m3-bottom-nav[data-glass="optical"] .m3-nav-item {
-    color: var(--glass-dock-text);
-    min-height: 56px;
-    gap: 1px;
-    padding: 0;
-  }
-  .m3-bottom-nav[data-glass="optical"] .m3-nav-label { font-size: clamp(.66rem, 3vw, .76rem); }
-  .m3-bottom-nav[data-glass="optical"] .m3-nav-icon { height: 26px; }
-  .m3-bottom-nav:not(:has(.is-lens-target)) .m3-active-lens { visibility: hidden; }
+  .m3-bottom-nav[data-glass="optical"] .m3-nav-item { color: var(--glass-dock-text); }
 
   .m3-bottom-nav[data-glass="optical"] .m3-nav-item .m3-nav-icon {
     color: inherit;
@@ -589,8 +585,8 @@ body .side-menu-panel[data-glass-surface="menu"] .side-menu-close:active {
   }
 
   .m3-bottom-nav[data-glass="optical"] .m3-nav-item.is-lens-target {
-    color: var(--visitor-accent);
-    text-decoration: none;
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
   }
 
   .m3-active-lens.is-refracting-hero ~ .m3-nav-item.is-lens-target {
@@ -654,8 +650,8 @@ body :is(
 ):not(:where(
   .side-menu-backdrop, .side-menu-toggle, .side-menu-close,
   .jb-contact-backdrop, .media-item, .team-spotlight-card,
-  .brand-footer-action, .map-route__jump, [data-glass-surface],
-  .site-header-controls .control-btn,
+  .brand-footer-action, .lang-btn, .lab-language__menu button, .map-route__jump, [data-glass-surface],
+  .site-header-controls :is(.control-btn, .lang-toggle),
   .contact-support-action, .chat-quickbar-expand,
   .jb-empty-send, .jb-chat-send, .interrupt-form button
 )) {

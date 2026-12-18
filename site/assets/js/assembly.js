@@ -8,11 +8,8 @@
   const motion = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
   const wide = matchMedia('(color-gamut: p3)');
   const publicPage = !['jarvis-lab', 'jasonbot', 'not-found'].includes(body.dataset.page);
-  // Keep scroll effects on restored pages, but never hide the restored viewport.
-  let restoring = publicPage && (window.JasonRuntimePrefs?.animatePageArrival === false || !!location.hash);
   const narrow = matchMedia('(max-width: 768px)');
-  const sceneQuality = () => document.documentElement.dataset.quality || 'balanced';
-  const photoBudget = () => ({ low: 1200, balanced: 3200, full: 9000 }[sceneQuality()]);
+  const photoBudget = () => narrow.matches ? 3200 : 12500;
   const blocked = () => motion.matches || navigator.connection?.saveData || document.hidden ||
     Boolean(document.querySelector('.jase-arrival[open]'));
   const clamp = (value, lower = 0, upper = 1) => Math.min(upper, Math.max(lower, value));
@@ -41,6 +38,7 @@
   } catch { /* The current page still remembers its completed content. */ }
 
   function finish(element) {
+    delete element.dataset.formingPhoto;
     element.removeAttribute('data-awaiting-grains');
     if (!publicPage || !keys.has(element)) return;
     seen.add(keys.get(element));
@@ -56,8 +54,7 @@
   let scale = 1;
   let cue = null;
   let cursor = null;
-  const defaultPalette = ['#ffa18b', '#6dbfff', '#ac86f1', '#fff3df'];
-  let colors = defaultPalette;
+  let colors = [];
   let scrollPosition = viewTop();
   let direction = 1;
   let speed = 0;
@@ -66,7 +63,7 @@
   function readPalette() {
     const style = getComputedStyle(body);
     colors = ['--story-warm', '--story-cool', '--story-violet', '--story-white']
-      .map((name, i) => style.getPropertyValue(name).trim() || defaultPalette[i]);
+      .map(name => style.getPropertyValue(name).trim());
   }
 
   function sizeCanvas() {
@@ -145,7 +142,7 @@
     }
     const { data } = sampler.getImageData(0, 0, sampleWidth, sampleHeight);
     const textScale = parseFloat(getComputedStyle(element).fontSize);
-    const step = Math.max(2, Math.round(textScale * ratio / 20), Math.ceil(Math.sqrt(sampleWidth * sampleHeight / (sceneQuality() === 'low' ? 2200 : narrow.matches ? 5000 : 10000))));
+    const step = Math.max(2, Math.round(textScale * ratio / 20), Math.ceil(Math.sqrt(sampleWidth * sampleHeight / (narrow.matches ? 7000 : 18000))));
     const groups = colors.map(color => ({ color, dots: [] }));
     for (let y = 0; y < sampleHeight; y += step) {
       for (let x = 0; x < sampleWidth; x += step) {
@@ -192,14 +189,7 @@
     const old = cursor && now - cursor.at < 2300
       ? { x: cursor.x, y: clamp(cursor.y + cursor.scroll - viewTop(), 18, height - 24) }
       : { x: clamp(box.left - 24, 8, width - 8), y: clamp(target.y + height * .24 * direction, 22, height - 32) };
-    const mark = document.querySelector('#orbCanvas, #jbDotActor .dot-singularity, #chatQuickBar .dot-singularity');
-    const rect = mark?.getBoundingClientRect();
-    const emitter = rect?.width && rect.top < height && rect.bottom > 0
-      ? {x:rect.left+rect.width/2,y:rect.top+rect.height/2} : null;
-    const origin = cue || (window.JasonDotPresence?.position ? { ...window.JasonDotPresence.position } : emitter) || trail || old;
-    if (window.JasonDotPresence?.position) {
-      window.dispatchEvent(new CustomEvent('jase:emit',{detail:target}));
-    }
+    const origin = cue || trail || old;
     cue = null;
     const drift = photo ? Math.min(box.width, box.height) * .31 : 25;
     for (const { dots } of groups) {
@@ -209,13 +199,14 @@
       }
     }
     const heading = element.matches('h1,h2,h3');
-    const duration = photo ? 1100 : heading ? 940 : 740;
+    const duration = narrow.matches
+      ? photo ? 2200 : heading ? 1650 : 1050
+      : photo ? 3250 : element.matches('h1,h2') ? 2650 : 2100;
+    // The sampled image or glyphs settle at 73% of the beat.
     element.removeAttribute('data-awaiting-grains');
+    if (photo) element.dataset.formingPhoto = '';
     const reveal = element.animate(
-      [{ opacity: 0, clipPath:'inset(0 100% 0 0)' },
-       { opacity: 0, clipPath:'inset(0 100% 0 0)', offset: .47 },
-       { opacity: .85, clipPath:'inset(0 0% 0 0)', offset: .87 },
-       { opacity: 1, clipPath:'inset(0 0% 0 0)' }],
+      [{ opacity: 0 }, { opacity: 0, offset: .73 }, { opacity: 1, offset: .97 }],
       { duration }
     );
     reveal.onfinish = () => finish(element);
@@ -225,7 +216,7 @@
       observer.unobserve(element);
       inView.delete(element);
     }
-    playing.push({ element, photo, heading, pitch, groups, origin, fromJase: origin === emitter || !!window.JasonDotPresence?.position, edge, scroll: viewTop(), now, duration, reveal });
+    playing.push({ element, photo, heading, pitch, groups, origin, edge, scroll: viewTop(), now, duration, reveal });
     cursor = { ...target, at: now, scroll: viewTop() };
   }
 
@@ -281,10 +272,10 @@
   function drawBeat(beat, box, now, leading) {
     const elapsed = (now - beat.now) / beat.duration;
     const target = focusFor(beat.element, box, beat.edge);
-    const source = beat.fromJase ? (window.JasonDotPresence?.position || beat.origin) : trail && elapsed < .49 ? trail :
+    const source = trail && elapsed < .49 ? trail :
       { x: beat.origin.x, y: clamp(beat.origin.y + beat.scroll - viewTop(), 10, height - 12) };
     const advance = ease(elapsed / .49);
-    if (leading || elapsed < .42) {
+    if (!narrow.matches && (leading || elapsed < .42)) {
       drawLight(source, target, advance, clamp(1 - elapsed * 1.22));
     }
     const formation = (elapsed - .048) / .66;
@@ -299,7 +290,7 @@
       context.rect(box.left, box.top, box.width, box.height);
       context.clip();
     }
-    context.globalAlpha = fade * (beat.photo ? .5 : beat.heading ? .82 : .66);
+    context.globalAlpha = fade * (beat.photo ? .94 : beat.heading ? .76 : .54);
     for (const group of beat.groups) {
       context.fillStyle = group.color;
       for (const dot of group.dots) {
@@ -309,7 +300,7 @@
         const x = lerp(inlet.x, box.left + dot.x * box.width, settle);
         const y = lerp(inlet.y, box.top + dot.y * box.height, settle);
         const curl = 4 * settle * (1 - settle) * dot.arc;
-        const spark = 1.32 * (beat.photo ? beat.pitch * (.37 + dot.light * .43) : Math.min(2.2, 1.12 + box.height * .011)) * (.62 + .38 * settle);
+        const spark = (beat.photo ? beat.pitch * (.37 + dot.light * .43) : Math.min(2.2, 1.12 + box.height * .011)) * (.62 + .38 * settle);
         context.fillRect(x + curl * .63, y - curl, spark, spark);
       }
     }
@@ -321,7 +312,7 @@
   let lastTick = 0;
   function drawScroll(now) {
     const passed = now - crossedAt;
-    if (!publicPage || document.getElementById('chatQuickBar') || sceneQuality() !== 'full' || narrow.matches || passed > 1600) {
+    if (!publicPage || narrow.matches || passed > 1600) {
       trail = null;
       bearings.length = 0;
       return false;
@@ -370,85 +361,6 @@
     return box;
   }
 
-  // Sample the same SVG masks as the resting illustrations. Share the page canvas
-  // and its frame budget so there are no idle animation loops in the skills list.
-  function bindSkillFigures() {
-    const figures = main.querySelectorAll('#skills .skill-figure');
-    if (!figures.length || navigator.connection?.saveData) return;
-    const samples = new WeakMap();
-    async function points(el) {
-      const src = getComputedStyle(el).maskImage.match(/^url\(["']?([^"')]+)/)?.[1];
-      if (!src || new URL(src).origin !== location.origin) return [];
-      const img = new Image();
-      img.src = src;
-      await img.decode();
-      mask.width = 128;
-      mask.height = 96;
-      sampler.drawImage(img,0,0,128,96);
-      const {data} = sampler.getImageData(0,0,128,96);
-      const ink = [];
-      for (let i=0; i<data.length; i+=4) {
-        if (data[i+3] > 80) ink.push({x:(i/4%128)/128, y:Math.floor(i/512)/96});
-      }
-      const count = Math.min(ink.length, sceneQuality()==='low' ? 180 : 460);
-      return Array.from({length:count}, (_,i) => ink[Math.floor(i*ink.length/count)]);
-    }
-    async function gather(element, delay=0) {
-      if (blocked()) return;
-      if (!samples.has(element)) samples.set(element,points(element).catch(()=>[]));
-      const dots = await samples.get(element);
-      if (blocked() || !dots.length || playing.some(beat=>beat.element===element)) return;
-      const box = element.getBoundingClientRect();
-      if (box.bottom<=0 || box.top>=innerHeight) return;
-      const dock = document.querySelector('#chatQuickBar .dot-singularity')?.getBoundingClientRect();
-      const origin = window.JasonDotPresence?.position || (dock?.width ?
-        {x:dock.left+dock.width/2,y:dock.top+dock.height/2} : {x:box.left,y:box.bottom});
-      const duration = 1560;
-      const reveal = element.animate([{opacity:1},{opacity:.16,offset:.25},{opacity:.16,offset:.5},{opacity:1}],
-        {duration,delay,easing:'ease-in-out'});
-      playing.push({element,dots,origin:{...origin},duration,reveal,now:performance.now()+delay});
-      requestFrame();
-    }
-    const visibility = new IntersectionObserver(entries=>{
-      let delay=0;
-      for (const entry of entries) {
-        if (!entry.isIntersecting || entry.intersectionRatio<.55) continue;
-        gather(entry.target,delay);
-        delay+=155;
-      }
-    },{threshold:.55});
-    for (const figure of figures) {
-      visibility.observe(figure);
-      const row=figure.parentElement;
-      row.addEventListener('pointerenter',()=>gather(figure));
-      row.addEventListener('focusin',()=>gather(figure));
-    }
-  }
-
-  function drawFigure(beat,box,now) {
-    const t=(now-beat.now)/beat.duration;
-    if (t<0) return;
-    if (!beat.sent) {
-      const detail={x:box.left+box.width/2,y:box.top+box.height/2};
-      window.dispatchEvent(new CustomEvent('jase:emit',{detail}));
-      window.dispatchEvent(new CustomEvent('story:light',{detail}));
-      beat.sent=true;
-    }
-    // Sweep into the exact line work, hold, then shed sparks into the heading.
-    for (const [i,dot] of beat.dots.entries()) {
-      const phase=(i*0.618034)%1;
-      const join=ease((t-phase*.16)/.41);
-      const release=clamp((t-.6-phase*.12)/.28);
-      const curl=Math.sin(Math.PI*join);
-      const x=lerp(beat.origin.x,box.left+dot.x*box.width,join);
-      const y=lerp(beat.origin.y,box.top+dot.y*box.height,join);
-      context.globalAlpha=.86*clamp(t*8)*(1-release);
-      context.fillStyle=colors[i%4];
-      context.fillRect(x+curl*Math.cos(i+t*7)*21+release**2*box.width*(.4+phase),
-        y-curl*(30+Math.sin(i+t*5)*26)+release*Math.sin(i)*17,1.4,1.4);
-    }
-  }
-
   function draw(now) {
     frame = 0;
     if (blocked()) {
@@ -470,11 +382,10 @@
       }
     }
     const moving = drawScroll(now);
-    const ordered = now - lastLaunch < 75 || playing.length >= ({ low: 2, balanced: 5, full: 10 }[sceneQuality()]) ? [] : [...pending].sort((a, b) => a[1].priority - b[1].priority || a[1].top - b[1].top);
+    const ordered = now - lastLaunch < 75 || playing.length >= (narrow.matches ? 6 : 16) ? [] : [...pending].sort((a, b) => a[1].priority - b[1].priority || a[1].top - b[1].top);
     for (const [element, job] of ordered) {
       const box = element.isConnected && visibleBox(element);
       if (!box) {
-        element.removeAttribute("data-awaiting-grains");
         pending.delete(element);
         continue;
       }
@@ -486,11 +397,10 @@
       break;
     }
 
-    const lead = playing.find(beat => beat.photo) || playing.find(beat => !beat.dots);
+    const lead = playing.find(beat => beat.photo) || playing[0];
     for (const beat of playing) {
       const box = visibleBox(beat.element);
-      if (box && beat.dots) drawFigure(beat, box, now);
-      else if (box) drawBeat(beat, box, now, beat === lead);
+      if (box) drawBeat(beat, box, now, beat === lead);
     }
     context.globalAlpha = 1;
     const state = playing.length || moving || pending.size ? 'true' : 'false';
@@ -520,19 +430,11 @@
 
   function prepare(element, priority) {
     if (blocked() || formed.has(element)) return;
-    if (publicPage) window.setTimeout(() => {
-      if (element.hasAttribute('data-awaiting-grains') && inView.has(element) && !blocked()) {
-        pending.delete(element);
-        formed.add(element);
-        finish(element);
-      }
-    }, 3600);
     const photo = element.tagName === 'IMG';
     const ready = photo && element.decode ? element.decode() : Promise.resolve();
     ready.then(() => {
       if (formed.has(element) || !element.isConnected || blocked() || element.closest(excluded) || pending.has(element) ||
           playing.some(beat => beat.element === element)) return;
-      if (publicPage) element.dataset.awaitingGrains = '';
       pending.set(element, { photo, priority, top: element.getBoundingClientRect().top });
       requestFrame();
     }).catch(() => element.removeAttribute('data-awaiting-grains'));
@@ -540,17 +442,13 @@
 
   const inView = new Set();
   function queue(element) {
-    const priority = element.matches('h1, .section-title, h2') ? 1 : element.matches('img,h3,.landing-word-label') ? 2 : 3;
+    const priority = element.matches('.home-portrait-image, .case-photo') ? 0 :
+      element.matches('h1, .section-title, h2') ? 1 : element.matches('img,h3,.landing-word-label') ? 2 : 3;
     prepare(element, priority);
   }
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
       const element = entry.target;
-      if (restoring && entry.isIntersecting) {
-        formed.add(element);
-        observer.unobserve(element);
-        continue;
-      }
       if (!entry.isIntersecting) {
         inView.delete(element);
         pending.delete(element);
@@ -559,17 +457,18 @@
         queue(element);
       }
     }
-    restoring = false;
   }, { rootMargin: '0px', threshold: [0, .01, .1] });
 
-  const excluded = '.case-brand, .company-logo, .project-logo, .edu-logo, .evidence-media__logo, .glass-dock-copy, .glass-optical-layer, .sr-only, form, [contenteditable], [role="dialog"], dialog, .jb-chat-messages, [data-glass-exclude], [hidden]';
+  const excluded = '.glass-dock-copy, .glass-optical-layer, .sr-only, form, [contenteditable], [role="dialog"], dialog, .jb-chat-messages, [data-glass-exclude], [hidden]';
   const subjects = [
-    'h1', '.section-title', '.landing-word-label',
+    'h1', '.section-title', '.landing-word-label', '.case-tagline',
+    '.case-photo', '.home-portrait-image', '.case-story-link strong',
     '.visit-path h2', '.policy-card h2', '.project-card h3', '.timeline-item h3',
     '.award-card h3', '.sf-workstream-card h3', '.skill-category h3', '#gallery img'
   ].concat(publicPage ? [
-    // Keep faces, copy and controls readable while JASE draws section headings.
-    'h2', '.visit-path strong'
+    'h2', 'h3', 'h4', 'p:not(.landing-words)', 'li:not(:has(p, h3, h4, li, strong, img))',
+    '.home-snapshot-item strong', '.metric-label', '.visit-path strong', '.hero-kicker',
+    'img:not(.browser-stage-image, .case-photo, .home-portrait-image)', 'figcaption', 'blockquote:not(:has(p))'
   ] : []).join(', ');
 
   function register(root) {
@@ -581,13 +480,13 @@
       counts.set(base, serial + 1);
       if (eligible.has(element) || element.closest(excluded) ||
           element.closest('.glass-card-optics, .glass-copy, [inert], .media-controls, .contact-form') ||
-          element.matches('li:has(a), p:has(img), p:has(.landing-word-label), .editorial-entry :is(p,li,h4), .project-card h3')) continue;
+          element.matches('li:has(a), p:has(img), p:has(.landing-word-label)')) continue;
       eligible.add(element);
       if (publicPage) {
         const key = base + ':' + serial;
         keys.set(element, key);
-        if (seen.has(key) && !document.querySelector(".jase-arrival[open]") && !location.search.includes("intro=1")) { formed.add(element); continue; }
-        if (!restoring && !motion.matches && !navigator.connection?.saveData) element.dataset.awaitingGrains = '';
+        if (seen.has(key)) { formed.add(element); continue; }
+        if (!motion.matches && !navigator.connection?.saveData) element.dataset.awaitingGrains = '';
       }
       observer.observe(element);
     }
@@ -623,7 +522,6 @@
     previousTheme = document.documentElement.dataset.theme;
     readPalette();
     register(main);
-    bindSkillFigures();
     delete document.documentElement.dataset.assembling;
     const gallery = main.querySelector('#gallery');
     if (gallery) new MutationObserver(() => register(gallery)).observe(gallery, { childList: true, subtree: true });
@@ -638,7 +536,7 @@
 
   if (publicPage) window.addEventListener('scroll', readScroll, { passive: true });
   window.addEventListener('resize', () => {
-    if (width && innerWidth !== width) { reset(); inView.forEach(queue); }
+    if (width && innerWidth !== width) reset();
     else if (playing.length) requestFrame();
   }, { passive: true });
   window.addEventListener('pagehide', reset);
@@ -646,25 +544,15 @@
   window.addEventListener('site:languagechange', refreshIfChanged);
   new MutationObserver(refreshIfChanged).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   wide.addEventListener('change', readPalette);
-  window.addEventListener('site:materialchange', readPalette);
   window.addEventListener('jase:path', () => register(main));
-  window.addEventListener('portfolio:welcome-open', () => {
-    reset();
-    if (motion.matches || navigator.connection?.saveData || !publicPage) return;
-    main.querySelectorAll('#home .home-browser-stage :is(' + subjects + ')').forEach(element => {
-      if (!eligible.has(element)) return;
-      formed.delete(element);
-      element.dataset.awaitingGrains = '';
-      observer.observe(element);
-    });
-  });
+  window.addEventListener('portfolio:welcome-open', reset);
   window.addEventListener('portfolio:welcome-enter', event => {
     if (blocked()) return;
     cue = event.detail;
     readPalette();
     register(main);
     inView.forEach(queue);
-    main.querySelectorAll('#home .home-browser-stage [data-awaiting-grains]').forEach(queue);
+    main.querySelectorAll('.hero-name, .home-portrait-image, .landing-word-label').forEach(queue);
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) reset();

@@ -57,16 +57,10 @@ html[data-theme="light"] body[data-page="home"] .home-snapshot :is(.home-snapsho
 html[data-theme="light"] body[data-page="home"] .hero-jase-signal { border-color: #18181b38; }
 html[data-theme="light"] .case-heading { --case-dark: #fff; --case-highlight: var(--chip-accent); color: #141417; }
 html[data-theme="light"] body[data-page] .case-heading :is(.case-actions .cta-btn,.case-story-link,.case-story-label,.case-date) { color: #232329; }
-html[data-theme="light"] .coop-hero .case-media::after {
+html[data-theme="light"] .case-media::after {
   background: linear-gradient(0deg, #fff 2%, #ffffffe6 16%, transparent 38%),
               linear-gradient(90deg,#fff 0%,#fffffff2 26%,#ffffffcf 39%,transparent 62%);
 }
-html[data-theme="light"] :is(.sf-hero,.hackathon-hero) .case-media::after {
-  background: linear-gradient(0deg,#fff,transparent 62%),
-    radial-gradient(ellipse 52% 58% at 78% 74%,#fffffff2,#ffffffa8 58%,transparent),
-    radial-gradient(ellipse 34% 32% at 7% 10%,#fffd,transparent);
-}
-html[data-theme="light"] .case-brand { filter:drop-shadow(0 1px 2px #fffc) drop-shadow(0 0 8px #fff9); }
 html[data-theme="light"] .case-brand img { filter: none; }
 html[data-theme="light"] .case-brand-accent { display: none; }
 html[data-theme="light"] body[data-page="jarvis-lab"] {
@@ -78,7 +72,7 @@ html[data-theme="light"] body[data-page="jarvis-lab"] {
   --tone-e: #00665b;
   --lab-text-secondary: #4d4d56;
 }
-html[data-theme="light"] body[data-page="jarvis-lab"] :is(.lab-topbar.portfolio-lab-header,.orb-status,.lab-select option,.jarvis-contact select,.alive-field select,.alive-field option,.contact-panel__sheet,.story-map__sheet,.alive-panel__sheet,.purpose-panel,.caption-block,.evidence-card,.interrupt-form) {
+html[data-theme="light"] body[data-page="jarvis-lab"] :is(.lab-topbar.portfolio-lab-header,.lab-language__menu,.orb-status,.lab-select option,.jarvis-contact select,.alive-field select,.alive-field option,.contact-panel__sheet,.story-map__sheet,.alive-panel__sheet,.purpose-panel,.caption-block,.evidence-card,.interrupt-form) {
   background-color: #fff;
   color: var(--lab-text);
   box-shadow: none;
@@ -90,8 +84,11 @@ html[data-theme="light"] body[data-page="jarvis-lab"] :is(.orb-aura,.orb-core) {
 html[data-theme="light"] body[data-page="jarvis-lab"] .glitter-canvas { mix-blend-mode: multiply; }
 html[data-theme="light"] body[data-page="jarvis-lab"] input::placeholder { color: #61616a; }
 html[data-theme="light"] body[data-page="not-found"] { --text: #1d1d1f; --muted: #53535a; --action: #ededf0; --action-hover: #e2e2e6; --border: #c8c8cd; }
+#jaseTheme { width: 40px; padding: 0; justify-content: center; }
+#jaseTheme svg { width: 19px; height: 19px; }
+[data-theme="light"] #jaseTheme .sun, [data-theme="dark"] #jaseTheme .moon { display: none; }
 @media (max-width: 768px) {
-  html[data-theme="light"] .case-heading .case-media::after {
+  html[data-theme="light"] .case-media::after {
     background: linear-gradient(0deg,#fff, transparent 24%), linear-gradient(135deg,#fffd, transparent 32%);
   }
   html[data-theme="light"] body[data-page="home"] .home-portrait-focus::before { background: none; }

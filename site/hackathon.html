@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'sha256-voc/ANKfzjsqcpb7SJBj5OUhjkzdOK2uEXglOOk5mpg='; img-src 'self' data:; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ipwho.is https://jason-portfolio-answer.jasonayc0122.workers.dev; form-action 'self' https://script.google.com; base-uri 'self';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'sha256-voc/ANKfzjsqcpb7SJBj5OUhjkzdOK2uEXglOOk5mpg='; img-src 'self' data:; media-src 'self'; connect-src 'self' https://jason-portfolio-answer.jasonayc0122.workers.dev https://script.google.com https://script.googleusercontent.com https://ipwho.is; form-action 'self' https://script.google.com; base-uri 'self';">
     <style>html{background:#000;color-scheme:dark}html[data-theme="light"]{background:#f8f8f8;color-scheme:light}</style>
     <meta name="theme-color" content="#000000">
     <link rel="preconnect" href="https://script.google.com">
@@ -14,7 +14,7 @@
     <link rel="shortcut icon" href="assets/images/logos/web-logo/favicon.ico">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/images/logos/web-logo/apple-touch-icon.png">
     <link rel="stylesheet" href="assets/css/site-loader.css?v=20261206chip">
-    <script src="assets/js/runtime-prefs.js?v=20261218public" data-site-loader></script>
+    <script src="assets/js/runtime-prefs.js?v=20261207once" data-site-loader></script>
     <title>AWS AI Hackathon 2025 - Grand Prize Winner | Jason Au-Yeung</title>
     <meta name="description" content="Champion among 130+ teams: HAECO Bay Management System, an AI-based aircraft bay scheduling platform built in 14 days.">
     <meta property="og:type" content="website">
@@ -29,22 +29,19 @@
     <meta name="twitter:description" content="Champion among 130+ teams: HAECO Bay Management System, an AI-based aircraft bay scheduling platform built in 14 days.">
     <meta name="twitter:image" content="https://jasonauyeungaa.github.io/Jason-AY-Portfolio.com/site/assets/images/CV/Me.webp">
     <link rel="stylesheet" href="assets/css/tokens.css?v=20261206chip">
-    <link rel="stylesheet" href="assets/css/styles.css?v=20261213menu">
-    <link rel="stylesheet" href="assets/css/m3-nav.css?v=20261213flow">
+    <link rel="stylesheet" href="assets/css/styles.css?v=20261208mobile">
+    <link rel="stylesheet" href="assets/css/m3-nav.css?v=20261206chip">
     <link rel="stylesheet" href="assets/css/hackathon.css?v=20261206chip">
     <link rel="stylesheet" href="assets/css/chat.css?v=20261206chip">
-    <link rel="stylesheet" href="assets/css/spectral.css?v=20261212cover">
-    <link rel="stylesheet" href="assets/css/case-story.css?v=20261217blend">
-    <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261217silk">
-    <link rel="stylesheet" href="assets/css/portfolio-header.css?v=20261213flow">
-    <script src="assets/js/translations.js?v=20261218focus"></script>
+    <link rel="stylesheet" href="assets/css/spectral.css?v=20261206chip">
+    <link rel="stylesheet" href="assets/css/case-story.css?v=20261206edge">
+    <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261207cinema">
+    <link rel="stylesheet" href="assets/css/portfolio-header.css?v=20261206chip">
+    <script src="assets/js/translations.js?v=20261218cf"></script>
     <link rel="stylesheet" href="assets/css/dot-contact.css?v=20261205dot">
-    <link rel="stylesheet" href="assets/css/assembly.css?v=20261218focus">
-    <script defer src="assets/js/assembly.js?v=20261218focus"></script>
-    <link rel="stylesheet" href="assets/css/daylight.css?v=20261217prism">
-    <link rel="stylesheet" href="assets/css/appearance.css?v=20261218focus">
-    <script defer src="assets/js/visit-layout.js?v=20261217prism"></script>
-    <script defer src="assets/js/appearance.js?v=20261218focus"></script>
+    <link rel="stylesheet" href="assets/css/assembly.css?v=20261207once">
+    <script defer src="assets/js/assembly.js?v=20261208mobile"></script>
+    <link rel="stylesheet" href="assets/css/daylight.css?v=20261207day">
 </head>
 <body data-page="hackathon">
     <div class="site-loader" hidden aria-hidden="true">
@@ -66,12 +63,6 @@
     <nav class="glass-nav site-header-nav portfolio-header">
         <div class="nav-container site-header-bar">
             <div class="site-header-leading">
-                <button type="button" class="control-btn side-menu-toggle" aria-controls="siteSideMenu" aria-expanded="false" aria-label="Open navigation menu">
-                    <span class="side-menu-toggle-icon" aria-hidden="true">
-                        <span class="side-menu-toggle-line"></span><span class="side-menu-toggle-line"></span><span class="side-menu-toggle-line"></span>
-                    </span>
-                    <span class="side-menu-toggle-label" aria-hidden="true">Menu</span>
-                </button>
                 <a class="portfolio-brand" href="index.html" data-i18n-aria="header.home" aria-label="Back to portfolio">
                     <span class="portfolio-brand-mark portfolio-brand-mark--personal"><img src="assets/images/logos/web-logo/icon-transparent.png" alt="" decoding="async"></span>
                     <span class="portfolio-brand-label" data-i18n="header.aws">AWS Hackathon</span>
@@ -90,7 +81,16 @@
             </div>
             <div class="nav-controls site-header-controls">
                 <button id="siteSearchToggle" class="control-btn search-toggle" type="button" aria-label="Search" data-ui-icon="search"></button>
-                <button type="button" class="appearance-toggle" aria-label="Settings" aria-haspopup="dialog" aria-controls="appearancePanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 7h6m5 0h7M3 17h11m5 0h2"/><circle cx="11" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/></svg></button>
+                <div class="lang-switcher">
+                    <button class="lang-toggle" type="button" aria-label="Language" data-ui-icon="globe"></button>
+                    <div class="lang-dropdown">
+                        <button class="lang-btn active" type="button" data-lang="en">English</button>
+                        <button class="lang-btn" type="button" data-lang="zh-TW">繁體中文</button>
+                        <button class="lang-btn" type="button" data-lang="zh-CN">简体中文</button>
+                        <button class="lang-btn" type="button" data-lang="es">Español</button>
+                    </div>
+                </div>
+                <button id="themeToggle" class="control-btn" aria-label="Toggle dark mode" data-ui-icon="moon"></button>
             </div>
         </div>
     </nav>
@@ -105,40 +105,38 @@
                         <img class="case-photo" src="assets/images/hackathon/13.webp" width="1600" height="1200" alt="Team HAECO receiving its innovation certificates" data-i18n-alt="case.hack.photo" fetchpriority="high" decoding="async">
                         <span class="case-brand" aria-hidden="true"><img src="assets/images/logos/aws-logo.png" width="1024" height="1024" alt="" decoding="async"><img class="case-brand-accent" src="assets/images/logos/aws-logo.png" width="1024" height="1024" alt="" decoding="async"></span>
                     </div>
-                    <div class="case-content">
-                        <div class="case-copy">
-                            <p class="case-context" data-i18n="hack.hero.subtitle">HAECO Bay Management System</p>
-                            <h1 id="caseTitle" data-i18n="hack.hero.title">AWS AI Hackathon Hong Kong 2025</h1>
-                            <p class="case-tagline" data-reveal="arrival" data-i18n="case.hack.tagline">Co-developed and presented the aircraft maintenance planning prototype.</p>
-                        </div>
-                        <div class="case-actions">
-                            <a data-chip-edge="button" class="cta-btn cta-primary" href="#demo" data-i18n="case.hack.watch">Watch demo</a>
-                            <a data-chip-edge="button" class="cta-btn cta-secondary" href="#features" data-i18n="hack.nav.features">Features</a>
-                        </div>
-                        <figure class="case-story" data-chip-edge="seam" aria-labelledby="caseStoryTitle">
-                            <figcaption id="caseStoryTitle" class="sr-only" data-i18n="case.summary">Case study overview</figcaption>
-                            <ol role="list">
-                                <li>
-                                    <a class="case-story-link" href="#details">
-                                        <strong data-i18n="case.hack.fact1.value">Grand Prize</strong>
-                                        <span class="case-story-label" data-i18n="case.hack.fact1.description">130+ teams</span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="case-story-link" href="#development">
-                                        <strong data-i18n="case.hack.fact2.value">14 days</strong>
-                                        <span class="case-story-label" data-i18n="case.hack.fact2.description">Prototype build</span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="case-story-link" href="#features">
-                                        <strong data-i18n="case.hack.fact3.value">23 bays</strong>
-                                        <span class="case-story-label" data-i18n="case.hack.fact3.description">Maintenance facility</span>
-                                    </a>
-                                </li>
-                            </ol>
-                        </figure>
+                    <div class="case-copy">
+                        <p class="case-context" data-i18n="hack.hero.subtitle">HAECO Bay Management System</p>
+                        <h1 id="caseTitle" data-i18n="hack.hero.title">AWS AI Hackathon Hong Kong 2025</h1>
+                        <p class="case-tagline" data-reveal="arrival" data-i18n="case.hack.tagline">Co-developed and presented the aircraft maintenance planning prototype.</p>
                     </div>
+                    <div class="case-actions">
+                        <a data-chip-edge="button" class="cta-btn cta-primary" href="#demo" data-i18n="case.hack.watch">Watch demo</a>
+                        <a data-chip-edge="button" class="cta-btn cta-secondary" href="#features" data-i18n="hack.nav.features">Features</a>
+                    </div>
+                    <figure class="case-story" data-chip-edge="seam" aria-labelledby="caseStoryTitle">
+                        <figcaption id="caseStoryTitle" class="sr-only" data-i18n="case.summary">Case study overview</figcaption>
+                        <ol role="list">
+                            <li>
+                                <a class="case-story-link" href="#details">
+                                    <strong data-i18n="case.hack.fact1.value">Grand Prize</strong>
+                                    <span class="case-story-label" data-i18n="case.hack.fact1.description">130+ teams</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="case-story-link" href="#development">
+                                    <strong data-i18n="case.hack.fact2.value">14 days</strong>
+                                    <span class="case-story-label" data-i18n="case.hack.fact2.description">Prototype build</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="case-story-link" href="#features">
+                                    <strong data-i18n="case.hack.fact3.value">23 bays</strong>
+                                    <span class="case-story-label" data-i18n="case.hack.fact3.description">Maintenance facility</span>
+                                </a>
+                            </li>
+                        </ol>
+                    </figure>
                 </div>
             </div>
         </section>
@@ -719,15 +717,15 @@
         </div>
     </footer>
 
-    <script defer src="assets/js/icons.js?v=20261213restore"></script>
-    <script defer src="assets/js/site-core.js?v=20261217silk"></script>
+    <script defer src="assets/js/icons.js?v=20261206dotface"></script>
+    <script defer src="assets/js/site-core.js?v=20261202conversation"></script>
     <script defer src="assets/js/media-data.js?v=20261203branded"></script>
-    <script defer src="assets/js/search.js?v=20261212cover"></script>
-    <script defer src="assets/js/main.js?v=20261213flow"></script>
+    <script defer src="assets/js/search.js?v=20261207day"></script>
+    <script defer src="assets/js/main.js?v=20261207day"></script>
     <script defer src="assets/js/animate.js?v=20261208mobile"></script>
     <script defer src="assets/js/gallery-coverflow.js?v=20261203gallery"></script>
-    <script defer src="assets/js/hackathon.js?v=20261212video"></script>
-    <script defer src="assets/js/ai-fallback.js?v=20261218guide"></script>
+    <script defer src="assets/js/hackathon.js?v=20261202stories"></script>
+    <script defer src="assets/js/ai-fallback.js?v=20261218cf"></script>
     <script defer src="assets/js/assistant-knowledge.js?v=20261206dialogue"></script>
     <script defer src="assets/js/assistant-engine.js?v=20261218cf"></script>
     <script defer src="assets/js/dot-reading-context.js?v=20261206dotface"></script>
@@ -736,11 +734,11 @@
     <script defer src="assets/js/dot-autocomplete.js?v=20261206dialogue"></script>
     <script defer src="assets/js/dot-actions.js?v=20261207day"></script>
     <script defer src="assets/js/dot-contact.js?v=20261205dot"></script>
-    <script defer src="assets/js/dot-presence.js?v=20261217light"></script>
-    <script defer src="assets/js/assistant.js?v=20261218public"></script>
+    <script defer src="assets/js/dot-presence.js?v=20261206dotface"></script>
+    <script defer src="assets/js/assistant.js?v=20261218cf"></script>
     <script defer src="assets/js/highlight-ask.js?v=20261207day"></script>
-    <script defer src="assets/js/context-menu.js?v=20261212cover"></script>
-    <script defer src="assets/js/optical-glass.js?v=20261218focus"></script>
-    <script defer src="assets/js/m3-nav.js?v=20261213foil"></script>
+    <script defer src="assets/js/context-menu.js?v=20261207day"></script>
+    <script defer src="assets/js/optical-glass.js?v=20261207day"></script>
+    <script defer src="assets/js/m3-nav.js?v=20261207day"></script>
 </body>
 </html>

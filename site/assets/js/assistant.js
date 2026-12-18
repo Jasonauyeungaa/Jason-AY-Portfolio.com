@@ -1672,7 +1672,7 @@ class JasonAssistant {
         suggestionTime: '¿Qué hora es?',
         suggestionChatTime: 'Tiempo de chat',
         inputPlaceholder: 'Pregúntame sobre Jason...',
-        quickAsk: 'Pregunta a JASE sobre esta página',
+        quickAsk: 'Pregunta sobre esta página',
         quickSend: 'Enviar a JASE Dot',
         inputNote: 'Respondo desde este portafolio. El CV de Jason sigue siendo la fuente más precisa para datos formales.',
         // Suggestion queries
@@ -2175,19 +2175,6 @@ class JasonAssistant {
     const backdrop = document.getElementById('chatBackdrop');
     const quickBar = document.getElementById('chatQuickBar');
     const quickInput = document.getElementById('chatQuickInput');
-    const hint = document.createElement('span');
-    hint.className = 'jase-hint';
-    hint.setAttribute('aria-hidden','true');
-    const syncHint = () => {
-      const [before,after] = quickInput.placeholder.split('JASE');
-      const name = document.createElement('strong');
-      name.textContent = 'JASE';
-      hint.replaceChildren(before);
-      if (after !== undefined) hint.append(name,after);
-    };
-    syncHint();
-    quickInput.after(hint);
-    new MutationObserver(syncHint).observe(quickInput,{attributes:true,attributeFilter:['placeholder']});
     this.quickAutocomplete = window.JasonDotAutocomplete?.bind(quickInput, quickBar);
     this.autocomplete = window.JasonDotAutocomplete?.bind(input, input.closest('.chat-input-shell'));
 
@@ -2381,7 +2368,12 @@ class JasonAssistant {
   }
 
   isContactIntent(message) {
-    return window.JasonAssistantEngine.isContactIntent(message);
+    const query = this.normalize(String(message || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, ''));
+    const deliberateContact = /^(?:(?:please|how (?:can|could|do|should) i|(?:can|could|would) (?:i|you(?: help me)?)|(?:i want|i would like|i d like) to) )?(?:(?:contact|email|message|write to|reach(?: out to)?|talk (?:to|with)|speak (?:to|with)|get in touch with|hire) (?:jason|him)\b|(?:send|leave) (?:an? )?(?:email|message|note) (?:to|for) (?:jason|him)\b)/;
+    const chineseContact = /^(?:(?:我想|想|請問|请问|想問|想问|點樣|点样|怎樣|怎样|怎麼|怎么|如何|我可以|可以|可唔可以|能不能|幫我|帮我)\s*)*(?:(?:聯絡|联络|聯繫|联系|搵|找|留言(?:俾|畀|給|给)?|電郵(?:俾|畀|給|给)?|电邮(?:給|给)?|寄信(?:俾|畀|給|给)?)\s*(?:jason|佢|他)|(?:同|跟)\s*(?:jason|佢|他)\s*(?:傾|聊|講|谈))/;
+    const spanishContact = /^(?:(?:como (?:puedo|podria)|(?:puedes|podrias) ayudarme a|quiero|me gustaria|quisiera) )?(?:contactar(?: a| con)?|hablar con|escribir a|ponerme en contacto con|enviar (?:un )?(?:mensaje|correo) a) jason\b/;
+    return deliberateContact.test(query) || chineseContact.test(query) || spanishContact.test(query)
+      || /^(?:contact form|formulario de contacto|聯絡表格|联系表单)$/.test(query);
   }
 
   containsSensitiveChatText(text) {
@@ -2404,7 +2396,7 @@ class JasonAssistant {
     }
     if (id.startsWith('nav:')) { this.navigateAndClose(`#${id.slice(4)}`); return; }
     if (id === 'open:cv-en' || id === 'open:cv-cn') { window.open('index.html#resume', '_blank', 'noopener'); return; }
-    if (id === 'theme:toggle') { window.JasonRuntimePrefs?.toggleTheme?.(); return; }
+    if (id === 'theme:toggle') { document.getElementById('themeToggle')?.click(); return; }
     if (id === 'copy:email') {
       navigator.clipboard?.writeText('wcauyeungaa@connect.ust.hk').then(() => {
         this.addMessage('Copied Jason\'s email to your clipboard.', 'assistant');
@@ -2481,16 +2473,13 @@ class JasonAssistant {
       const previous = this.dialogueReply;
       const guide = window.JasonDotGuide;
       const turn = !command && !privateTurn ? guide?.resolve(responseMessage, lang, previous) : null;
-      const fallback = window.JasonAiFallback;
-      const plan = !command && !privateTurn && !turn?.reply && !turn?.followUp && fallback?.recommend(responseMessage, lang, this.engine);
-      const visitor = !command && !privateTurn && window.JasonAiFallback?.visitorReply?.(responseMessage, lang, previous, this.engine);
       const lookup = turn?.question || responseMessage;
       const mode = this.engine?.answerMode(lookup, selectedMode) || 'short';
       let response;
       let progressTimer;
       try {
-        const prepared = command || visitor || turn?.reply || plan;
-        if (plan?.topic) this.lastPortfolioTopic = plan.topic;
+        const fallback = window.JasonAiFallback;
+        const prepared = command || turn?.reply || (!privateTurn && !turn?.followUp && fallback?.recommend?.(responseMessage, lang, this.engine));
         response = prepared || this.generateResponse(lookup, contextSectionId || null, this.engine, { lang, mode });
         if (command?.effect) {
           if (command.effect.type === 'navigate' && window.location.pathname.endsWith('/' + command.effect.href.split('#')[0])) this.closeChat();
@@ -2500,21 +2489,20 @@ class JasonAssistant {
             if (form) response.actions = [{ text: dot.copy(lang).contactPrompt, link: 'index.html#contact' }];
           }
         }
-        const explain = fallback?.wantsExplanation?.(responseMessage) && !prepared;
-        if (((!prepared && response.unanswered) || explain) && !privateTurn && !turn?.followUp) {
+        const explain = fallback?.canRequest?.(selectedMode) && fallback.wantsExplanation(responseMessage);
+        if (!prepared && (response.unanswered || explain) && !privateTurn && !turn?.followUp) {
           progressTimer = window.setTimeout(() => {
             if (epoch === this.chatEpoch) this.showTyping();
           }, 180);
           const guidedReply = !explain && await guide?.intentReply(responseMessage, lang);
           if (guidedReply) response = guidedReply;
-          else if (epoch === this.chatEpoch && fallback?.canRequest(selectedMode)) {
+          else if (epoch === this.chatEpoch && fallback?.canRequest?.(selectedMode)) {
             const page = { home: 'index', sf: 'sf-supply-chain' }[this.page] || this.page;
             const answer = await fallback.answer(responseMessage, { lang, page });
             if (answer) response = {
+              topic: answer.topic, verified: true,
               text: '**' + fallback.text(lang).label + '**\n\n' + answer.text,
               actions: answer.sources.map(source => ({ text: source.label, link: source.href })),
-              topic: answer.topic,
-              verified: true,
               suggestions: []
             };
           }
@@ -2534,7 +2522,6 @@ class JasonAssistant {
       }
       this.dialogueReply = privateTurn ? null : response;
       this.addMessage(response.text, 'assistant', response.actions, response.suggestions, { privateTurn, followUp: response.followUp });
-      if (!privateTurn && response.actions?.length) window.JasonAiFallback?.pointToEvidence?.('.chat-avatar','#chatMessages .message-actions a:first-child');
       if (!privateTurn) this.syncToBotPageSessions();
     }).catch(() => {
       if (epoch !== this.chatEpoch) return;

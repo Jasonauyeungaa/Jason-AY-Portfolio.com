@@ -485,8 +485,7 @@
       const engine = getSessionEngine(sessionId);
       const session = sessions.find(item => item.id === sessionId);
       const previous = session?.messages.slice(-5, -1).findLast(message => message.sender === 'assistant' && message.topic && !message.privateTurn);
-      const topic = previous?.topic || window.JPStore?.get('jase-story-progress', null, { storage: 'session' })?.topic;
-      const contextualReply = engine?.verifiedPortfolioReply(userMessage, lang, topic, mode);
+      const contextualReply = engine?.verifiedPortfolioReply(userMessage, lang, previous?.topic, mode);
       const compared = contextualReply?.comparedTopics;
       if (compared?.length === 2 && compared.includes('haeco') && compared.includes('sf_supply_chain')) return getHaecoSfComparison(lang, mode);
       if (contextualReply) return asChatReply(contextualReply, lang, previous);
@@ -858,9 +857,6 @@
     const privateTurn = Boolean(command?.privateTurn || window.jasonAI?.isContactIntent(question) || window.jasonAI?.containsSensitiveChatText(question));
     const guide = window.JasonDotGuide;
     const turn = !command && !privateTurn ? guide?.resolve(question, lang, previous) : null;
-    const fallback = window.JasonAiFallback;
-    const plan = !command && !privateTurn && !turn?.reply && !turn?.followUp && fallback?.recommend(question, lang, engine);
-    const visitor = !command && !privateTurn && window.JasonAiFallback?.visitorReply?.(question, lang, previous, engine);
     const lookup = turn?.question || question;
     const mode = engine?.answerMode(lookup, selectedMode) || 'short';
     pendingReplies.add(sessionId);
@@ -873,15 +869,16 @@
       let progressTimer;
       try {
         if (!sessions.some(session => session.id === sessionId)) return;
-        const prepared = command || visitor || turn?.reply || plan;
+        const fallback = window.JasonAiFallback;
+        const prepared = command || turn?.reply || (!privateTurn && !turn?.followUp && fallback?.recommend?.(question, lang, engine));
         response = prepared ? asChatReply(prepared, lang, previous) : getBotResponse(lookup, sessionId, lang, mode);
         if (command?.effect && activeId === sessionId && !dot.runEffect(command.effect, { opener: dom.chatInput })) {
           const form = command.effect.type === 'contact';
           response.text = form ? dot.copy(lang).contactProblem : dot.copy(lang).problem;
           if (form) response.suggestions = [{ display: dot.copy(lang).contactPrompt, action: 'open-url', url: 'index.html#contact' }];
         }
-        const explain = fallback?.wantsExplanation?.(question) && !prepared;
-        if ((!prepared && response.unanswered || explain) && !privateTurn && !turn?.followUp) {
+        const explain = fallback?.canRequest?.(selectedMode) && fallback.wantsExplanation(question);
+        if (!prepared && (response.unanswered || explain) && !privateTurn && !turn?.followUp) {
           progressTimer = window.setTimeout(() => {
             visibleProgress.add(sessionId);
             if (activeId === sessionId) {
@@ -891,14 +888,15 @@
           }, 180);
           const guidedReply = !explain && await guide?.intentReply(question, lang);
           if (guidedReply) response = asChatReply(guidedReply, lang);
-          else if (fallback?.canRequest(selectedMode)) {
+          else if (fallback?.canRequest?.(selectedMode)) {
             const answer = await fallback.answer(question, { lang: response.lang, page: 'jasonbot' });
-            if (answer) response = asChatReply({
+            if (answer) response = {
+              ...response,
+              topic: answer.topic, verified: true,
               text: '**' + fallback.text(lang).label + '**\n\n' + answer.text,
-              actions: answer.sources.map(source => ({ text: source.label, link: source.href })),
-              topic: answer.topic,
-              verified: true
-            }, lang, previous);
+              suggestions: answer.sources.map(source => ({ display: source.label, action: 'open-url', url: source.href })),
+              unanswered: false
+            };
           }
         }
         if (response.unanswered && guide) response = asChatReply(guide.unclear(lang), lang);
@@ -924,7 +922,6 @@
       if (activeId === sessionId) {
         renderMessages({ scroll: followsLatestReply() ? 'reply' : 'preserve', event: 'reply' });
         motion?.reply(replyReaction(response));
-        if (!privateTurn && results?.length) window.JasonAiFallback?.pointToEvidence?.('#jbDotDock','.jb-chat-msg.assistant');
         renderSidebar();
       }
     }, 0);
@@ -1137,18 +1134,6 @@
     loadSessions();
     renderSidebar();
     bindEvents();
-    window.addEventListener('pageshow', event => {
-      if (!event.persisted) return;
-      loadSessions();
-      const remembered = window.JPStore?.get(ACTIVE_SESSION_KEY, null, { storage: 'session' });
-      switchSession(sessions.some(session => session.id === remembered) ? remembered : null);
-    });
-    window.addEventListener('site:localdataclear', () => {
-      sessions = [];
-      conversations.clear();
-      sessionEngines.clear();
-      switchSession(null);
-    });
     window.JasonDotGuide?.refreshControls();
     const mode = window.JasonRuntimePrefs?.botMode || 'instant';
     window.jasonAI?.setResponseMode?.(mode);
@@ -1156,8 +1141,9 @@
     setSidebarOpen(false);
     resizeComposer();
 
+    const navigation = performance.getEntriesByType('navigation')[0]?.type;
     const remembered = window.JPStore?.get(ACTIVE_SESSION_KEY, null, { storage: 'session' });
-    if (sessions.some(session => session.id === remembered)) {
+    if ((navigation === 'reload' || navigation === 'back_forward') && sessions.some(session => session.id === remembered)) {
       switchSession(remembered);
     } else {
       selectSession(null);
@@ -1182,8 +1168,8 @@
 
 // Only carry the two public tour choices across the chat-to-story handoff.
 (() => {
-  const links = document.querySelectorAll('#dotTour, #dotTourActive');
-  if (!links.length) return;
+  const link = document.getElementById('dotTour');
+  if (!link) return;
   const labels = {
     en: ['Start a guided story', 'Continue my JASE tour'],
     'zh-TW': ['開啟 JASE 故事導覽', '繼續我嘅 JASE 導覽'],
@@ -1195,12 +1181,8 @@
     try { visit = JSON.parse(sessionStorage.getItem('jase:visit-v1')); } catch { /* optional */ }
     const ready = ['hiring', 'explore'].includes(visit?.purpose) &&
       ['engineering', 'startup', 'operations'].includes(visit?.focus);
-    const checkpoint = window.JPStore?.get('jase-story-progress', null, { storage: 'session' });
-    const resume = Boolean(checkpoint?.route?.[checkpoint.index]);
-    for (const link of links) {
-      link.href = !resume && ready ? 'jase.html?' + new URLSearchParams({ purpose: visit.purpose, focus: visit.focus }) : 'jase.html';
-      link.textContent = (labels[document.documentElement.lang] || labels.en)[Number(resume)] + ' ↗';
-    }
+    link.href = ready ? 'jase.html?' + new URLSearchParams({ purpose: visit.purpose, focus: visit.focus }) : 'jase.html';
+    link.textContent = (labels[document.documentElement.lang] || labels.en)[Number(ready)] + ' ↗';
   }
   updateTour();
   ['site:languagechange', 'site:localdataclear', 'pageshow'].forEach(name => window.addEventListener(name, updateTour));

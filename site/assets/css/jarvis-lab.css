@@ -153,6 +153,68 @@ a { color: inherit; }
 
 .lab-select-wrap { display: inline-flex; }
 
+.lab-language {
+  position: relative;
+  display: inline-flex;
+}
+
+.lab-language__trigger { min-width: 58px; justify-content: center; }
+
+.lab-language__chevron {
+  width: 6px;
+  height: 6px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 180ms ease;
+}
+
+.lab-language__trigger[aria-expanded="true"] .lab-language__chevron {
+  transform: translateY(2px) rotate(225deg);
+}
+
+.lab-language__menu {
+  position: absolute;
+  z-index: 120;
+  top: calc(100% + 12px);
+  right: 0;
+  display: grid;
+  width: 218px;
+  padding: 8px;
+  border: 1px solid var(--lab-line);
+  border-radius: 12px;
+  background: var(--lab-panel-strong);
+  box-shadow: 0 16px 36px #0008;
+}
+
+.lab-language__menu[hidden] { display: none; }
+
+.lab-language__menu button {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  align-items: center;
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--lab-muted);
+  text-align: left;
+  cursor: pointer;
+}
+
+.lab-language__menu button:hover,
+.lab-language__menu button:focus-visible,
+.lab-language__menu button[aria-selected="true"] {
+  border-color: color-mix(in srgb, var(--tone-a) 28%, transparent);
+  background: color-mix(in srgb, var(--tone-a) 8%, transparent);
+  color: var(--lab-text);
+  outline: none;
+}
+
+.lab-language__menu strong { font-size: 12px; letter-spacing: 0.08em; }
+.lab-language__menu span { color: var(--lab-faint); font-size: 12px; }
+
 .lab-action {
   min-height: 44px;
   gap: 8px;
@@ -567,12 +629,25 @@ a { color: inherit; }
 
 .evidence-media[hidden] { display: none; }
 
+.evidence-media__ambient,
 .evidence-media__image {
   width: 100%;
   height: 100%;
   display: block;
 }
 
+.evidence-media__ambient {
+  position: absolute;
+  z-index: 0;
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  object-fit: cover;
+  object-position: var(--media-position, center 32%);
+  filter: blur(18px) saturate(1.08) brightness(0.58);
+  opacity: 0.76;
+  transform: scale(1.04);
+}
 
 .evidence-media__image {
   position: relative;
@@ -594,11 +669,13 @@ a { color: inherit; }
   height: 170px;
 }
 
+.evidence-media.has-image-logo .evidence-media__ambient,
 .evidence-media.has-image-logo .evidence-media__image {
   grid-row: 1;
   min-height: 0;
 }
 
+.evidence-media.has-image-logo .evidence-media__ambient { bottom: 48px; height: auto; }
 
 .evidence-media:hover .evidence-media__image {
   filter: saturate(1) contrast(1.02) brightness(0.92);
@@ -611,6 +688,7 @@ a { color: inherit; }
 }
 
 .evidence-media.is-logo-only .evidence-media__image { display: none; }
+.evidence-media.is-logo-only .evidence-media__ambient { display: none; }
 
 .evidence-media__logo-wrap {
   position: absolute;
@@ -649,14 +727,16 @@ a { color: inherit; }
   backdrop-filter: none;
 }
 
-/* Centre wide wordmarks within the same white strip as vertical seals. */
 .evidence-media.has-image-logo .evidence-media__logo {
-  width:56px; max-width:56px; height:34px; max-height:34px; flex:none;
-  object-position:center; object-fit:contain;
+  width: 48px;
+  max-width: 48px;
+  height: 34px;
+  max-height: 34px;
+  flex: 0 0 auto;
+  object-position: left center;
 }
-.evidence-media[data-logo-brand="haeco"] .evidence-media__logo {transform:scale(1.32)}
-.evidence-media.has-image-logo .evidence-media__logo-wrap,
-.evidence-media.is-logo-only {background:#fff}
+
+.evidence-media.has-image-logo[data-logo-brand="sf-dhl"] .evidence-media__logo { width: 62px; max-width: 62px; }
 
 .evidence-media.is-logo-only .evidence-media__logo-wrap {
   position: static;
@@ -1656,6 +1736,7 @@ a { color: inherit; }
   .lab-back span:last-child { display: none; }
   .lab-actions { gap: 1px; padding: 3px; border-radius: 14px; }
   .lab-action { font-size: 12px; }
+  #languageSelect { padding-left: 8px; }
   .stage-copy { margin-bottom: -28px; }
   .stage-copy > p { font-size: 13px; }
   .stage-meta { margin-top: 17px; font-size: 12px; }
@@ -1752,11 +1833,7 @@ a { color: inherit; }
     min-height: 248px;
     margin: 0;
   }
-  .evidence-media.has-image-logo {
-    align-self:center;
-    min-height:0;
-    height:clamp(154px,15vw,224px);
-  }
+  .evidence-media.has-image-logo { height: auto; min-height: 248px; }
   .evidence-card.is-scrollable .evidence-media { position: relative; top: auto; }
   .evidence-card h2 { grid-area: title; align-self: end; font-size: clamp(24px, 2.05vw, 31px); }
   .evidence-card > p { grid-area: body; margin: 12px 0 15px; font-size: 12.5px; line-height: 1.52; }
@@ -3000,7 +3077,7 @@ body[data-page="jarvis-lab"].story-active .evidence-media.is-logo-only {
   height: auto;
   min-height: 86px;
   padding: 12px;
-  background: #fff;
+  background: #edf1f2;
 }
 
 .evidence-media.is-logo-only .evidence-media__logo-wrap {

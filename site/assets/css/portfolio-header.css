@@ -99,17 +99,17 @@ body .portfolio-header .site-header-links a {
   min-height: 44px;
   padding: 0.45rem 0.68rem;
   border: 1px solid transparent;
-  border-radius: 22px;
+  border-radius: 9px;
   background-color: transparent;
   box-shadow: none;
   font-size: 0.83rem;
   white-space: nowrap;
 }
 
-body .portfolio-header .site-header-links a:is(:hover, :focus-visible, .is-active, [aria-current]) {
+body .portfolio-header .site-header-links a:is(:hover, :focus-visible, .active, [aria-current]) {
   color: var(--glass-chrome-ink, var(--text-primary));
-  background: color-mix(in srgb, var(--visitor-accent) 12%, transparent);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
 }
 
 body .portfolio-header .site-header-controls {
@@ -120,9 +120,7 @@ body .portfolio-header .site-header-controls {
   margin: 0;
 }
 
-body .portfolio-header .site-header-controls .control-btn { width: 44px; height: 44px; padding: 0; }
-
-body .portfolio-header .site-header-controls .control-btn,
+body .portfolio-header .site-header-controls :is(.control-btn, .lang-toggle),
 body .portfolio-header .side-menu-toggle {
   min-width: 44px;
   min-height: 44px;
@@ -134,22 +132,20 @@ body .portfolio-header .side-menu-toggle {
   border-radius: 8px;
 }
 
-body .side-menu-panel .side-menu-primary-list { gap: 3px; }
+body .side-menu-panel .side-menu-primary-list { gap: 0; }
 
 body .side-menu-panel .side-menu-primary-link {
   min-height: 54px;
   margin: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: .6rem .85rem;
-  border-radius: 14px;
-  border: 1px solid transparent;
+  padding-block: 0.56rem;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--glass-chrome-line, var(--border));
   text-transform: none;
 }
 
 body .side-menu-panel .side-menu-primary-label {
-  font-size: clamp(1rem, 1.5vw, 1.22rem);
+  font-size: clamp(1.1rem, 2.6vw, 1.7rem);
   font-weight: 700;
   letter-spacing: -0.028em;
   text-transform: none;
@@ -230,92 +226,4 @@ body[data-page="home"] .home-snapshot-item:hover strong {
   body[data-page] :is(input:not([type]), input[type="text"], input[type="search"], input[type="email"], input[type="tel"], textarea, select) {
     font-size: max(16px, 1em);
   }
-}
-
-
-/* A quiet reading edge and a single location indicator across the three menus. */
-body .portfolio-header .site-header-links a::after { content: none; }
-body .portfolio-header .site-header-links a[aria-current] { color: var(--visitor-accent); }
-body .portfolio-header .site-header-controls {
-  gap: 0;
-  border-radius: 24px;
-  background: color-mix(in srgb, currentColor 5%, transparent);
-  box-shadow: inset 0 0 0 1px var(--surface-line);
-}
-body .portfolio-header .site-header-controls :is(button.control-btn,.appearance-toggle) {
-  background: transparent;
-  border: 0;
-  border-radius: 50%;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  box-shadow: none;
-}
-body .portfolio-header .site-header-controls button:is(:hover,:focus-visible,[aria-expanded=true]),
-body .portfolio-header .side-menu-toggle:hover {
-  color: var(--visitor-accent);
-  background: color-mix(in srgb, var(--visitor-accent) 12%, transparent);
-}
-body .portfolio-header .side-menu-toggle { border-radius: 22px; }
-body .side-menu-panel .side-menu-panel-head {
-  padding: max(.6rem, env(safe-area-inset-top)) 1.2rem .6rem;
-  border-bottom: 1px solid var(--glass-chrome-line);
-}
-body .side-menu-panel .side-menu-scroll {
-  padding: 1rem .85rem max(1.5rem, env(safe-area-inset-bottom));
-  gap: 1.45rem;
-  scroll-padding-block: 1rem;
-}
-body .side-menu-panel .side-menu-group { gap: .5rem; }
-body .side-menu-panel .side-menu-group-label { padding-inline: .85rem; font-size: .72rem; letter-spacing: .14em; }
-body .side-menu-panel .side-menu-primary-link::after {
-  content: '';
-  width: 7px;
-  height: 7px;
-  flex: none;
-  border-block-start: 1.5px solid currentColor;
-  border-inline-end: 1.5px solid currentColor;
-  transform: rotate(45deg);
-  opacity: .65;
-}
-body .side-menu-panel[data-glass-surface] .side-menu-primary-link.is-current {
-  background: color-mix(in srgb, var(--visitor-accent) 12%, var(--surface));
-  border-color: color-mix(in srgb,var(--visitor-accent) 22%,transparent);
-  color: var(--visitor-accent);
-}
-body .side-menu-panel .side-menu-primary-link.is-current::after {
-  border: 0;
-  background: currentColor;
-  border-radius: 50%;
-  opacity: 1;
-}
-body .side-menu-panel .side-menu-sections {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: .3rem;
-}
-body .side-menu-panel .side-menu-section-link {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  border-radius: 11px;
-  border: 0;
-  background: color-mix(in srgb,currentColor 5%,transparent);
-  padding: .5rem .8rem;
-  font-size: .9rem;
-  overflow-wrap: anywhere;
-}
-body .side-menu-panel .side-menu-section-link[aria-current],
-body .side-menu-panel :is(.side-menu-primary-link,.side-menu-section-link):is(:hover,:focus-visible) {
-  background: color-mix(in srgb,var(--visitor-accent) 13%,var(--surface));
-  color: var(--visitor-accent);
-}
-body .side-menu-panel :is(a,button):focus-visible { outline: 2px solid var(--visitor-accent); outline-offset: -3px; }
-@media (min-width:921px) {
-  body .side-menu-panel { min-width: 0; width: min(73vw, 680px); }
-  body .side-menu-layout { grid-template-columns: 29% 1px minmax(0,1fr); }
-  body .side-menu-rail-dark { padding: 1.6rem 1.1rem; }
-  body .side-menu-current-title { font-size: 1.5rem; }
-}
-@media (min-width:560px) and (max-width:920px) {
-  body .side-menu-panel { width: min(84vw, 440px); }
 }

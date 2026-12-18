@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'sha256-voc/ANKfzjsqcpb7SJBj5OUhjkzdOK2uEXglOOk5mpg=' ; img-src 'self' data: ; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ipwho.is https://jason-portfolio-answer.jasonayc0122.workers.dev; form-action 'self' https://script.google.com; base-uri 'self';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'sha256-voc/ANKfzjsqcpb7SJBj5OUhjkzdOK2uEXglOOk5mpg=' https://cdn.jsdelivr.net; img-src 'self' data: https://cdn.jsdelivr.net https://*.basemaps.cartocdn.com; connect-src 'self' https://jason-portfolio-answer.jasonayc0122.workers.dev https://script.google.com https://script.googleusercontent.com https://ipwho.is https://*.basemaps.cartocdn.com; form-action 'self' https://script.google.com; base-uri 'self';">
     <style>html{background:#000;color-scheme:dark}html[data-theme="light"]{background:#f8f8f8;color-scheme:light}</style>
     <meta name="theme-color" content="#000000">
     <link rel="preconnect" href="https://script.google.com">
@@ -14,7 +14,7 @@
     <link rel="shortcut icon" href="assets/images/logos/web-logo/favicon.ico">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/images/logos/web-logo/apple-touch-icon.png">
     <link rel="stylesheet" href="assets/css/site-loader.css?v=20261206chip">
-    <script src="assets/js/runtime-prefs.js?v=20261218public" data-site-loader></script>
+    <script src="assets/js/runtime-prefs.js?v=20261207once" data-site-loader></script>
     <title>Policy & Statement | Jason Au-Yeung</title>
     <meta name="description" content="Site policy and statement for Jason Au-Yeung's portfolio.">
     <meta property="og:type" content="website">
@@ -29,20 +29,18 @@
     <meta name="twitter:description" content="Site policy and statement for Jason Au-Yeung's portfolio.">
     <meta name="twitter:image" content="https://jasonauyeungaa.github.io/Jason-AY-Portfolio.com/site/assets/images/CV/Me.webp">
     <link rel="stylesheet" href="assets/css/tokens.css?v=20261206chip">
-    <link rel="stylesheet" href="assets/css/styles.css?v=20261213menu">
-    <link rel="stylesheet" href="assets/css/m3-nav.css?v=20261213flow">
+    <link rel="stylesheet" href="assets/css/styles.css?v=20261208mobile">
+    <link rel="stylesheet" href="assets/css/m3-nav.css?v=20261206chip">
     <link rel="stylesheet" href="assets/css/chat.css?v=20261206chip">
-    <link rel="stylesheet" href="assets/css/spectral.css?v=20261212cover">
-    <link rel="stylesheet" href="assets/css/policy.css?v=20261213memory">
-    <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261217silk">
-    <link rel="stylesheet" href="assets/css/portfolio-header.css?v=20261213flow">
-    <script src="assets/js/translations.js?v=20261218focus"></script>
+    <link rel="stylesheet" href="assets/css/spectral.css?v=20261206chip">
+    <link rel="stylesheet" href="assets/css/policy.css?v=20261206edge">
+    <link rel="stylesheet" href="assets/css/optical-glass.css?v=20261207cinema">
+    <link rel="stylesheet" href="assets/css/portfolio-header.css?v=20261206chip">
+    <script src="assets/js/translations.js?v=20261218cf"></script>
     <link rel="stylesheet" href="assets/css/dot-contact.css?v=20261205dot">
-    <link rel="stylesheet" href="assets/css/assembly.css?v=20261218focus">
-    <script defer src="assets/js/assembly.js?v=20261218focus"></script>
-    <link rel="stylesheet" href="assets/css/daylight.css?v=20261217prism">
-    <link rel="stylesheet" href="assets/css/appearance.css?v=20261218focus">
-    <script defer src="assets/js/appearance.js?v=20261218focus"></script>
+    <link rel="stylesheet" href="assets/css/assembly.css?v=20261207once">
+    <script defer src="assets/js/assembly.js?v=20261208mobile"></script>
+    <link rel="stylesheet" href="assets/css/daylight.css?v=20261207day">
 </head>
 <body data-page="policy">
     <div class="site-loader" hidden aria-hidden="true">
@@ -58,12 +56,6 @@
     <nav class="glass-nav site-header-nav portfolio-header">
         <div class="nav-container site-header-bar">
             <div class="site-header-leading">
-                <button type="button" class="control-btn side-menu-toggle" aria-controls="siteSideMenu" aria-expanded="false" aria-label="Open navigation menu">
-                    <span class="side-menu-toggle-icon" aria-hidden="true">
-                        <span class="side-menu-toggle-line"></span><span class="side-menu-toggle-line"></span><span class="side-menu-toggle-line"></span>
-                    </span>
-                    <span class="side-menu-toggle-label" aria-hidden="true">Menu</span>
-                </button>
                 <a class="portfolio-brand" href="index.html" data-i18n-aria="header.home" aria-label="Back to portfolio">
                     <span class="portfolio-brand-mark"><span data-ui-icon="shield" aria-hidden="true"></span></span>
                     <span class="portfolio-brand-label" data-i18n="policy.nav.title">Policy &amp; Statement</span>
@@ -71,7 +63,16 @@
             </div>
             <div class="nav-controls site-header-controls">
                 <button id="siteSearchToggle" class="control-btn search-toggle" type="button" aria-label="Search" data-ui-icon="search"></button>
-                <button type="button" class="appearance-toggle" aria-label="Settings" aria-haspopup="dialog" aria-controls="appearancePanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 7h6m5 0h7M3 17h11m5 0h2"/><circle cx="11" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/></svg></button>
+                <div class="lang-switcher">
+                    <button class="lang-toggle" type="button" aria-label="Language" data-ui-icon="globe"></button>
+                    <div class="lang-dropdown">
+                        <button class="lang-btn active" type="button" data-lang="en">English</button>
+                        <button class="lang-btn" type="button" data-lang="zh-TW">繁體中文</button>
+                        <button class="lang-btn" type="button" data-lang="zh-CN">简体中文</button>
+                        <button class="lang-btn" type="button" data-lang="es">Español</button>
+                    </div>
+                </div>
+                <button id="themeToggle" class="control-btn" aria-label="Toggle dark mode" data-ui-icon="moon"></button>
             </div>
         </div>
     </nav>
@@ -123,7 +124,7 @@
                         <h2 data-i18n="policy.chatbot.title">About JASE Dot and JASE</h2>
                         <p class="policy-card-summary" data-i18n="policy.chatbot.summary">JASE Dot answers questions; JASE is the Jason Adaptive Story Engine.</p>
                         <details class="policy-details"><summary data-i18n="policy.readMore">Read full detail</summary><div class="policy-copy" data-i18n-html="policy.chatbot.body">
-                            <p>JASE Dot is the question-and-answer assistant; JASE is the interactive story guide. Both use a curated portfolio knowledge base and deterministic retrieval rules in your browser. When cloud assistance is available, Detailed mode may send the current question, language and page to Cloudflare Workers AI to find relevant portfolio evidence. Chat history and contact forms are excluded.</p>
+                            <p>JASE Dot is the question-and-answer assistant; JASE is the interactive story guide. Both use a curated portfolio knowledge base and deterministic retrieval rules in your browser. For comparisons, explanations, recommendations or unanswered questions, Detailed mode may send the current question to Cloudflare Workers AI. The fallback request includes the language and page. Chat history and contact forms are excluded.</p>
                             <p>On suitable devices, JASE offers an optional Alive Mode. Only after you approve it, the browser downloads the pinned Qwen3 0.6B q4f16 files from the model provider, caches them locally, and processes questions on the device. The provider receives the ordinary file request, but your questions and answers are not sent to it, an AI API, or Jason.</p>
                             <p>All chatbot answers are convenient summaries and may still be incomplete or wrong. JASE evidence cards remain controlled by the portfolio's verified data. For formal details, use the latest CV or contact Jason directly.</p>
                         </div></details>
@@ -150,9 +151,9 @@
                         <p class="policy-card-summary" data-i18n="policy.data.summary">Minimal local preferences and privacy-safe analytics, with clear controls.</p>
                         <details class="policy-details"><summary data-i18n="policy.readMore">Read full detail</summary><div class="policy-copy" data-i18n-html="policy.data.body">
                             <p>This website stores a minimal set of data in your browser (localStorage and sessionStorage) and sends anonymous, privacy-safe page-view beacons to a self-hosted Google Apps Script backend.</p>
-                            <p><strong>What is stored in your browser:</strong></p>
+                            <p><strong>What is stored in your browser (all under the <code>jp:</code> key prefix):</strong></p>
                             <ul>
-                                <li><strong>Preferences</strong> — language, theme, accent colour and glass settings are remembered across visits. Your guided route is kept for the current tab.</li>
+                                <li><strong>Preferences</strong> — your chosen language and theme (light/dark). Stored persistently so the site remembers your settings on return visits.</li>
                                 <li><strong>Chat sessions</strong> — JASE conversation history. Stored per-session (cleared when you close the tab) unless you choose to save them across sessions.</li>
                                 <li><strong>Search history</strong> — recent site-search queries for the autocomplete dropdown.</li>
                             </ul>
@@ -162,12 +163,12 @@
                                 <li><strong>Referrer domain</strong> — the website that linked here, without its full path.</li>
                                 <li><strong>Screen category</strong> — mobile, tablet, or desktop for responsive-design monitoring.</li>
                                 <li><strong>Country and city</strong> — derived from a one-time IP geolocation lookup. Your IP address is never stored.</li>
-                                <li><strong>Session duration</strong> — approximate time the page was visible.</li>
+                                <li><strong>Session duration</strong> — approximate time spent on the page.</li>
                             </ul>
                             <p><strong>What is not stored:</strong> No analytics cookies, names, email addresses, IP addresses, advertising identifiers, or browser fingerprints. A random per-page visit ID only joins the start and duration records for that page view.</p>
                             <p><strong>Data retention:</strong> Chat data expires automatically after 30 days of inactivity. Analytics data is automatically deleted after 30 days. You can clear all locally stored data at any time using the "Clear My Data" button in the site footer.</p>
                             <p><strong>Contact and supporting services:</strong> If you submit the contact form, its selected purpose and the details you provide are sent to Google Apps Script and stored in a private Google Sheet so Jason can reply. Cloudflare Turnstile may process a short-lived anti-spam challenge. Ordinary contact records are retained for 180 days by default. Browser diagnostics record the page name and type of error. The visitor map groups visits using approximate city coordinates. A one-time lookup to ipwho.is supplies approximate country and city; that service necessarily receives the network request, but this site does not send the returned IP address to Google Apps Script or store it.</p>
-                            <p><strong>Optional local AI:</strong> Alive Mode can cache about 570 MB for Qwen3 0.6B q4f16, plus supporting files. Nothing is downloaded automatically. On the public portfolio, model files come from Hugging Face and the Transformers.js runtime comes from jsDelivr. You can turn it off, remove its cache from the Alive Mode panel, or clear site data in your browser. Alive Mode processes JASE questions and answers on your device.</p>
+                            <p><strong>Optional local AI:</strong> Alive Mode can cache about 570 MB for Qwen3 0.6B q4f16, plus supporting files. Nothing is downloaded automatically. Model files are served from this portfolio; jsDelivr only serves the Transformers.js runtime library. You can turn it off, remove its cache from the Alive Mode panel, or clear site data in your browser. Alive Mode processes JASE questions and answers on your device.</p>
                         </div><p class="policy-copy" data-i18n="policy.data.dotReading">JASE Dot uses the last portfolio page or section you read in this tab to suggest a next question. The hint stays in this tab for up to 30 minutes. Use “Reading suggestions” in the chat to turn it off and clear the hint.</p></details>
                     </article>
 
@@ -185,7 +186,6 @@
                         <div id="visitorMap" class="policy-map-container" aria-label="World map showing anonymous visitor locations" data-glass-exclude>
                             <div class="policy-map-loading" data-i18n="policy.map.loading">Loading visitor data…</div>
                         </div>
-                        <p class="policy-map-source"><a href="https://www.naturalearthdata.com/">Made with Natural Earth</a></p>
                         <p class="policy-map-note" data-i18n="policy.map.note">The public map receives city-level totals only. Analytics rows are retained for 30 days and then removed by a scheduled maintenance task.</p>
                     </article>
                 </div>
@@ -205,12 +205,13 @@
         </div>
     </footer>
 
-    <script defer src="assets/js/icons.js?v=20261213restore"></script>
-    <script defer src="assets/js/site-core.js?v=20261217silk"></script>
-    <script defer src="assets/js/search.js?v=20261212cover"></script>
-    <script defer src="assets/js/main.js?v=20261213flow"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css">
+    <script defer src="assets/js/icons.js?v=20261206dotface"></script>
+    <script defer src="assets/js/site-core.js?v=20261202conversation"></script>
+    <script defer src="assets/js/search.js?v=20261207day"></script>
+    <script defer src="assets/js/main.js?v=20261207day"></script>
     <script defer src="assets/js/animate.js?v=20261208mobile"></script>
-    <script defer src="assets/js/ai-fallback.js?v=20261218guide"></script>
+    <script defer src="assets/js/ai-fallback.js?v=20261218cf"></script>
     <script defer src="assets/js/assistant-knowledge.js?v=20261206dialogue"></script>
     <script defer src="assets/js/assistant-engine.js?v=20261218cf"></script>
     <script defer src="assets/js/dot-reading-context.js?v=20261206dotface"></script>
@@ -219,12 +220,13 @@
     <script defer src="assets/js/dot-autocomplete.js?v=20261206dialogue"></script>
     <script defer src="assets/js/dot-actions.js?v=20261207day"></script>
     <script defer src="assets/js/dot-contact.js?v=20261205dot"></script>
-    <script defer src="assets/js/dot-presence.js?v=20261217light"></script>
-    <script defer src="assets/js/assistant.js?v=20261218public"></script>
+    <script defer src="assets/js/dot-presence.js?v=20261206dotface"></script>
+    <script defer src="assets/js/assistant.js?v=20261218cf"></script>
     <script defer src="assets/js/highlight-ask.js?v=20261207day"></script>
-    <script defer src="assets/js/context-menu.js?v=20261212cover"></script>
-    <script defer src="assets/js/optical-glass.js?v=20261218focus"></script>
-    <script defer src="assets/js/m3-nav.js?v=20261213foil"></script>
-    <script defer src="assets/js/policy-map.js?v=20261213memory"></script>
+    <script defer src="assets/js/context-menu.js?v=20261207day"></script>
+    <script defer src="assets/js/optical-glass.js?v=20261207day"></script>
+    <script defer src="assets/js/m3-nav.js?v=20261207day"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js"></script>
+    <script defer src="assets/js/policy-map.js"></script>
 </body>
 </html>

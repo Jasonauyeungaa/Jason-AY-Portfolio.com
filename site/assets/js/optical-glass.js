@@ -31,9 +31,10 @@
     'dock-bar': { map: 'rail', scale: 0.14 },
     header: { map: 'rail', scale: 0.085 },
     menu: { map: 'dock', scale: 0.055 },
-    composer: { map: 'rail', scale: 0.32 },
+    composer: { map: 'rail', scale: 0.18 },
     form: { map: 'dock', scale: 0.055 },
     footer: { map: 'rail', scale: 0.085 },
+    card: { map: 'rail', scale: 0.23 },
     control: { map: 'rail', scale: 0.17 },
     rail: { map: 'rail', scale: 0.21 }
   };
@@ -43,17 +44,6 @@
     Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
     return element;
   };
-
-  function displacementScale(kind) {
-    const strength = { off: 0, medium: .6, high: 1.12 }[document.documentElement.dataset.glass] ?? 1;
-    return profiles[kind].scale * strength;
-  }
-  window.addEventListener('site:materialchange', () => {
-    for (const id of installedFilters) {
-      document.getElementById(id).querySelector('feDisplacementMap')
-        .setAttribute('scale', displacementScale(id.slice('glass-refraction-'.length)));
-    }
-  });
 
   function refractionFilter(kind) {
     const id = `glass-refraction-${kind}`;
@@ -70,7 +60,7 @@
       width: 1, height: 1, preserveAspectRatio: 'none', result: 'surfaceNormal'
     });
     const displacement = svg('feDisplacementMap', {
-      in: 'SourceGraphic', in2: 'surfaceNormal', scale: displacementScale(kind),
+      in: 'SourceGraphic', in2: 'surfaceNormal', scale: profile.scale,
       xChannelSelector: 'R', yChannelSelector: 'G'
     });
     filter.append(map, displacement);
@@ -176,7 +166,7 @@
   solid.addEventListener('change', resetEdges);
 
   const cardSelector = [
-    '.glass-card', '.rail-card', '.award-card', '.contact-card',
+    '.glass-card', '.rail-card', '.award-card', '.skill-category', '.contact-card',
     '.deboxed-card', '.sf-workstream-card',
     '.sf-gallery-photo', '.sf-route-step', '.sf-evidence-card', '.sf-training-card',
     '.team-bio', '.team-spotlight-card', '.kpi-item', '.policy-hero-card'
@@ -187,6 +177,10 @@
     const edge = document.createElement('span');
     edge.className = 'glass-card-optics';
     edge.setAttribute('aria-hidden', 'true');
+    const light = document.createElement('span');
+    light.className = 'glass-card-light';
+    light.style.filter = `url(#${refractionFilter('card')})`;
+    edge.append(light);
     card.append(edge);
     card.dataset.chipEdge = 'card';
     trackEdge(card);
@@ -200,7 +194,7 @@
   }, { rootMargin: '80px 0px' }) : null;
   const privateSurface = 'form, [contenteditable], [data-glass-exclude], .glass-optical-layer, .glass-card-optics, .glass-dock-copy';
   const registerCard = card => {
-    if (observedCards.has(card) || card.closest(privateSurface)) return;
+    if (observedCards.has(card) || card.matches('.editorial-entry') || card.closest(privateSurface)) return;
     observedCards.add(card);
     if (cardObserver) cardObserver.observe(card);
     else mountCard(card);
@@ -334,7 +328,7 @@
 
     function measure(boundsOf, readFormHeight) {
       const menuOpen = document.body.classList.contains('side-menu-open');
-      if (!visible || menuOpen !== (kind === 'menu') || solid.matches || document.documentElement.dataset.glass === 'off') {
+      if (!visible || menuOpen !== (kind === 'menu') || solid.matches) {
         return scenes.size ? () => paint([]) : null;
       }
       const target = boundsOf(refractor);
@@ -410,7 +404,6 @@
     });
 
     solid.addEventListener('change', schedule);
-    window.addEventListener('site:materialchange', schedule);
     if (visibilityObserver) {
       surfaceVisibility.set(surface, inView => {
         visible = inView;
@@ -442,58 +435,6 @@
     schedule();
   }
 
-  // Offset pixels towards the centre along the normal of a rounded rectangle.
-  // The neutral interior keeps the content plane flat and the letters sharp.
-  let lensSerial = 0;
-  function lens(surface) {
-    const id = 'jase-lens-' + ++lensSerial;
-    const defs = svg('svg',{width:0,height:0,'aria-hidden':'true',class:'glass-filter-definitions'});
-    const filter = svg('filter',{id,x:0,y:0,width:'100%',height:'100%','color-interpolation-filters':'sRGB'});
-    const map = svg('feImage',{preserveAspectRatio:'none',result:'normal',x:0,y:0,width:'100%',height:'100%'});
-    const warp = svg('feDisplacementMap',{in:'SourceGraphic',in2:'normal',xChannelSelector:'R',yChannelSelector:'G'});
-    filter.append(map,warp);
-    defs.append(filter);
-    document.body.append(defs);
-    let last = '';
-    function update() {
-      const w = surface.offsetWidth, h = surface.offsetHeight;
-      const level = document.documentElement.dataset.glass;
-      if (!w || !h || solid.matches || level === 'off') return;
-      const style = getComputedStyle(surface);
-      const r = Math.min(w/2,h/2,Math.max(...[style.borderTopLeftRadius,style.borderTopRightRadius].map(parseFloat)));
-      const width = Math.min(22,h*.34,w*.25);
-      // Strength changes only the displacement scale. Reuse the existing normal map.
-      warp.setAttribute('scale',width*(level==='high'?1.22:.55));
-      const key = [w,h,r].join('/');
-      if (key === last) return;
-      last = key;
-      const canvas = document.createElement('canvas');
-      const W = canvas.width = Math.min(850,w), H = canvas.height = Math.min(560,h);
-      const ctx = canvas.getContext('2d'), pixels = ctx.createImageData(W,H);
-      for(let j=0;j<H;j++) for(let i=0;i<W;i++) {
-        const x=(i+.5)*w/W-w/2, y=(j+.5)*h/H-h/2;
-        const a=Math.abs(x)-w/2+r, b=Math.abs(y)-h/2+r;
-        const dx=Math.max(0,a), dy=Math.max(0,b), len=Math.hypot(dx,dy);
-        const d=r-len-Math.min(0,Math.max(a,b));
-        const t=Math.max(0,Math.min(1,d/width));
-        // Ease the normal to zero at both the edge and the flat centre.
-        // Peak refraction lies just inside the silhouette, along the rounded bevel.
-        const bend=124 * 6.75 * t * (1-t) * (1-t);
-        const k=(j*W+i)*4;
-        pixels.data[k]=128-Math.sign(x)*bend*(len?dx/len:Number(a>b));
-        pixels.data[k+1]=128-Math.sign(y)*bend*(len?dy/len:Number(b>=a));
-        pixels.data[k+3]=255;
-      }
-      ctx.putImageData(pixels,0,0);
-      map.setAttribute('href',canvas.toDataURL());
-      surface.style.setProperty('--lens-warp','url(#'+id+')');
-      surface.classList.add('live-lens');
-    }
-    new ResizeObserver(update).observe(surface);
-    solid.addEventListener('change',update);
-    window.addEventListener('site:materialchange',update);
-    update();
-  }
   function attach(surface, { track = surface, kind = 'rail', sources = pageSources } = {}) {
     if (surface.classList.contains('has-optical-glass')) return;
     surface.classList.add('has-optical-glass');
@@ -506,11 +447,7 @@
     opticalLayer.append(rim);
     surface.prepend(opticalLayer);
 
-    const live = surface.matches('#chatQuickBar,#interruptForm,.jb-chat-input-shell,.site-header-nav,.side-menu-panel,.m3-bottom-nav') &&
-      CSS.supports('backdrop-filter','url(#glass)') && !!window.chrome;
-    if (live) {
-      lens(surface);
-    } else if (kind !== 'rail' && sources.length) {
+    if (kind !== 'rail' && sources.length) {
       mountPageScene(surface, opticalLayer, kind, sources);
     } else if (kind === 'rail') {
       const filter = `url(#${refractionFilter(kind)})`;
@@ -537,12 +474,7 @@
   });
   document.querySelectorAll('.site-header-nav').forEach(surface => attach(surface, { kind: 'header' }));
   document.querySelectorAll('.side-menu-panel').forEach(surface => attach(surface, { kind: 'menu' }));
-  function attachComposer() {
-    const composer = document.getElementById('chatQuickBar');
-    if (composer) attach(composer, { kind: 'composer' });
-  }
-  attachComposer();
-  window.addEventListener('portfolio:composer-ready', attachComposer, {once:true});
+  document.querySelectorAll('#chatQuickBar').forEach(surface => attach(surface, { kind: 'composer' }));
   document.querySelectorAll('main #contact form.contact-form-shell').forEach(surface => attach(surface, { kind: 'form' }));
   if (footer) attach(footer, { kind: 'footer', sources: [footer] });
   const edgeActions = '.contact-form-actions button, .project-link, .official-site-button';
@@ -551,10 +483,7 @@
     trackEdge(surface);
   });
   pageSources.filter(source => publicSections.includes(source.id)).forEach(watchPublicSource);
-  document.querySelectorAll('body[data-page="jarvis-lab"] #evidenceCard').forEach(card => {
-    registerCard(card);
-    if (CSS.supports('backdrop-filter','url(#glass)') && window.chrome) lens(card);
-  });
+  document.querySelectorAll('body[data-page="jarvis-lab"] :is(#evidenceCard, #aliveModelCard)').forEach(registerCard);
 })();
 
 // Reflect the nearest energy pulse in the existing optical layer, never in a copy of the conversation.
@@ -562,7 +491,7 @@
   const quiet = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
   let lastPulse = 0;
   function reflect(x, color) {
-    if (document.querySelector('.jase-guide-light') || quiet.matches || document.hidden || document.documentElement.dataset.glass === 'off' || performance.now() - lastPulse < 860) return;
+    if (quiet.matches || document.hidden || performance.now() - lastPulse < 220) return;
     lastPulse = performance.now();
     for (const el of document.querySelectorAll('.interrupt-form, .jb-chat-input-shell, .chat-quickbar, .lab-topbar, .site-header-bar')) {
       const rect = el.getBoundingClientRect();
@@ -570,11 +499,11 @@
       const strip = document.createElement('i');
       strip.className = 'jase-reflection';
       strip.setAttribute('aria-hidden', 'true');
-      strip.style.left = Math.max(18, Math.min(82, 100 * (x - rect.left) / rect.width)) + '%';
-      strip.style.color = el.matches('.lab-topbar,.site-header-bar') ? 'var(--chip-glint)' : color;
+      strip.style.left = Math.max(0, Math.min(rect.width, x - rect.left)) + 'px';
+      strip.style.color = color;
       el.append(strip);
       const flash = strip.animate([{ opacity: 0, transform: 'translateX(-50%) scaleX(.08)' },
-        { opacity: .38, offset: .36 }, { opacity: 0, transform: 'translateX(-50%) scaleX(1)' }],
+        { opacity: 1, offset: .24 }, { opacity: 0, transform: 'translateX(-50%) scaleX(1)' }],
         { duration: 1100, easing: 'ease-out' });
       flash.onfinish = () => strip.remove();
     }
@@ -586,101 +515,4 @@
   }, { passive: true });
   window.addEventListener('portfolio:welcome-enter', event => reflect(event.detail.x, 'var(--story-warm)'));
   window.addEventListener('story:light', event => reflect(event.detail.x, 'var(--story-cool)'));
-})();
-
-// Read a small palette once per local image. Never sample a message, form or optical copy.
-(() => {
-  const root = document.documentElement;
-  const sampler = document.createElement('canvas');
-  sampler.width = 4;
-  sampler.height = 4;
-  const ctx = sampler.getContext('2d',{willReadFrequently:true});
-  if (!ctx) return;
-  const palettes = new Map();
-  const orb = document.querySelector('#orbCanvas');
-  const storySurfaces = document.querySelectorAll('#interruptForm,#evidenceCard');
-  let timer;
-  function palette(photo) {
-    if (palettes.has(photo.currentSrc)) return palettes.get(photo.currentSrc);
-    ctx.clearRect(0,0,4,4);
-    ctx.drawImage(photo,0,0,4,4);
-    const data = ctx.getImageData(0,0,4,4).data;
-    const rows = [];
-    for (let row=0; row<4; row++) {
-      let x=0, y=0;
-      for (let i=row*16; i<row*16+16; i+=4) {
-        const [r,g,b,a] = data.subarray(i,i+4);
-        x += (2*r-g-b)*a/255;
-        y += Math.sqrt(3)*(g-b)*a/255;
-      }
-      rows.push(Math.hypot(x,y)>8 ? Math.round(Math.atan2(y,x)*180/Math.PI) : null);
-    }
-    palettes.set(photo.currentSrc,rows);
-    return rows;
-  }
-  function update() {
-    if (document.hidden || root.dataset.glass==='off') return;
-    const candidates = [];
-    for (const img of document.querySelectorAll('main img')) {
-      if (!img.complete || !img.naturalWidth || !img.currentSrc || img.closest('.glass-dock-copy,form,[data-glass-exclude]') ||
-          new URL(img.currentSrc).origin!==location.origin) continue;
-      const rect=img.getBoundingClientRect();
-      if (rect.width<40 || rect.right<=0 || rect.left>=innerWidth || rect.top>=innerHeight || rect.bottom<=0) continue;
-      candidates.push({img,rect});
-    }
-    // Use only image geometry, never the contents of a draft or conversation.
-    // Fade the tint as a large image passes underneath each control.
-    const coverage = [];
-    for (const surface of document.querySelectorAll('.site-header-nav,#chatQuickBar,.m3-bottom-nav')) {
-      const box = surface.getBoundingClientRect();
-      if (!box.width || !box.height) continue;
-      let fraction = 0;
-      for (const {rect} of candidates) {
-        if (rect.width < box.width * .35 || rect.height < box.height * 2) continue;
-        const width = Math.max(0,Math.min(rect.right,box.right)-Math.max(rect.left,box.left));
-        const height = Math.max(0,Math.min(rect.bottom,box.bottom)-Math.max(rect.top,box.top));
-        fraction = Math.max(fraction, width*height/(box.width*box.height));
-      }
-      coverage.push([surface,fraction.toFixed(2)]);
-    }
-    const frame = orb?.getBoundingClientRect();
-    const light = window.JasonDotPresence?.position || (frame?.width && {
-      x:frame.left+frame.width/2, y:frame.top+frame.height/2
-    });
-    if (light) {
-      root.style.setProperty('--scene-x', Math.round(100*light.x/innerWidth)+'%');
-      for (const surface of storySurfaces) {
-        const box = surface.getBoundingClientRect();
-        if (box.width) surface.style.setProperty('--jase-x',
-          Math.min(95,Math.max(5,100*(light.x-box.left)/box.width))+'%');
-      }
-    }
-    for (const [surface,share] of coverage) {
-      if (surface.style.getPropertyValue('--photo-share') !== share) surface.style.setProperty('--photo-share',share);
-    }
-    const y = light?.y ?? innerHeight*.58;
-    const distance = ({rect}) => Math.max(0,rect.top-y,y-rect.bottom);
-    candidates.sort((a,b) => distance(a)-distance(b));
-    let hue = null;
-    for (const {img,rect} of candidates) {
-      const rows = palette(img);
-      const row = Math.max(0,Math.min(3,Math.floor(4*(y-rect.top)/rect.height)));
-      const value = rows[row] ?? rows.find(h=>h!==null);
-      if (value!=null) { hue=value; break; }
-    }
-    // Neutral on plain pages. Borrow a small amount of colour from local artwork.
-    root.style.setProperty('--scene-chroma', hue == null ? '0%' : '36%');
-    if (hue != null) root.style.setProperty('--scene-hue',String(hue));
-  }
-  function schedule(){
-    if (timer) return;
-    timer=setTimeout(() => { timer=0; update(); },100);
-  }
-  for(const name of ['scroll','resize','pageshow','site:materialchange','site:layoutchange','portfolio:composer-ready','story:light']) window.addEventListener(name,schedule,{passive:true});
-  if (orb) {
-    new ResizeObserver(schedule).observe(orb);
-    document.querySelector('.orb-zone')?.addEventListener('transitionend',schedule);
-  }
-  document.addEventListener('load',schedule,true);
-  schedule();
 })();

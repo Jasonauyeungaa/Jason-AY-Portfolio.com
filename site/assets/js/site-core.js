@@ -101,9 +101,6 @@
   const scrollToElement = (target, options = {}) => {
     if (!target) return;
 
-    target.closest?.('.projects-grid > .project-card[hidden]')?.dispatchEvent(
-      new Event('site:revealproject', { bubbles: true })
-    );
     const requestedNavHeight = Number(options.navHeight);
     const navHeight = Number.isFinite(requestedNavHeight)
       ? requestedNavHeight
@@ -148,7 +145,6 @@
     const isVisibilityLocked = () => nav.classList.contains('header-visibility-locked');
 
     const apply = (shouldHide) => {
-      if (window.matchMedia('(min-width: 900px)').matches) shouldHide = false;
       if (hidden === shouldHide) return;
       hidden = shouldHide;
       nav.classList.toggle('nav-hidden', shouldHide);
@@ -647,9 +643,7 @@
   // ============================================================
   (() => {
     if (!portfolioTelemetry) return;
-    const filename = (window.location.pathname || '/').split('/').pop() || 'index.html';
-    // The deployed collector also recognises Dot's original page identifier.
-    const page = filename === 'jason-dot.html' ? 'jasonbot.html' : filename;
+    const page = (window.location.pathname || '/').split('/').pop() || 'index.html';
     const ref = (() => {
       if (!document.referrer) return '';
       try { return new URL(document.referrer).hostname; } catch (_) { return ''; }
@@ -666,23 +660,19 @@
         return Date.now().toString(36) + Math.random().toString(36).slice(2);
       }
     })();
-    let visibleSince = null;
-    let visibleTime = 0;
-    let lastReportedDuration = -1;
-    let geoData;
-    let geoController;
+    const sessionStart = Date.now();
 
     // GET + no-cors is intentional: writes do not need a readable response and
     // therefore do not depend on cross-origin response headers.
-    const sendPageView = (duration, closing = false) => {
+    const sendPageView = (geoData, duration, action = 'start', closing = false) => {
       const params = new URLSearchParams();
       params.set('endpoint', 'analytics');
-      params.set('action', lastReportedDuration < 0 ? 'start' : 'end');
+      params.set('action', action);
       params.set('visit_id', visitId);
       params.set('page', page);
       params.set('ref', ref.slice(0, 500));
       params.set('screen', screen);
-      params.set('duration', String(duration));
+      params.set('duration', String(duration || 0));
       if (geoData) {
         params.set('country', geoData.country || '');
         params.set('city', geoData.city || '');
@@ -690,7 +680,6 @@
         params.set('lng', String(geoData.lng ?? ''));
       }
       const url = GAS_URL + '?' + params.toString();
-      lastReportedDuration = duration;
       if (closing) {
         try {
           if (navigator.sendBeacon?.(url, '')) return;
@@ -706,47 +695,50 @@
       } catch (_) { /* silence */ }
     };
 
-    async function lookupLocation() {
-      geoController = new AbortController();
-      const timeout = setTimeout(() => geoController.abort(), 3000);
-      try {
-        const response = await fetch('https://ipwho.is/', { signal: geoController.signal, credentials: 'omit' });
-        const data = response.ok ? await response.json() : null;
-        if (data && data.success !== false) {
-          geoData = { country: data.country, city: data.city, lat: data.latitude, lng: data.longitude };
-        }
-      } catch (_) { /* A visit can still be recorded without a location. */ }
-      finally {
-        clearTimeout(timeout);
-        if (lastReportedDuration < 0) sendPageView(0);
+    // Fire beacon after geo lookup (or immediately if geo fails)
+    let initialViewSent = false;
+    const sendInitialView = (geoData) => {
+      if (initialViewSent) return;
+      initialViewSent = true;
+      sendPageView(geoData, 0, 'start');
+    };
+    const timeout = setTimeout(() => sendInitialView(null), 4000);
+
+    const geoController = typeof AbortController === 'function' ? new AbortController() : null;
+    const geoTimeout = geoController ? setTimeout(() => geoController.abort(), 3000) : null;
+    fetch('https://ipwho.is/', geoController ? { signal: geoController.signal, credentials: 'omit' } : { credentials: 'omit' })
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+      if (geoTimeout) clearTimeout(geoTimeout);
+      clearTimeout(timeout);
+      if (data && data.success !== false) {
+        sendInitialView({
+          country: data.country || '',
+          city: data.city || '',
+          lat: data.latitude ?? '',
+          lng: data.longitude ?? ''
+        }, 0);
+      } else {
+        sendInitialView(null);
       }
-    }
-
-    function resumeVisit() {
-      if (document.visibilityState !== 'visible' || visibleSince !== null) return;
-      visibleSince = performance.now();
-      if (!geoController) void lookupLocation();
-    }
-
-    function flushVisit() {
-      if (visibleSince === null) return;
-      visibleTime += performance.now() - visibleSince;
-      visibleSince = null;
-      const duration = Math.min(86400, Math.round(visibleTime / 1000));
-      if (duration > lastReportedDuration) sendPageView(duration, true);
-    }
-
-    // Mobile browsers may suspend a page without firing pagehide.
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') flushVisit();
-      else resumeVisit();
+    })
+    .catch(() => {
+      if (geoTimeout) clearTimeout(geoTimeout);
+      clearTimeout(timeout);
+      sendInitialView(null);
     });
+
+    // pagehide is more reliable than beforeunload on mobile. sendBeacon uses the
+    // existing POST analytics route and does not require CORS response access.
     window.addEventListener('pagehide', () => {
-      flushVisit();
+      const duration = Math.round((Date.now() - sessionStart) / 1000);
+      const action = initialViewSent ? 'end' : 'start';
+      initialViewSent = true;
+      clearTimeout(timeout);
+      if (geoTimeout) clearTimeout(geoTimeout);
       geoController?.abort();
+      sendPageView(null, duration, action, true);
     });
-    window.addEventListener('pageshow', resumeVisit);
-    resumeVisit();
   })();
 
   window.JasonSite = {

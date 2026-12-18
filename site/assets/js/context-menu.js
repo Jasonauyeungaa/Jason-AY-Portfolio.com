@@ -94,10 +94,11 @@
       el.appendChild(item(t('ctx.nav', fb('nav')), () => document.querySelector('.side-menu-toggle')?.click()));
     }
 
-    if (window.JasonRuntimePrefs?.toggleTheme) {
-      el.appendChild(item(t('ctx.theme', fb('theme')), () => window.JasonRuntimePrefs.toggleTheme()));
+    if (document.getElementById('themeToggle')) {
+      el.appendChild(item(t('ctx.theme', fb('theme')), () => document.getElementById('themeToggle')?.click()));
     }
 
+    // Compact language row — clicks the matching header language button.
     const langRow = document.createElement('div');
     langRow.className = 'ctx-menu-langs';
     langRow.setAttribute('role', 'group');
@@ -108,7 +109,8 @@
       b.textContent = label;
       b.addEventListener('click', () => {
         closeMenu();
-        window.setLanguage?.(code);
+        document.querySelector(`.lang-btn[data-lang="${code}"]`)?.click();
+        document.querySelector('.lang-dropdown.show')?.classList.remove('show');
       });
       langRow.appendChild(b);
     });

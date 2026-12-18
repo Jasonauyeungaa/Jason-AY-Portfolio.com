@@ -206,14 +206,8 @@ dialog.jase-arrival {
 :lang(zh) .jase-arrival .arrival-title { letter-spacing: -.025em; }
 
 @media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  /* The native close event arrives after the dialog loses [open]. Keep the
-     underlying portrait and copy covered through that last compositor frame. */
-  body:has(.jase-arrival.is-departing) main { opacity:0 !important; transition:none !important; }
-  html body main .hero-name[data-awaiting-grains] { opacity:0 !important; }
-  .home-browser-stage:has(.hero-name[data-awaiting-grains]) .landing-word-divider { opacity:0; }
-  .home-browser-stage .landing-word-divider { transition:opacity .32s ease; }
+  html[data-assembling] body:not([data-page="jarvis-lab"],[data-page="jasonbot"]) main,
+  main [data-awaiting-grains]:not(:focus-within) { opacity: 0 !important; }
+  .home-browser-stage:has(.home-portrait-image[data-awaiting-grains]) .browser-stage-image { opacity: 0 !important; }
 }
-@media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
-  html[data-assembling] body:not([data-page="jarvis-lab"],[data-page="jasonbot"]) main :is(h1,h2),
-  html body main [data-awaiting-grains]:not(:focus-within) { opacity:0 !important; transition:none !important; }
-}
+.home-browser-stage:has(.home-portrait-image[data-forming-photo]) .browser-stage-image { opacity: 0 !important; }
